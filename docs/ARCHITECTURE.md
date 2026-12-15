@@ -1,0 +1,228 @@
+# JadeHome — Arquitectura
+
+## 1. Visión general
+
+```
+┌──────────────────────────────────────────────┐
+│  App JadeHome (SwiftUI · iOS 26, macOS fase 9) │
+│  ┌──────────┐  ┌───────────┐  ┌────────────┐   │
+│  │ Features │→ │ JadeCore  │→ │  JadeAPI   │   │
+│  │ (vistas) │  │ SwiftData │  │ (generado) │   │
+│  └──────────┘  │ + Sync    │  └─────┬──────┘   │
+│       ↑        └───────────┘        │          │
+│    JadeUI                           │ HTTPS    │
+└─────────────────────────────────────┼──────────┘
+                                      │ JWT + clave de app
+                                      ▼
+        https://jh-api.viajesukiyo.com  (Hostinger · Node.js)
+┌──────────────────────────────────────────────┐
+│  Fastify: routes → services → repos (ámbito)  │
+│        │                       │              │
+│        ▼                       ▼              │
+│  MySQL «jadehome»        Carpeta privada de   │
+│  (127.0.0.1:3306)        archivos (fuera de   │
+│                          public_html)         │
+└──────────────────────────────────────────────┘
+```
+
+Principios:
+
+- **Offline primero.** La app funciona siempre contra su base local (SwiftData). El servidor es el punto de encuentro entre los dos iPhone y la copia de seguridad.
+- **El servidor manda en la privacidad.** La app no recibe nunca datos que su usuario no puede ver. No se filtra en el cliente.
+- **Contrato único.** `contract/openapi.yaml` define cada endpoint. El cliente Swift se genera a partir de él.
+
+## 2. Restricciones del entorno
+
+| Restricción | Consecuencia en el diseño |
+|---|---|
+| Apple ID gratuito + SideStore | La app se firma cada 7 días (SideStore la renueva). Máximo 3 apps instaladas por dispositivo (SideStore ocupa una) y 10 App IDs por semana. |
+| Sin cuenta de pago | **Sin notificaciones push, sin iCloud, sin Sign in with Apple.** Las extensiones (widgets, Share Extension) y los App Groups se verifican en la fase 0; si no funcionan, quedan fuera hasta que haya cuenta de pago. |
+| iOS solo permite una VPN activa | SideStore usa LocalDevVPN para renovar. No se puede depender de otra VPN (Tailscale, WireGuard) para llegar al servidor. |
+| Hosting web compartido de Hostinger | Solo Node.js o PHP. Sin procesos propios ni binarios: **ninguna dependencia nativa** en el servidor. Límite de 3 GB por base de datos y conexiones MySQL limitadas. |
+| Notificaciones locales | iOS permite como máximo 64 notificaciones locales pendientes por app. Hay que reprogramarlas en ventana deslizante. |
+
+## 3. App Apple
+
+### 3.1 Proyecto
+
+- Un único proyecto Xcode, `JadeHome`, con un target multiplataforma. En la v1 solo se compila para iPhone; iPad y Mac se activan en la fase 9.
+- Bundle ID base: `com.sergiogarciaheras.jadehome`. SideStore puede añadirle un sufijo al firmar; la app no debe depender del bundle ID exacto.
+- Despliegue mínimo: **iOS 26**.
+
+### 3.2 Paquetes locales (Swift Package Manager)
+
+| Paquete | Contenido | Depende de |
+|---|---|---|
+| `JadeUI` | Tokens (color, tipografía, forma, movimiento), componentes del «Lenguaje vivo v2», iconos, parches, mapa | — |
+| `JadeCore` | Modelos `@Model` de SwiftData, repositorios, motor de sync, bandeja de salida, dinero (`Money`), fechas y recurrencias, programador de notificaciones, sesión y Face ID | `JadeAPI` |
+| `JadeAPI` | Cliente HTTP generado con `swift-openapi-generator` desde `contract/openapi.yaml` | — |
+
+Las pantallas viven en el target de la app, agrupadas por área: `Features/Home`, `Features/Personal/Finance`, `Features/Family/Finance`, `Features/Family/Wishes`, `Features/Home/Pantry`, `Features/Travel`, etc. Cada área usa `JadeUI` para la interfaz y `JadeCore` para los datos.
+
+### 3.3 Navegación
+
+- Barra inferior flotante propia (no `TabView` estándar) con cinco destinos: **Inicio, Personal, Familia, Hogar, Viajes**.
+- Un `NavigationStack` por pestaña. Hojas (`sheet`) para creación rápida y formularios.
+- Botón global de creación rápida (gasto, producto, tarea, deseo, plan, documento, recordatorio).
+- Accesos globales en la cabecera: buscador, recordatorios, perfil/ajustes.
+- Enlaces internos con el esquema `jadehome://` para saltar entre módulos relacionados y desde notificaciones.
+
+### 3.4 Estado y datos
+
+- **Lectura:** las vistas leen con `@Query` de SwiftData.
+- **Escritura:** las vistas llaman a repositorios de `JadeCore` (`ShoppingRepository.add(...)`). El repositorio guarda en SwiftData, incrementa `localVersion` y añade una entrada a la **bandeja de salida** (`Outbox`).
+- Estado de pantalla con `@Observable`. Nada de lógica de negocio en las vistas.
+- `Money`: valor en céntimos (`Int64`), formateado con `Decimal` y `Locale(identifier: "es_ES")`.
+
+### 3.5 Sesión y bloqueo
+
+- Login con email y contraseña la primera vez. Los tokens se guardan en el **Llavero** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
+- **Face ID** (`LocalAuthentication`) al abrir la app y al volver tras más de 5 minutos en segundo plano (configurable).
+- Al pasar a segundo plano se cubre la pantalla con un velo para que no se vean datos en el selector de apps.
+- Interruptor global «ocultar importes», guardado por usuario, que sustituye cifras por `•••• €`.
+- Documentos marcados como sensibles: piden Face ID otra vez para abrirse.
+
+### 3.6 Notificaciones
+
+- Solo **notificaciones locales** (`UNUserNotificationCenter`).
+- El programador de `JadeCore` calcula todos los avisos futuros (recordatorios manuales, renovaciones, caducidades, cuidados de Jade, vacunas, reservas, regalos) y programa los **60 más próximos**. Se recalcula al abrir la app, tras cada sync y en la tarea de segundo plano.
+- Los avisos de regalos secretos solo existen en el iPhone de quien regala.
+
+### 3.7 Sincronización en segundo plano
+
+- `BGAppRefreshTask` para sincronizar y reprogramar avisos cuando iOS lo permita.
+- Sync al abrir la app, al volver a primer plano, al tirar para refrescar y tras cada cambio local (con un retardo de 2 s para agrupar cambios).
+
+### 3.8 Funciones nativas
+
+| Función | Tecnología |
+|---|---|
+| Gráficas | Swift Charts |
+| Código de barras | `DataScannerViewController` (VisionKit). Solo busca en el catálogo propio, sin servicios externos |
+| Escanear documentos | `VNDocumentCameraViewController` → PDF |
+| Fotos | `PhotosPicker`; la miniatura se genera en el iPhone antes de subir |
+| Mapa del mundo | GeoJSON de Natural Earth 1:50M incluido en la app, proyección Equal Earth implementada en Swift y dibujada con `Canvas`. Sin MapKit |
+| Parches | SVG por país en el catálogo de recursos (vectorial) |
+| Animaciones | SwiftUI con `.spring`; todo respeta `accessibilityReduceMotion` |
+| Hápticos | `sensoryFeedback` al marcar, confirmar y desbloquear |
+
+## 4. API (servidor)
+
+### 4.1 Stack
+
+- Node.js LTS, TypeScript estricto, **Fastify**.
+- **Drizzle ORM** con `mysql2` (JS puro). Migraciones en `server/drizzle/`.
+- **Zod** para validar entradas y variables de entorno.
+- Hashing de contraseñas con **scrypt** (`node:crypto`). Cifrado de campos con **AES-256-GCM** (`node:crypto`).
+- `@fastify/rate-limit`, `@fastify/helmet`, `@fastify/multipart`.
+- Logs con `pino` (sin datos personales ni importes).
+
+### 4.2 Capas
+
+```
+routes/      → HTTP: valida con Zod, saca el usuario del JWT, llama al servicio
+services/    → reglas de negocio (repartos, stock, regalos, recurrencias)
+repos/       → Drizzle. TODA consulta recibe un `Viewer` y aplica el filtro de ámbito
+sync/        → push/pull, versiones, cursores, tombstones
+auth/        → login, refresh, invitaciones, bloqueo por intentos
+files/       → subida, descarga autenticada, borrado
+```
+
+Un `Viewer` es `{ userId, familyId }`. No existe ninguna función de repositorio que lea datos sin `Viewer`, salvo las de auth.
+
+### 4.3 Endpoints principales
+
+| Método | Ruta | Uso |
+|---|---|---|
+| POST | `/auth/login` | Email + contraseña → access token (15 min) + refresh token (30 días) |
+| POST | `/auth/refresh` | Rota el refresh token |
+| POST | `/auth/logout` | Revoca el refresh token del dispositivo |
+| POST | `/auth/accept-invitation` | Código de invitación + datos → crea la cuenta de Helena |
+| POST | `/auth/recover` | Código de recuperación + contraseña nueva (ver `docs/PRIVACY.md` §6) |
+| POST | `/family/invitations` | Genera un código de un solo uso (48 h) |
+| GET | `/me` | Perfil, familia, ajustes |
+| POST | `/sync/push` | Envía cambios locales |
+| GET | `/sync/pull?since=&limit=` | Recibe cambios visibles desde el cursor |
+| POST | `/files` | Sube un archivo (multipart) → `attachment_id` |
+| GET | `/files/:id` | Descarga autenticada |
+| GET | `/export` | Exportación completa de los datos del usuario (JSON + archivos) |
+| GET | `/health` | Comprobación sin datos |
+
+Casi toda la app funciona con `/sync/*`. Las rutas específicas solo se añaden cuando hay una operación que debe ser atómica en el servidor (por ejemplo, **confirmar una compra**: marca productos, suma stock en despensa y crea el gasto en una sola transacción). Esas operaciones se definen como «comandos» en el contrato: `POST /commands/<nombre>`.
+
+### 4.4 Protocolo de sincronización
+
+Cada registro sincronizable lleva: `id` (UUID v7 generado en el dispositivo), `version` (entero), `server_seq` (entero global), `updated_at`, `deleted_at`.
+
+**Push**
+```json
+POST /sync/push
+{ "changes": [ { "entity": "shopping_items", "id": "…", "op": "upsert",
+                 "base_version": 3, "data": { … } } ] }
+```
+- El servidor comprueba permisos de escritura según `docs/PRIVACY.md`.
+- Si `base_version` coincide con la del servidor: aplica, `version + 1`, nuevo `server_seq`.
+- Si no coincide: devuelve `conflict` con la copia del servidor. La app fusiona por campos; si el mismo campo cambió en los dos lados, muestra el estado «Conflicto de edición» y deja elegir.
+- Las operaciones `delete` marcan `deleted_at` (borrado lógico).
+
+**Pull**
+```json
+GET /sync/pull?since=1842&limit=500
+{ "changes": [ … ], "revoked": [ { "entity": "…", "id": "…" } ],
+  "next": 2310, "has_more": false }
+```
+- Devuelve solo registros que el usuario puede ver, con `server_seq > since`.
+- `revoked` lista registros que el usuario ya no puede ver (por ejemplo, si algo pasó de familiar a personal del otro). La app los borra en local.
+- `server_seq` sale de una tabla `sync_sequence` con `AUTO_INCREMENT` dentro de la misma transacción.
+
+**Archivos:** no viajan por sync. El registro `attachments` sí; el binario se sube y descarga aparte. La app descarga bajo demanda y guarda en caché.
+
+### 4.5 Archivos
+
+- Se guardan **fuera** de `public_html` y fuera de la carpeta de despliegue, por ejemplo `/home/<usuario>/jadehome-files/<aaaa>/<mm>/<uuid>`. La ruta exacta se valida en la fase 0.
+- Nombre en disco = UUID, sin extensión del usuario. Tipo MIME comprobado al subir. Límite de 25 MB por archivo.
+- Documentos marcados como sensibles: el binario se cifra con AES-256-GCM antes de escribirse en disco.
+
+### 4.6 Seguridad
+
+Detalle completo en `docs/PRIVACY.md`. Resumen:
+- HTTPS obligatorio (SSL de Hostinger) y HSTS.
+- Registro cerrado: la primera cuenta se crea con un script (`npm run create-owner`); la segunda, solo con invitación.
+- Cabecera `X-JH-Client` con una clave de app; sin ella, `404`.
+- Límite de peticiones por IP y bloqueo de cuenta tras 5 intentos fallidos durante 15 minutos.
+- `robots.txt` con `Disallow: /` y cabecera `X-Robots-Tag: noindex`.
+- MySQL sin acceso remoto; conexión en `127.0.0.1:3306`.
+
+## 5. Despliegue
+
+| Elemento | Valor |
+|---|---|
+| Dominio | `jh-api.viajesukiyo.com` (subdominio, SSL de Hostinger) |
+| Tipo de web | Node.js en el mismo plan que `app.viajesukiyo.com` |
+| Despliegue | Desde GitHub (rama `main`, carpeta `server/`) con el despliegue automático de Hostinger |
+| Variables de entorno | Panel de Hostinger: `DATABASE_URL`, `JWT_SECRET`, `FIELD_ENCRYPTION_KEY`, `CLIENT_KEY`, `FILES_DIR`, `NODE_ENV` |
+| Base de datos | `jadehome` en el mismo plan, usuario propio con permisos solo sobre esa base |
+| Copias de seguridad | Copias de Hostinger + `mysqldump` nocturno por cron a una carpeta privada, guardando 14 días. La app puede exportar todo desde Ajustes |
+
+### Entornos
+
+- **Local:** MySQL 8 en Docker en el Mac, API en `localhost:3000`, app en el simulador apuntando a local (configuración `Debug`).
+- **Producción:** Hostinger. La configuración `Release` apunta a `jh-api.viajesukiyo.com`.
+- No hay entorno de pruebas intermedio.
+
+## 6. Instalación en los iPhone
+
+1. `scripts/build-ipa.sh` compila en modo `Release` y empaqueta `JadeHome.ipa`.
+2. El IPA se pasa a cada iPhone por AirDrop o Archivos y se abre con SideStore.
+3. Cada uno lo firma con su propio Apple ID gratuito.
+4. SideStore renueva la firma antes de los 7 días mientras LocalDevVPN esté disponible.
+
+Más adelante se puede publicar una fuente privada de SideStore para actualizaciones automáticas.
+
+## 7. Decisiones pendientes
+
+| Tema | Opciones | Cuándo decidir |
+|---|---|---|
+| Cifrado de extremo a extremo del espacio personal | Sí (máxima privacidad, cálculos solo en el iPhone) / No (cifrado de campos en servidor) | Antes de la fase 4 (finanzas) |
+| Widgets y Share Extension | Según el resultado de la fase 0 | Fin de la fase 0 |
+| Cuenta de desarrollador de pago | Solo si las limitaciones de la cuenta gratuita molestan | Cuando haga falta |

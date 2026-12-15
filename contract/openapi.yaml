@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: JadeHome API
+  version: 0.0.1
+servers:
+  - url: https://jh-api.viajesukiyo.com
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Comprobación de estado
+      description: Sin la cabecera X-JH-Client devuelve solo status. Con ella, añade el estado de MySQL.
+      parameters:
+        - in: header
+          name: X-JH-Client
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Servicio en marcha
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  db: { type: string, enum: [up, down] }

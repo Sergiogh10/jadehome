@@ -1,0 +1,28 @@
+# Secretos
+.env
+.env.*
+!.env.example
+*.local.xcconfig
+Secrets.xcconfig
+
+# Node
+node_modules/
+server/dist/
+coverage/
+
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+*.ipa
+*.xcarchive
+
+# Copias y datos
+*.sql.gz
+*.dump
+docker-data/
+
+# macOS
+.DS_Store
