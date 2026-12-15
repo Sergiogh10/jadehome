@@ -19,7 +19,7 @@ Objetivo: confirmar que todas las piezas del entorno gratuito funcionan antes de
 
 Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulador o en local, **pendiente de probar en el dispositivo o en Hostinger** (lo hace Sergio) · `[ ]` pendiente.
 
-- [~] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable. *Verificada en simulador (iPhone 18 Pro): fuentes registradas, tarjeta con hundimiento, `/health` contra la API local.*
+- [x] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable. *Verificada en simulador (iPhone 18 Pro): fuentes registradas, tarjeta con hundimiento, `/health` contra la API local.* *Probada también en iPhone (2026-12-15).*
 - [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
 - [x] Instalada en **los dos** iPhone, cada uno con su Apple ID gratuito. *Con iloader (Import IPA), 2026-12-15. Con SideStore directo no se pudo: falta LocalDevVPN.*
 - [ ] Comprobar que SideStore la renueva sola pasados unos días. *Pendiente ~2026-12-22. Riesgo: sin LocalDevVPN no renueva; plan B, reinstalar por cable con iloader cada 7 días.*
