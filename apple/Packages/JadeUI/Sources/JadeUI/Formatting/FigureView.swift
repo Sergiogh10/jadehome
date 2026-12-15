@@ -20,9 +20,11 @@ public struct FigureView: View {
                 Text(verbatim: "•••• \(currencySymbol)").font(.jade(style))
             } else {
                 let partes = Self.partes(amount)
-                (Text(verbatim: partes.entero).font(.jade(style))
-                    + Text(verbatim: "," + partes.decimales).font(.jade(.title2).monospacedDigit())
-                    + Text(verbatim: " \(currencySymbol)").font(.jade(.title2)))
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(verbatim: partes.entero).font(.jade(style))
+                    Text(verbatim: "," + partes.decimales).font(.jade(.title2).monospacedDigit())
+                    Text(verbatim: " \(currencySymbol)").font(.jade(.title2))
+                }
             }
         }
         .foregroundStyle(JadeColor.text)
