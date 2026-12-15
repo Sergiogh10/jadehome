@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { buildApp } from "../src/app.js";
+import { createDb } from "../src/db/client.js";
 import { parseEnv } from "../src/lib/env.js";
 
 // Rutas técnicas que no forman parte del contrato.
@@ -20,15 +21,23 @@ for (const [path, metodos] of Object.entries(doc.paths ?? {})) {
 }
 
 const implementadas = new Set<string>();
+const { db, close } = createDb("mysql://x:x@127.0.0.1:3306/x"); // el pool no conecta hasta la primera consulta
 const app = buildApp({
-  env: parseEnv({ NODE_ENV: "test", DATABASE_URL: "mysql://x:x@127.0.0.1:3306/x", CLIENT_KEY: "x".repeat(32) }),
+  env: parseEnv({
+    NODE_ENV: "test",
+    DATABASE_URL: "mysql://x:x@127.0.0.1:3306/x",
+    CLIENT_KEY: "x".repeat(32),
+    JWT_SECRET: "y".repeat(32),
+  }),
   checkDb: async () => true,
+  db,
   onRoute: (metodo, url) => {
     if (metodo !== "HEAD" && metodo !== "OPTIONS") implementadas.add(`${metodo} ${url}`);
   },
 });
 await app.ready();
 await app.close();
+await close();
 
 const sinImplementar = [...delContrato].filter((r) => !implementadas.has(r));
 const sinContrato = [...implementadas].filter((r) => !delContrato.has(r) && !FUERA_DE_CONTRATO.has(r));

@@ -1,2 +1,138 @@
-// Fase 0: sin tablas de negocio. El esquema real llega en la Fase 1 (docs/DATA_MODEL.md).
-export {};
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  char,
+  date,
+  datetime,
+  index,
+  int,
+  mysqlEnum,
+  mysqlTable,
+  primaryKey,
+  varchar,
+} from "drizzle-orm/mysql-core";
+
+// Esquema de la Fase 1 (docs/DATA_MODEL.md). Fechas en UTC con milisegundos.
+const fecha = (nombre: string) => datetime(nombre, { mode: "date", fsp: 3 });
+const uuid = (nombre: string) => char(nombre, { length: 36 });
+
+/** Columnas comunes de toda tabla sincronizable (DATA_MODEL §1). */
+const sincronizable = () => ({
+  id: uuid("id").primaryKey(),
+  familyId: uuid("family_id").notNull(),
+  ownerId: uuid("owner_id").notNull(),
+  version: int("version").notNull().default(1),
+  serverSeq: bigint("server_seq", { mode: "number" }).notNull(),
+  createdAt: fecha("created_at").notNull(),
+  updatedAt: fecha("updated_at").notNull(),
+  deletedAt: fecha("deleted_at"),
+});
+
+export const users = mysqlTable("users", {
+  id: uuid("id").primaryKey(),
+  email: varchar("email", { length: 254 }).notNull().unique(),
+  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  recoveryCodeHash: varchar("recovery_code_hash", { length: 255 }),
+  displayName: varchar("display_name", { length: 60 }).notNull(),
+  birthday: date("birthday", { mode: "string" }),
+  failedLogins: int("failed_logins").notNull().default(0),
+  lockedUntil: fecha("locked_until"),
+  createdAt: fecha("created_at").notNull(),
+});
+
+export const families = mysqlTable("families", {
+  id: uuid("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  createdBy: uuid("created_by").notNull(),
+  createdAt: fecha("created_at").notNull(),
+});
+
+export const familyMembers = mysqlTable(
+  "family_members",
+  {
+    familyId: uuid("family_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    role: mysqlEnum("role", ["owner", "member"]).notNull(),
+    color: varchar("color", { length: 9 }).notNull(),
+    joinedAt: fecha("joined_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.familyId, t.userId] }), index("family_members_user").on(t.userId)],
+);
+
+export const invitations = mysqlTable(
+  "invitations",
+  {
+    id: uuid("id").primaryKey(),
+    familyId: uuid("family_id").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    codeHash: char("code_hash", { length: 64 }).notNull(),
+    expiresAt: fecha("expires_at").notNull(),
+    usedBy: uuid("used_by"),
+    usedAt: fecha("used_at"),
+  },
+  (t) => [index("invitations_code").on(t.codeHash)],
+);
+
+export const refreshTokens = mysqlTable(
+  "refresh_tokens",
+  {
+    id: uuid("id").primaryKey(),
+    /** Estable entre rotaciones: identifica el dispositivo/sesión. */
+    sessionId: uuid("session_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    deviceName: varchar("device_name", { length: 80 }).notNull(),
+    tokenHash: char("token_hash", { length: 64 }).notNull(),
+    createdAt: fecha("created_at").notNull(),
+    expiresAt: fecha("expires_at").notNull(),
+    revokedAt: fecha("revoked_at"),
+    lastUsedAt: fecha("last_used_at").notNull(),
+  },
+  (t) => [index("refresh_tokens_hash").on(t.tokenHash), index("refresh_tokens_user").on(t.userId), index("refresh_tokens_session").on(t.sessionId)],
+);
+
+/** Solo sirve para obtener el siguiente `server_seq` dentro de la transacción. */
+export const syncSequence = mysqlTable("sync_sequence", {
+  seq: bigint("seq", { mode: "number" }).primaryKey().autoincrement(),
+});
+
+/** Registros que un usuario deja de poder ver (p. ej. pasan de familiar a personal del otro). */
+export const syncRevocations = mysqlTable(
+  "sync_revocations",
+  {
+    id: uuid("id").primaryKey(),
+    familyId: uuid("family_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    entity: varchar("entity", { length: 40 }).notNull(),
+    entityId: uuid("entity_id").notNull(),
+    serverSeq: bigint("server_seq", { mode: "number" }).notNull(),
+  },
+  (t) => [index("sync_revocations_user_seq").on(t.userId, t.serverSeq)],
+);
+
+export const tags = mysqlTable(
+  "tags",
+  {
+    ...sincronizable(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    name: varchar("name", { length: 80 }).notNull(),
+    color: varchar("color", { length: 16 }).notNull(),
+  },
+  (t) => [index("tags_family_seq").on(t.familyId, t.serverSeq), index("tags_owner_scope").on(t.ownerId, t.scope)],
+);
+
+/** Solo lo escribe el servidor y solo de registros familiares (docs/PRIVACY.md §5). */
+export const activityEvents = mysqlTable(
+  "activity_events",
+  {
+    id: uuid("id").primaryKey(),
+    familyId: uuid("family_id").notNull(),
+    actorId: uuid("actor_id").notNull(),
+    action: varchar("action", { length: 40 }).notNull(),
+    entity: varchar("entity", { length: 40 }).notNull(),
+    entityId: uuid("entity_id").notNull(),
+    summary: varchar("summary", { length: 255 }).notNull(),
+    serverSeq: bigint("server_seq", { mode: "number" }).notNull(),
+    createdAt: fecha("created_at").notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+  },
+  (t) => [index("activity_family_seq").on(t.familyId, t.serverSeq)],
+);

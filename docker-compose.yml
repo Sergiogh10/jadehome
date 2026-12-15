@@ -18,6 +18,8 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - jadehome-mysql-data:/var/lib/mysql
+      # Base de pruebas de la API (solo se crea al inicializar el volumen; ver README).
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ujadehome", "-pjadehome_dev"]
       interval: 5s

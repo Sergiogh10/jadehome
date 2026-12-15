@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { createDb } from "./db/client.js";
+import { aplicarMigraciones } from "./db/migrate.js";
 import { parseEnv } from "./lib/env.js";
 
 // Sin `await` al nivel superior: Hostinger (lsnode.js) carga este archivo con require().
@@ -12,8 +13,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const { ping, close } = createDb(env.DATABASE_URL);
-  const app = buildApp({ env, checkDb: ping });
+  const { ping, close, pool, db } = createDb(env.DATABASE_URL);
+  await aplicarMigraciones(pool);
+  const app = buildApp({ env, checkDb: ping, db });
 
   const apagar = async () => {
     await app.close();

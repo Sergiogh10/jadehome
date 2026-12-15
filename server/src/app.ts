@@ -1,8 +1,17 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import Fastify, { LogController, type FastifyInstance } from "fastify";
 import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import { ZodError } from "zod";
+import type { Db } from "./db/types.js";
+import { ErrorApi } from "./lib/errors.js";
 import type { Env } from "./lib/env.js";
+import { registrarAuth } from "./routes/auth.js";
 import { registrarHealth } from "./routes/health.js";
+import { registrarMe } from "./routes/me.js";
+import { registrarSync } from "./routes/sync.js";
+import { crearServicioAuth } from "./services/auth-service.js";
+import { crearServicioSync } from "./sync/service.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -13,6 +22,11 @@ declare module "fastify" {
 export interface Dependencias {
   env: Env;
   checkDb: () => Promise<boolean>;
+  db: Db;
+  /** Coste de scrypt (solo los tests lo bajan). */
+  costeScrypt?: number;
+  /** Peticiones por minuto y por IP en /auth/* (docs/PRIVACY.md §6: 60). */
+  limiteAuthPorMinuto?: number;
   /** Para `contract:check`: se llama por cada ruta registrada. */
   onRoute?: (metodo: string, url: string) => void;
 }
@@ -27,8 +41,10 @@ function mismaClave(recibida: string | undefined, esperada: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function buildApp({ env, checkDb, onRoute }: Dependencias): FastifyInstance {
+export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 60, onRoute }: Dependencias): FastifyInstance {
   const app = Fastify({
+    // Detrás del proxy de Hostinger: se confía solo en un salto para obtener la IP real del cliente.
+    trustProxy: (_direccion: string, salto: number) => salto === 0,
     // Sin datos personales en logs: no se registran cabeceras ni cuerpos.
     logger: env.NODE_ENV === "test" ? false : { level: "info", redact: ["req.headers"] },
     logController: new LogController({ disableRequestLogging: true }),
@@ -64,9 +80,28 @@ export function buildApp({ env, checkDb, onRoute }: Dependencias): FastifyInstan
 
   registrarHealth(app, { checkDb });
 
+  const auth = crearServicioAuth({ db, jwtSecret: env.JWT_SECRET, ...(costeScrypt ? { costeScrypt } : {}) });
+  const sync = crearServicioSync({ db });
+  // El límite de peticiones se registra antes que las rutas que lo usan.
+  void app.register(async (api) => {
+    await api.register(rateLimit, {
+      global: false,
+      errorResponseBuilder: () => new ErrorApi(429, "rate_limited", "Demasiadas peticiones. Espera un momento."),
+    });
+    registrarAuth(api, auth, env.JWT_SECRET, limiteAuthPorMinuto);
+    registrarMe(api, auth, env.JWT_SECRET);
+    registrarSync(api, auth, sync, env.JWT_SECRET);
+  });
+
   app.setNotFoundHandler((_request, reply) => reply.code(404).send(NO_ENCONTRADO));
 
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ErrorApi) {
+      return reply.code(error.status).send({ error: { code: error.code, message: error.message } });
+    }
+    if (error instanceof ZodError) {
+      return reply.code(400).send({ error: { code: "bad_request", message: "Petición no válida." } });
+    }
     // Nunca se devuelven trazas ni SQL. Solo se registra el código, sin datos.
     request.log.error({ code: (error as { code?: string }).code }, "error no controlado");
     const status =

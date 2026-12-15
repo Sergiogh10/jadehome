@@ -4,7 +4,7 @@ import { createPool } from "mysql2/promise";
 
 export function createDb(databaseUrl: string) {
   // Pocas conexiones: el hosting compartido limita las conexiones MySQL.
-  const pool = createPool({ uri: databaseUrl, connectionLimit: 4, connectTimeout: 3000 });
+  const pool = createPool({ uri: databaseUrl, connectionLimit: 4, connectTimeout: 3000, timezone: "Z" });
   const db = drizzle(pool);
 
   /** true si MySQL responde a `SELECT 1`. Nunca lanza. */
@@ -17,5 +17,5 @@ export function createDb(databaseUrl: string) {
     }
   }
 
-  return { db, ping, close: () => pool.end() };
+  return { db, pool, ping, close: () => pool.end() };
 }

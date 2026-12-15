@@ -7,8 +7,9 @@ const esquema = z.object({
     .string({ error: "falta DATABASE_URL" })
     .refine((v) => v.startsWith("mysql://"), "debe empezar por mysql://"),
   CLIENT_KEY: z.string({ error: "falta CLIENT_KEY" }).min(32, "debe tener al menos 32 caracteres"),
-  // Fases posteriores (opcionales en la Fase 0)
-  JWT_SECRET: z.string().min(32).optional(),
+  JWT_SECRET: z.string({ error: "falta JWT_SECRET" }).min(32, "debe tener al menos 32 caracteres"),
+  // Fases posteriores
+
   FIELD_ENCRYPTION_KEY: z.string().min(32).optional(),
   FILES_DIR: z.string().min(1).optional(),
 });

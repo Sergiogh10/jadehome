@@ -24,8 +24,8 @@ describe("conexión a MySQL (Drizzle + mysql2)", () => {
   });
 
   it("/health con cabecera correcta refleja el estado real de MySQL", async () => {
-    const env = parseEnv({ NODE_ENV: "test", DATABASE_URL: URL_LOCAL, CLIENT_KEY });
-    const app = buildApp({ env, checkDb: buena.ping });
+    const env = parseEnv({ NODE_ENV: "test", DATABASE_URL: URL_LOCAL, CLIENT_KEY, JWT_SECRET: "j".repeat(32) });
+    const app = buildApp({ env, checkDb: buena.ping, db: buena.db });
     const res = await app.inject({ method: "GET", url: "/health", headers: { "x-jh-client": CLIENT_KEY } });
     expect(res.json()).toEqual({ status: "ok", db: "up" });
     await app.close();

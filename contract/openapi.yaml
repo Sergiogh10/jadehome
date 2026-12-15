@@ -1,20 +1,21 @@
 openapi: 3.1.0
 info:
   title: JadeHome API
-  version: 0.0.1
+  version: 0.1.0
+  description: >
+    Contrato único entre la app y el servidor (fuente de verdad).
+    Todas las rutas, salvo /health, exigen la cabecera X-JH-Client; sin ella responden 404.
 servers:
   - url: https://jh-api.viajesukiyo.com
+security:
+  - clientKey: []
 paths:
   /health:
     get:
       operationId: getHealth
       summary: Comprobación de estado
       description: Sin la cabecera X-JH-Client devuelve solo status. Con ella, añade el estado de MySQL.
-      parameters:
-        - in: header
-          name: X-JH-Client
-          required: false
-          schema: { type: string }
+      security: []
       responses:
         "200":
           description: Servicio en marcha
@@ -26,3 +27,463 @@ paths:
                 properties:
                   status: { type: string, enum: [ok] }
                   db: { type: string, enum: [up, down] }
+  /auth/login:
+    post:
+      operationId: login
+      summary: Inicia sesión con email y contraseña
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenPair" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "423": { $ref: "#/components/responses/Locked" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/refresh:
+    post:
+      operationId: refresh
+      summary: Rota el refresh token y devuelve un par nuevo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "200":
+          description: Par de tokens nuevo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenPair" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Cierra la sesión de este dispositivo
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "204": { description: Sesión cerrada }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/accept-invitation:
+    post:
+      operationId: acceptInvitation
+      summary: Crea la cuenta con un código de invitación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcceptInvitationRequest" }
+      responses:
+        "201":
+          description: Cuenta creada. El código de recuperación solo se muestra esta vez.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/recover:
+    post:
+      operationId: recover
+      summary: Restablece la contraseña con el código de recuperación
+      description: Cierra todas las sesiones y devuelve un código de recuperación nuevo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecoverRequest" }
+      responses:
+        "200":
+          description: Contraseña cambiada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecoveryCodeResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /family/invitations:
+    post:
+      operationId: createInvitation
+      summary: Genera un código de invitación de un solo uso (48 h)
+      security:
+        - clientKey: []
+          bearerAuth: []
+      responses:
+        "201":
+          description: Código generado. Solo se muestra esta vez.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invitation" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me:
+    get:
+      operationId: getMe
+      summary: Perfil y familia del usuario
+      security:
+        - clientKey: []
+          bearerAuth: []
+      responses:
+        "200":
+          description: Perfil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    patch:
+      operationId: updateMe
+      summary: Cambia el nombre que se muestra
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMeRequest" }
+      responses:
+        "200":
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sessions:
+    get:
+      operationId: listSessions
+      summary: Dispositivos con sesión abierta
+      security:
+        - clientKey: []
+          bearerAuth: []
+      responses:
+        "200":
+          description: Sesiones
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Session" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sessions/{id}:
+    delete:
+      operationId: revokeSession
+      summary: Cierra la sesión de otro dispositivo
+      security:
+        - clientKey: []
+          bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Sesión cerrada }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /sync/push:
+    post:
+      operationId: syncPush
+      summary: Envía cambios locales
+      description: >
+        Se aplica todo o nada. Si algún cambio toca un registro que el usuario no puede escribir,
+        responde 403 y no cambia nada. Los conflictos de versión no son un error: se devuelven en `conflicts`.
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushRequest" }
+      responses:
+        "200":
+          description: Resultado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PushResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /sync/pull:
+    get:
+      operationId: syncPull
+      summary: Recibe los cambios visibles desde un cursor
+      security:
+        - clientKey: []
+          bearerAuth: []
+      parameters:
+        - in: query
+          name: since
+          required: false
+          schema: { type: integer, format: int64, minimum: 0, default: 0 }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 500, default: 500 }
+      responses:
+        "200":
+          description: Cambios
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PullResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+components:
+  securitySchemes:
+    clientKey:
+      type: apiKey
+      in: header
+      name: X-JH-Client
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Petición no válida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Unauthorized:
+      description: Sin sesión o credenciales no válidas
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Forbidden:
+      description: No permitido
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    NotFound:
+      description: No encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Conflict:
+      description: Conflicto con el estado actual
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Locked:
+      description: Cuenta bloqueada temporalmente
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    TooManyRequests:
+      description: Demasiadas peticiones
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password, deviceName]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, maxLength: 256 }
+        deviceName: { type: string, minLength: 1, maxLength: 80 }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, maxLength: 256 }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: Segundos de vida del access token }
+    AcceptInvitationRequest:
+      type: object
+      required: [code, email, password, displayName, deviceName]
+      properties:
+        code: { type: string, minLength: 8, maxLength: 16 }
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 12, maxLength: 256 }
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+        deviceName: { type: string, minLength: 1, maxLength: 80 }
+    AccountCreated:
+      type: object
+      required: [tokens, recoveryCode]
+      properties:
+        tokens: { $ref: "#/components/schemas/TokenPair" }
+        recoveryCode: { type: string, description: 24 caracteres. Se muestra una sola vez. }
+    RecoverRequest:
+      type: object
+      required: [email, recoveryCode, newPassword]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        recoveryCode: { type: string, maxLength: 64 }
+        newPassword: { type: string, minLength: 12, maxLength: 256 }
+    RecoveryCodeResponse:
+      type: object
+      required: [recoveryCode]
+      properties:
+        recoveryCode: { type: string }
+    Invitation:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code: { type: string }
+        expiresAt: { type: string, format: date-time }
+    UpdateMeRequest:
+      type: object
+      required: [displayName]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+    Member:
+      type: object
+      required: [userId, displayName, role, color]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        role: { type: string, enum: [owner, member] }
+        color: { type: string }
+    Me:
+      type: object
+      required: [userId, email, displayName, familyId, familyName, members]
+      properties:
+        userId: { type: string, format: uuid }
+        email: { type: string }
+        displayName: { type: string }
+        familyId: { type: string, format: uuid }
+        familyName: { type: string }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+    Session:
+      type: object
+      required: [id, deviceName, createdAt, lastUsedAt, current]
+      properties:
+        id: { type: string, format: uuid }
+        deviceName: { type: string }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time }
+        current: { type: boolean }
+    Scope:
+      type: string
+      enum: [personal, family]
+    TagData:
+      type: object
+      required: [name, color, scope]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        color: { type: string, maxLength: 16 }
+        scope: { $ref: "#/components/schemas/Scope" }
+    SyncRecord:
+      type: object
+      description: Registro sincronizable. `entity` indica el tipo; hoy solo `tags`.
+      required: [entity, id, version, serverSeq, ownerId, createdAt, updatedAt, data]
+      properties:
+        entity: { type: string, enum: [tags] }
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        serverSeq: { type: integer, format: int64 }
+        ownerId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        deletedAt: { type: [string, "null"], format: date-time }
+        data: { $ref: "#/components/schemas/TagData" }
+    SyncChange:
+      type: object
+      required: [entity, id, op]
+      properties:
+        entity: { type: string, enum: [tags] }
+        id: { type: string, format: uuid }
+        op: { type: string, enum: [upsert, delete] }
+        baseVersion:
+          type: integer
+          minimum: 0
+          description: Versión sobre la que se editó (0 si es nuevo). Obligatoria en upsert y delete.
+        data: { $ref: "#/components/schemas/TagData" }
+    PushRequest:
+      type: object
+      required: [changes]
+      properties:
+        changes:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/SyncChange" }
+    AppliedChange:
+      type: object
+      required: [entity, id, version, serverSeq]
+      properties:
+        entity: { type: string, enum: [tags] }
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        serverSeq: { type: integer, format: int64 }
+    SyncConflict:
+      type: object
+      required: [entity, id, server]
+      properties:
+        entity: { type: string, enum: [tags] }
+        id: { type: string, format: uuid }
+        server: { $ref: "#/components/schemas/SyncRecord" }
+    PushResponse:
+      type: object
+      required: [applied, conflicts]
+      properties:
+        applied:
+          type: array
+          items: { $ref: "#/components/schemas/AppliedChange" }
+        conflicts:
+          type: array
+          items: { $ref: "#/components/schemas/SyncConflict" }
+    Revoked:
+      type: object
+      required: [entity, id]
+      properties:
+        entity: { type: string, enum: [tags] }
+        id: { type: string, format: uuid }
+    ActivityEvent:
+      type: object
+      required: [id, actorId, action, entity, entityId, summary, createdAt, serverSeq]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: string, format: uuid }
+        action: { type: string }
+        entity: { type: string }
+        entityId: { type: string, format: uuid }
+        summary: { type: string }
+        createdAt: { type: string, format: date-time }
+        serverSeq: { type: integer, format: int64 }
+    PullResponse:
+      type: object
+      required: [changes, activity, revoked, next, hasMore]
+      properties:
+        changes:
+          type: array
+          items: { $ref: "#/components/schemas/SyncRecord" }
+        activity:
+          type: array
+          items: { $ref: "#/components/schemas/ActivityEvent" }
+        revoked:
+          type: array
+          items: { $ref: "#/components/schemas/Revoked" }
+        next: { type: integer, format: int64 }
+        hasMore: { type: boolean }

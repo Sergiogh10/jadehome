@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
+import { createDb } from "../src/db/client.js";
 import { parseEnv } from "../src/lib/env.js";
 
 const CLIENT_KEY = "una-clave-de-prueba-de-32-caracteres!";
@@ -8,7 +9,10 @@ const env = parseEnv({
   NODE_ENV: "test",
   DATABASE_URL: "mysql://u:p@127.0.0.1:3306/jadehome",
   CLIENT_KEY,
+  JWT_SECRET: "j".repeat(32),
 });
+// El pool no conecta hasta la primera consulta: estos tests no tocan la base de datos.
+const { db } = createDb("mysql://u:p@127.0.0.1:3399/jadehome");
 
 let app: FastifyInstance;
 afterEach(async () => {
@@ -18,6 +22,7 @@ afterEach(async () => {
 function crear(dbUp: boolean | "lanza") {
   app = buildApp({
     env,
+    db,
     checkDb: async () => {
       if (dbUp === "lanza") throw new Error("ECONNREFUSED 127.0.0.1:3306 secreto");
       return dbUp;
