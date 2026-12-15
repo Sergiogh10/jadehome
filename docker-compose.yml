@@ -1,0 +1,28 @@
+# MySQL 8 para desarrollo local. Solo escucha en 127.0.0.1.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: jadehome-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_dev_only
+      MYSQL_DATABASE: jadehome
+      MYSQL_USER: jadehome
+      MYSQL_PASSWORD: jadehome_dev
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - jadehome-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ujadehome", "-pjadehome_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  jadehome-mysql-data:
