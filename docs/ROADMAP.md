@@ -29,8 +29,8 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 - [x] Base de datos `jadehome` y usuario propio creados en Hostinger (`u370886562_jadehome` / `u370886562_jadehm`, 3 GB).
 - [x] Web Node.js en `jh-api.viajesukiyo.com` con SSL, desplegada desde GitHub (`Sergiogh10/jadehome`, rama `main`, despliegue automático), con `/health` respondiendo.
 - [x] La API conecta a MySQL en `127.0.0.1` con Drizzle. *Verificado en producción: `/health` con la clave de cliente devuelve `db: up`; y en local con MySQL 8 en Docker (19 tests).*
-- [ ] Encontrar una carpeta con permisos de escritura **fuera** de la carpeta de despliegue para `FILES_DIR`, y comprobar que sobrevive a un redespliegue.
-- [ ] Comprobar si el plan permite cron para el `mysqldump` nocturno.
+- [x] Encontrar una carpeta con permisos de escritura **fuera** de la carpeta de despliegue para `FILES_DIR`, y comprobar que sobrevive a un redespliegue. *`/home/u370886562/jadehome-files` (modo 700). Comprobado: un archivo marcador sobrevivió a un redespliegue completo. Falta añadir `FILES_DIR` a las variables de entorno cuando se use (fase 1).*
+- [x] Comprobar si el plan permite cron para el `mysqldump` nocturno. *Sí: una tarea de prueba cada minuto se ejecutó y se borró. `mysqldump` y `gzip` están en `/usr/bin`. Pendiente (fase 1): crear la tarea real con un script en el home y credenciales en un archivo `~/.my.cnf` de modo 600.*
 - [ ] El iPhone llama a `/health` por HTTPS desde datos móviles.
 
 Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `docker-compose.yml` con MySQL 8.4, `contract/openapi.yaml` con `/health` y `npm run contract:check`.

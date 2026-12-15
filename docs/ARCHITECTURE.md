@@ -212,6 +212,9 @@ Detalle completo en `docs/PRIVACY.md`. Resumen:
 - **Parada por inactividad**: `lsnode: no request in 300 seconds, exit` en los logs es normal; el proceso se levanta con la siguiente petición.
 - **Variables de entorno**: guardar en el panel reinicia la app. Los valores se leen enmascarados. Para `CLIENT_KEY` se usa una clave hexadecimal (`openssl rand -hex 24`): con símbolos (base64) la comprobación falló.
 - **Contraseña de MySQL** dentro de `DATABASE_URL`: solo letras y números, para no tener que codificarla en la URL.
+- **Archivos fuera del despliegue**: `FILES_DIR=/home/u370886562/jadehome-files` (modo 700, mismo usuario que el proceso Node). Cada despliegue crea su carpeta en `domains/jh-api.viajesukiyo.com/hbuilds/versions/<id>` y la sustituye, pero esta carpeta queda intacta (comprobado con un redespliegue).
+- **Cron**: el plan lo permite (se probó). El comando tiene un máximo de 255 caracteres, así que se usa un script en el home (`/bin/bash /home/u370886562/<script>.sh`), como las demás tareas de la cuenta. `mysqldump` y `gzip` están disponibles; las credenciales irán en un archivo `~/.my.cnf` de modo 600, nunca en la línea del cron.
+- **La cuenta es compartida** con otros proyectos (WordPress, `app.viajesukiyo.com`, backups, otras tareas cron). JadeHome solo debe tocar `jadehome-files`, sus propios scripts y su carpeta de dominio.
 - **Logs y estado del despliegue** se pueden consultar con el conector de Hostinger (`hosting_get-deployment`, `hosting_nodejs_runtime-logs`), de solo lectura.
 
 ### Entornos
