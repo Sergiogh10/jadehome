@@ -18,7 +18,9 @@ public enum JadeButtonVariant: Sendable {
 
     var foreground: Color {
         switch self {
-        case .primary, .secondary: JadeColor.ink
+        case .primary: JadeColor.ink
+        // La superficie cambia con el modo: el texto también (en oscuro, tinta sobre superficie era invisible).
+        case .secondary: JadeColor.text
         case .dark: JadeColor.cream
         }
     }

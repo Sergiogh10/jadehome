@@ -23,9 +23,10 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 - [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
 - [ ] Instalada con SideStore en **los dos** iPhone, cada uno con su Apple ID gratuito.
 - [ ] Comprobar que SideStore la renueva sola pasados unos días.
-- [~] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Targets `JadeHomeWidget` y `JadeHomeShare` compilan e incluyen la prueba de App Group; falta instalarlos con SideStore y apuntar el resultado en `docs/ARCHITECTURE.md` §7.*
-- [~] Notificación local programada que llega con la app cerrada. *Se programa y pide permiso en el simulador; falta comprobar la llegada con la app cerrada en un iPhone.*
-- [~] Face ID desde la app instalada con SideStore. *Código y rutas de error probadas en simulador (sin biometría registrada); falta Face ID real.*
+- [x] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Widget y Share funcionan; App Group NO (probadas las dos IPAs). Ver §7.*
+- [~] (resumen) Antiguo texto: *Targets `JadeHomeWidget` y `JadeHomeShare` compilan e incluyen la prueba de App Group; falta instalarlos con SideStore y apuntar el resultado en `docs/ARCHITECTURE.md` §7.*
+- [x] Notificación local programada que llega con la app cerrada. *Se programa y pide permiso en el simulador; falta comprobar la llegada con la app cerrada en un iPhone.*
+- [x] Face ID desde la app instalada con SideStore. *Código y rutas de error probadas en simulador (sin biometría registrada); falta Face ID real.*
 - [x] Base de datos `jadehome` y usuario propio creados en Hostinger (`u370886562_jadehome` / `u370886562_jadehm`, 3 GB).
 - [x] Web Node.js en `jh-api.viajesukiyo.com` con SSL, desplegada desde GitHub (`Sergiogh10/jadehome`, rama `main`, despliegue automático), con `/health` respondiendo.
 - [x] La API conecta a MySQL en `127.0.0.1` con Drizzle. *Verificado en producción: `/health` con la clave de cliente devuelve `db: up`; y en local con MySQL 8 en Docker (19 tests).*

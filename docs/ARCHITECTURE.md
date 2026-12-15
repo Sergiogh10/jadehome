@@ -247,12 +247,13 @@ Estado a 2026-12-15. «Por verificar» significa que el código está listo y fa
 | Pieza | Estado | Notas |
 |---|---|---|
 | App con fuentes propias, `JadeCard`, `/health` | Verificado en simulador | Las tres familias (variables) se registran con `UIAppFonts`. En Debug la app habla con `http://localhost:3000`; en Release, con `https://jh-api.viajesukiyo.com` |
-| IPA sin firmar re-firmable por SideStore | Generado | `scripts/build-ipa.sh`; contenido comprobado. La instalación real está por verificar |
-| Notificación local con app cerrada | Por verificar | Se programa en el simulador; la llegada con la app cerrada solo se prueba en iPhone |
-| Face ID | Por verificar | Solo está probada la ruta «no disponible» del simulador |
-| Widget (WidgetKit) | Por verificar | Target `JadeHomeWidget`. Consume un App ID adicional |
-| Share Extension | Por verificar | Target `JadeHomeShare`. Consume un App ID adicional |
-| App Group | Por verificar | La prueba está en la tarjeta «App Group». Variante `JadeHome-appgroup.ipa` con el entitlement; la IPA normal no lo lleva para no bloquear la instalación |
+| IPA sin firmar re-firmable por SideStore | Funciona | Instalada con iloader (Import IPA) en un iPhone. Desde SideStore no se pudo: ver LocalDevVPN |
+| LocalDevVPN (renovación) | **Problema** | La app no aparece en la App Store en ninguna región probada y la VPN de Cloudflare no sirve. Sin ella SideStore no instala ni renueva desde el iPhone |
+| Notificación local con app cerrada | Funciona | Probada en el iPhone de Sergio (2026-12-15) |
+| Face ID | Funciona | Probado en el iPhone de Sergio (2026-12-15) |
+| Widget (WidgetKit) | Funciona | Instalado y visible sin App Group. Consume un App ID adicional |
+| Share Extension | Funciona | Se abre y muestra la hoja; sin App Group no puede pasar datos a la app. Consume un App ID adicional |
+| App Group | **No funciona** | Ni con `JadeHome.ipa` ni con `JadeHome-appgroup.ipa` (ad hoc con entitlement), instaladas con iloader: la app dice «no disponible con esta firma». Decisión pendiente: widget y Share Extension sin datos compartidos |
 | Renovación automática de SideStore | Por verificar | Hay que esperar a pasados unos días |
 | App IDs | Por verificar | App + widget + Share = 3 App IDs por Apple ID (límite semanal de la cuenta gratuita) y 3 apps activas |
 
