@@ -2,7 +2,7 @@
 
 Cada fase termina con algo que Sergio y Helena pueden usar de verdad en sus iPhone. No se empieza una fase sin cerrar la anterior.
 
-**Fase actual:** 1 — Cimientos (código y pruebas locales terminados; falta desplegar y probar con los dos iPhone)
+**Fase actual:** 1 — Cimientos (código, despliegue y cuenta propietaria hechos; la prueba con el segundo iPhone se aplaza por decisión de Sergio)
 
 Criterio general de «hecho» para cualquier módulo:
 - Funciona sin conexión y sincroniza entre los dos iPhone.
@@ -58,6 +58,8 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 - `JadeCore`: 28 tests (dinero, Llavero, bloqueo, recordatorios, motor de sync con conflictos y revocaciones). `JadeUI`: 6 tests. `JadeAPI`: 7 tests (middleware y fechas).
 - App probada en el simulador contra la API local: login, perfil, familia, bajada y subida de `tags`, actividad, Ajustes y bloqueo.
 - Revisión de seguridad hecha a mano (la habilidad `security-review` no arrancó sin `origin/HEAD`): sin hallazgos bloqueantes.
+
+**Estado de producción (2026-12-16):** API desplegada con el commit `24ef9f5`, migración aplicada y cuenta propietaria creada con `create-owner`. Probado en local con dos cuentas: cada una ve lo familiar y solo lo suyo personal, y la actividad solo recoge lo familiar.
 
 **Pendiente para dar la fase por cerrada (lo hace Sergio)**
 1. Poner `JWT_SECRET` (hexadecimal, 32 bytes) en las variables de entorno de Hostinger **antes** de desplegar: la API no arranca sin él.
@@ -176,3 +178,5 @@ Antes de empezar: **decidir el cifrado de extremo a extremo** (`docs/PRIVACY.md`
 | 2026-12-15 | Fase 1: entidad de prueba del sync = `tags`; migraciones al arrancar la API con bloqueo `GET_LOCK` (el shell de Hostinger no ve las variables del panel) |
 | 2026-12-15 | Fase 1: cada operación del motor de sync usa un `ModelContext` nuevo para no pisar ediciones recientes con copias antiguas |
 | 2026-12-15 | Fase 1: cliente `JadeAPI` generado con swift-openapi-generator (plugin SPM) sobre un enlace simbólico a `contract/openapi.yaml` |
+| 2026-12-16 | Fase 1: la instalación en el iPhone de Helena y la prueba de invitación real se aplazan hasta que la app esté terminada; mientras, se prueba solo con el iPhone de Sergio y con cuentas de prueba en local |
+| 2026-12-16 | `create-owner` acepta los datos por variables de entorno (`JH_OWNER_*`) porque el prompt oculto de readline no funcionaba por SSH en Hostinger |
