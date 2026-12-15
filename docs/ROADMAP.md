@@ -21,8 +21,8 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 
 - [~] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable. *Verificada en simulador (iPhone 18 Pro): fuentes registradas, tarjeta con hundimiento, `/health` contra la API local.*
 - [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
-- [~] Instalada en **los dos** iPhone, cada uno con su Apple ID gratuito. *Primer iPhone hecho con iloader (Import IPA); falta el segundo. Con SideStore directo no se pudo: falta LocalDevVPN.*
-- [ ] Comprobar que SideStore la renueva sola pasados unos días.
+- [x] Instalada en **los dos** iPhone, cada uno con su Apple ID gratuito. *Con iloader (Import IPA), 2026-12-15. Con SideStore directo no se pudo: falta LocalDevVPN.*
+- [ ] Comprobar que SideStore la renueva sola pasados unos días. *Pendiente ~2026-12-22. Riesgo: sin LocalDevVPN no renueva; plan B, reinstalar por cable con iloader cada 7 días.*
 - [x] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Widget y Share funcionan, App Group NO (probadas las dos IPAs). Decisión: aparcados hasta que hagan falta; fuera de la IPA. Ver §7.*
 - [x] Notificación local programada que llega con la app cerrada. *Probada en el iPhone de Sergio (2026-12-15).*
 - [x] Face ID desde la app instalada con SideStore. *Probado en el iPhone de Sergio (2026-12-15).*
@@ -31,7 +31,7 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 - [x] La API conecta a MySQL en `127.0.0.1` con Drizzle. *Verificado en producción: `/health` con la clave de cliente devuelve `db: up`; y en local con MySQL 8 en Docker (19 tests).*
 - [x] Encontrar una carpeta con permisos de escritura **fuera** de la carpeta de despliegue para `FILES_DIR`, y comprobar que sobrevive a un redespliegue. *`/home/u370886562/jadehome-files` (modo 700). Comprobado: un archivo marcador sobrevivió a un redespliegue completo. Falta añadir `FILES_DIR` a las variables de entorno cuando se use (fase 1).*
 - [x] Comprobar si el plan permite cron para el `mysqldump` nocturno. *Sí: una tarea de prueba cada minuto se ejecutó y se borró. `mysqldump` y `gzip` están en `/usr/bin`. Pendiente (fase 1): crear la tarea real con un script en el home y credenciales en un archivo `~/.my.cnf` de modo 600.*
-- [ ] El iPhone llama a `/health` por HTTPS desde datos móviles.
+- [x] El iPhone llama a `/health` por HTTPS desde datos móviles. *Confirmado por Sergio, 2026-12-15.*
 
 Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `docker-compose.yml` con MySQL 8.4, `contract/openapi.yaml` con `/health` y `npm run contract:check`.
 
