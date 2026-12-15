@@ -66,6 +66,9 @@ public final class AppLock {
         return true
     }
 
+    /// Tras iniciar sesión la persona acaba de identificarse: no se pide Face ID otra vez.
+    public func markUnlocked() { isLocked = false; backgroundedAt = nil }
+
     /// Al cerrar sesión no hace falta pedir Face ID de nuevo.
     public func reset() { isLocked = isEnabled; backgroundedAt = nil; showVeil = false }
 }

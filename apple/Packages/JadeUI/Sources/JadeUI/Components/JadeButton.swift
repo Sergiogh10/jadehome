@@ -30,6 +30,7 @@ public struct JadeButton: View {
     private let title: LocalizedStringKey
     private let variant: JadeButtonVariant
     private let action: @MainActor () -> Void
+    @Environment(\.isEnabled) private var isEnabled
 
     public init(
         _ title: LocalizedStringKey,
@@ -56,6 +57,7 @@ public struct JadeButton: View {
             cornerRadius: JadeMetrics.radiusButton,
             shadowOffset: JadeMetrics.shadowOffsetButton
         ))
+        .opacity(isEnabled ? 1 : 0.45)
     }
 
     private var shape: RoundedRectangle {

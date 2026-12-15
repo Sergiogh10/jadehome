@@ -61,6 +61,14 @@ struct AppLockTests {
         #expect(lock.isLocked)
     }
 
+    @Test("Tras iniciar sesión no pide Face ID otra vez")
+    func recienIdentificado() {
+        let lock = AppLock(authenticator: Falso(acepta: false))
+        #expect(lock.isLocked)
+        lock.markUnlocked()
+        #expect(!lock.isLocked)
+    }
+
     @Test("Muestra el velo en segundo plano y lo quita al volver")
     func velo() async {
         let lock = AppLock(authenticator: Falso(acepta: true))

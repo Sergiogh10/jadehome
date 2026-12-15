@@ -1,0 +1,218 @@
+import Foundation
+import JadeAPI
+import JadeCore
+
+struct Miembro: Identifiable, Equatable, Sendable {
+    let id: String
+    let nombre: String
+    let esPropietario: Bool
+    let color: String
+}
+
+struct Perfil: Equatable, Sendable {
+    let userId: String
+    let email: String
+    let nombre: String
+    let familiaId: String
+    let familia: String
+    let miembros: [Miembro]
+}
+
+struct SesionActiva: Identifiable, Equatable, Sendable {
+    let id: String
+    let dispositivo: String
+    let ultimoUso: Date
+    let esEsta: Bool
+}
+
+struct CuentaCreada: Sendable { let codigoRecuperacion: String }
+struct InvitacionCreada: Sendable { let codigo: String; let caduca: Date }
+
+/// Única puerta hacia el cliente generado: traduce a tipos de la app y errores en español.
+/// También es el transporte del motor de sync.
+struct APIGateway: SyncTransport {
+    private let client: Client
+    private let sesion: SessionManager
+
+    init(config: AppConfig, sesion: SessionManager) {
+        self.sesion = sesion
+        self.client = JadeAPIFactory.makeClient(baseURL: config.apiBaseURL, clientKey: config.clientKey, tokens: sesion)
+    }
+
+    private static var dispositivo: String { "iPhone" }
+
+    // MARK: Cuenta
+
+    func login(email: String, password: String) async throws {
+        do {
+            let salida = try await client.login(.init(body: .json(.init(email: email, password: password, deviceName: Self.dispositivo))))
+            switch salida {
+            case .ok(let ok): try await sesion.guardar(try ok.body.json)
+            case .unauthorized: throw AppError.invalidCredentials
+            case .code423: throw AppError.locked
+            case .tooManyRequests: throw AppError.rateLimited
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func aceptarInvitacion(codigo: String, email: String, password: String, nombre: String) async throws -> CuentaCreada {
+        do {
+            let salida = try await client.acceptInvitation(.init(body: .json(.init(
+                code: codigo, email: email, password: password, displayName: nombre, deviceName: Self.dispositivo
+            ))))
+            switch salida {
+            case .created(let ok):
+                let cuenta = try ok.body.json
+                try await sesion.guardar(cuenta.tokens)
+                return CuentaCreada(codigoRecuperacion: cuenta.recoveryCode)
+            case .badRequest: throw AppError.badRequest
+            case .forbidden: throw AppError.invalidInvitation
+            case .tooManyRequests: throw AppError.rateLimited
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func recuperar(email: String, codigo: String, nuevaPassword: String) async throws -> CuentaCreada {
+        do {
+            let salida = try await client.recover(.init(body: .json(.init(email: email, recoveryCode: codigo, newPassword: nuevaPassword))))
+            switch salida {
+            case .ok(let ok): return CuentaCreada(codigoRecuperacion: try ok.body.json.recoveryCode)
+            case .badRequest: throw AppError.badRequest
+            case .unauthorized: throw AppError.invalidRecovery
+            case .tooManyRequests: throw AppError.rateLimited
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func cerrarSesion() async {
+        if let refresh = await sesion.refreshToken {
+            _ = try? await client.logout(.init(body: .json(.init(refreshToken: refresh))))
+        }
+        await sesion.borrar()
+    }
+
+    // MARK: Perfil, familia y sesiones
+
+    func perfil() async throws -> Perfil {
+        do {
+            switch try await client.getMe() {
+            case .ok(let ok):
+                let me = try ok.body.json
+                return Perfil(
+                    userId: me.userId, email: me.email, nombre: me.displayName, familiaId: me.familyId, familia: me.familyName,
+                    miembros: me.members.map { Miembro(id: $0.userId, nombre: $0.displayName, esPropietario: $0.role == .owner, color: $0.color) }
+                )
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func cambiarNombre(_ nombre: String) async throws {
+        do {
+            switch try await client.updateMe(.init(body: .json(.init(displayName: nombre)))) {
+            case .ok: return
+            case .badRequest: throw AppError.badRequest
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func crearInvitacion() async throws -> InvitacionCreada {
+        do {
+            switch try await client.createInvitation() {
+            case .created(let ok):
+                let inv = try ok.body.json
+                return InvitacionCreada(codigo: inv.code, caduca: inv.expiresAt)
+            case .conflict: throw AppError.familyFull
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func sesiones() async throws -> [SesionActiva] {
+        do {
+            switch try await client.listSessions() {
+            case .ok(let ok):
+                return try ok.body.json.map { SesionActiva(id: $0.id, dispositivo: $0.deviceName, ultimoUso: $0.lastUsedAt, esEsta: $0.current) }
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func cerrarSesion(id: String) async throws {
+        do {
+            switch try await client.revokeSession(.init(path: .init(id: id))) {
+            case .noContent, .notFound: return
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    // MARK: Sync (SyncTransport)
+
+    func push(_ changes: [SyncChangeDTO]) async throws -> PushResultDTO {
+        do {
+            let cambios: [Components.Schemas.SyncChange] = changes.map { c in
+                .init(
+                    entity: .tags, id: c.id.uuidString.lowercased(), op: c.op == .upsert ? .upsert : .delete, baseVersion: c.baseVersion,
+                    data: c.data.map { .init(name: $0.name, color: $0.color, scope: $0.scope == .personal ? .personal : .family) }
+                )
+            }
+            switch try await client.syncPush(.init(body: .json(.init(changes: cambios)))) {
+            case .ok(let ok):
+                let r = try ok.body.json
+                return PushResultDTO(
+                    applied: r.applied.compactMap { a in UUID(uuidString: a.id).map { AppliedDTO(id: $0, version: a.version, serverSeq: a.serverSeq) } },
+                    conflicts: r.conflicts.compactMap { Self.registro($0.server) }
+                )
+            case .forbidden: throw SyncError.forbidden
+            case .unauthorized: throw SyncError.unauthorized
+            default: throw SyncError.server
+            }
+        } catch { throw Self.errorDeSync(error) }
+    }
+
+    func pull(since: Int64, limit: Int) async throws -> PullResultDTO {
+        do {
+            switch try await client.syncPull(.init(query: .init(since: since, limit: limit))) {
+            case .ok(let ok):
+                let r = try ok.body.json
+                return PullResultDTO(
+                    changes: r.changes.compactMap(Self.registro),
+                    activity: r.activity.compactMap { a in UUID(uuidString: a.id).map { ActivityDTO(id: $0, summary: a.summary, createdAt: a.createdAt) } },
+                    revoked: r.revoked.compactMap { UUID(uuidString: $0.id) },
+                    next: r.next,
+                    hasMore: r.hasMore
+                )
+            case .unauthorized: throw SyncError.unauthorized
+            default: throw SyncError.server
+            }
+        } catch { throw Self.errorDeSync(error) }
+    }
+
+    private static func registro(_ r: Components.Schemas.SyncRecord) -> SyncRecordDTO? {
+        guard let id = UUID(uuidString: r.id), let dueño = UUID(uuidString: r.ownerId) else { return nil }
+        return SyncRecordDTO(
+            id: id, version: r.version, serverSeq: r.serverSeq, ownerId: dueño, createdAt: r.createdAt, updatedAt: r.updatedAt,
+            deletedAt: r.deletedAt, data: TagPayload(name: r.data.name, color: r.data.color, scope: r.data.scope == .personal ? .personal : .family)
+        )
+    }
+
+    private static func errorDeSync(_ error: any Error) -> SyncError {
+        if let s = error as? SyncError { return s }
+        switch AppError.from(error) {
+        case .offline: return .offline
+        case .unauthorized: return .unauthorized
+        case .forbidden: return .forbidden
+        default: return .server
+        }
+    }
+}

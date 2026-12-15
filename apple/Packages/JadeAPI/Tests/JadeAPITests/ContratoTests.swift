@@ -107,4 +107,19 @@ struct ContratoTests {
         _ = try await c.listSessions()
         #expect(r.peticiones.count == 2)
     }
+
+    @Test("Decodifica las fechas con milisegundos que emite el servidor")
+    func fechas() async throws {
+        struct T: ClientTransport {
+            func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
+                var h = HTTPFields(); h[.contentType] = "application/json"
+                let json = #"[{"id":"a","deviceName":"iPhone","createdAt":"2026-12-15T21:00:00.123Z","lastUsedAt":"2026-12-15T21:05:00.000Z","current":true}]"#
+                return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(json))
+            }
+        }
+        let c = JadeAPIFactory.makeClient(baseURL: URL(string: "https://x.invalid")!, clientKey: "k", tokens: nil, transport: T())
+        let lista = try await c.listSessions().ok.body.json
+        #expect(lista.count == 1)
+        #expect(abs(lista[0].createdAt.timeIntervalSince1970 - 1_797_368_400.123) < 0.01)
+    }
 }
