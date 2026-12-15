@@ -15,10 +15,20 @@ const salida = new Writable({
     cb();
   },
 });
-const rl = createInterface({ input: process.stdin, output: salida, terminal: true });
+let rlInterno: ReturnType<typeof createInterface> | undefined;
+function lector(): ReturnType<typeof createInterface> {
+  rlInterno ??= createInterface({ input: process.stdin, output: salida, terminal: true });
+  return rlInterno;
+}
+
+/** Valor de una variable de entorno (se usa `read -rs` en el shell para no dejar secretos en el historial). */
+function entorno(nombre: string): string {
+  return (process.env[nombre] ?? "").trim();
+}
 
 function preguntar(texto: string, secreto = false): Promise<string> {
   return new Promise((resolver) => {
+    const rl = lector();
     process.stdout.write(texto);
     oculto = secreto;
     rl.question("", (respuesta) => {
@@ -34,13 +44,20 @@ async function main(): Promise<void> {
   if (!url) url = await preguntar("DATABASE_URL (no se muestra): ", true);
   if (!url.startsWith("mysql://")) throw new Error("DATABASE_URL debe empezar por mysql://");
 
-  const email = await preguntar("Email de la cuenta propietaria: ");
-  const displayName = await preguntar("Nombre que se mostrará (p. ej. Sergio): ");
-  const familyName = (await preguntar("Nombre de la familia [Casa de Sergio y Helena]: ")) || "Casa de Sergio y Helena";
-  const password = await preguntar("Contraseña (mínimo 12 caracteres, no se muestra): ", true);
-  const repetida = await preguntar("Repite la contraseña: ", true);
-  if (password !== repetida) throw new Error("Las contraseñas no coinciden.");
-  rl.close();
+  // Alternativa sin prompts: JH_OWNER_EMAIL, JH_OWNER_NAME, JH_FAMILY_NAME y JH_OWNER_PASSWORD.
+  const email = entorno("JH_OWNER_EMAIL") || (await preguntar("Email de la cuenta propietaria: "));
+  const displayName = entorno("JH_OWNER_NAME") || (await preguntar("Nombre que se mostrará (p. ej. Sergio): "));
+  const familyName =
+    entorno("JH_FAMILY_NAME") ||
+    (await preguntar("Nombre de la familia [Casa de Sergio y Helena]: ")) ||
+    "Casa de Sergio y Helena";
+  let password = entorno("JH_OWNER_PASSWORD");
+  if (!password) {
+    password = await preguntar("Contraseña (mínimo 12 caracteres, no se muestra): ", true);
+    const repetida = await preguntar("Repite la contraseña: ", true);
+    if (password !== repetida) throw new Error("Las contraseñas no coinciden.");
+  }
+  rlInterno?.close();
 
   const { pool, db, close } = createDb(url);
   try {
