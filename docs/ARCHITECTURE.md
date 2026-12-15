@@ -267,3 +267,18 @@ Qué hacer según el resultado:
 
 - **Widget o Share Extension no se instalan**: quedan fuera de la v1 (sin ellas, el módulo de bandeja de entrada de la fase 8 se limita a la creación manual).
 - **App Group no disponible**: el widget no puede leer los datos de la app; habría que descartarlo o ponerle datos estáticos hasta tener cuenta de pago.
+
+---
+
+## 8. Cómo quedó la Fase 1
+
+**Servidor** (`server/src`): `routes` → `services` → `repos`. Las rutas no importan Drizzle. Cada consulta recibe un `Viewer { userId, familyId }` sacado del token; `owner_id` y `family_id` que envíe el cliente se ignoran.
+- Auth: scrypt (N=2^17, r=8, p=1), JWT HS256 de 15 min con `node:crypto`, refresh opaco con rotación y detección de reutilización, `sid` estable por sesión (cerrar una sesión invalida su access token al instante), bloqueo tras 5 fallos, invitaciones de 8 caracteres (HMAC con `JWT_SECRET`, 48 h, un uso), código de recuperación de 24 caracteres.
+- Sync: `POST /sync/push` es todo o nada (403 si algún cambio toca un registro personal ajeno o de otra familia); los conflictos de versión se devuelven por elemento con la copia del servidor. `GET /sync/pull` mezcla tres flujos (registros, revocaciones y actividad) ordenados por `server_seq`, con lápidas. Pasar un registro de familiar a personal genera una revocación para el otro integrante. `activity_events` solo se escribe desde el servidor y solo para registros familiares.
+- `server_seq`: se bloquea la fila de la familia al empezar el push y cada secuencia sale de su propia fila en `sync_sequence`, así que no hay empates ni orden roto.
+- Migraciones: `aplicarMigraciones` corre al arrancar con `GET_LOCK('jadehome_migraciones')`.
+
+**App**: `JadeAPI` (cliente generado + `JHMiddleware`: cabecera `X-JH-Client`, token, renovación en 401), `JadeCore` (Llavero, `AppLock`, `Money`, SwiftData `Tag`/`OutboxEntry`/`SyncState`, `TagsRepository`, `SyncEngine`, `ReminderScheduler`), `JadeUI` (tokens y componentes). La app conecta `APIGateway` (único punto que traduce tipos generados) con el `SyncTransport` del motor.
+- La bandeja de salida guarda un aviso por registro; el contenido se lee del registro al enviar, así que varias ediciones seguidas son un solo cambio.
+- Si un registro cambia en los dos lados, no se pisa: queda marcado como conflicto y se ofrece «Quedarme con la mía» / «Usar la otra».
+- Ojo con SwiftData: una propiedad de modelo no puede llamarse `entity` (choca con `NSManagedObject.entity`) y `@Attribute(.unique)` falló en `OutboxEntry`.

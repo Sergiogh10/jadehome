@@ -2,7 +2,7 @@
 
 Cada fase termina con algo que Sergio y Helena pueden usar de verdad en sus iPhone. No se empieza una fase sin cerrar la anterior.
 
-**Fase actual:** 0 — Prueba técnica (código listo; faltan las pruebas en dispositivo y en Hostinger)
+**Fase actual:** 1 — Cimientos (código y pruebas locales terminados; falta desplegar y probar con los dos iPhone)
 
 Criterio general de «hecho» para cualquier módulo:
 - Funciona sin conexión y sincroniza entre los dos iPhone.
@@ -40,16 +40,36 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 
 ## Fase 1 — Cimientos
 
-- [ ] Monorepo con la estructura de `CLAUDE.md`, `.gitignore`, licencias de fuentes.
-- [ ] `JadeUI`: tokens completos, `JadePressableStyle`, `JadeCard`, `JadeButton`, `ScopeToggle`, `JadeTabBar`, `FigureView`, estados de pantalla.
-- [ ] `contract/openapi.yaml` con auth, `/me`, `/sync/*`, `/files`; cliente `JadeAPI` generado; `npm run contract:check`.
-- [ ] Servidor: auth completa (login, refresh, logout, invitaciones, código de recuperación, bloqueo por intentos), `create-owner`, rate limit, cabecera de cliente, `noindex`.
-- [ ] Motor de sync (push, pull, conflictos, revocaciones, tombstones) probado con **una** entidad de prueba.
-- [ ] `JadeCore`: sesión en el Llavero, Face ID, velo en segundo plano, bandeja de salida, `Money`, formateadores es-ES, programador de notificaciones.
-- [ ] App: onboarding (bienvenida en 3 pasos, login, aceptar invitación, elegir módulos), barra de navegación con las 5 áreas vacías, Ajustes básicos (perfil, apariencia, ocultar importes, sesiones, cerrar sesión).
-- [ ] Tests de privacidad genéricos del repositorio base.
+- [x] Monorepo con la estructura de `CLAUDE.md`, `.gitignore`, licencias de fuentes.
+- [x] `JadeUI`: tokens completos, `JadePressableStyle`, `JadeCard`, `JadeButton`, `ScopeToggle`, `JadeTabBar`, `FigureView`, estados de pantalla.
+- [x] `contract/openapi.yaml` con auth, `/me`, `/sync/*`; cliente `JadeAPI` generado; `npm run contract:check`. (`/files` pasa a la fase que sube el primer archivo.)
+- [x] Servidor: auth completa (login, refresh, logout, invitaciones, código de recuperación, bloqueo por intentos), `create-owner`, rate limit, cabecera de cliente, `noindex`.
+- [x] Motor de sync (push, pull, conflictos, revocaciones, tombstones) probado con **una** entidad de prueba.
+- [x] `JadeCore`: sesión en el Llavero, Face ID, velo en segundo plano, bandeja de salida, `Money`, formateadores es-ES, programador de notificaciones.
+- [x] App: onboarding (bienvenida en 3 pasos, login, aceptar invitación, elegir módulos), barra de navegación con las 5 áreas vacías, Ajustes básicos (perfil, apariencia, ocultar importes, sesiones, cerrar sesión).
+- [x] Tests de privacidad genéricos del repositorio base.
 
 **Hecho cuando:** Helena acepta la invitación desde su iPhone, los dos ven la familia y un cambio de prueba aparece en el otro iPhone.
+
+### Estado al cerrar el código de la Fase 1 (2026-12-15)
+
+**Hecho y verificado en local**
+- Servidor: 66 tests (auth, recuperación, sesiones, sync, privacidad, migraciones, límite de peticiones), `typecheck`, `lint`, `contract:check` y `npm audit --omit=dev` limpios.
+- `JadeCore`: 28 tests (dinero, Llavero, bloqueo, recordatorios, motor de sync con conflictos y revocaciones). `JadeUI`: 6 tests. `JadeAPI`: 7 tests (middleware y fechas).
+- App probada en el simulador contra la API local: login, perfil, familia, bajada y subida de `tags`, actividad, Ajustes y bloqueo.
+- Revisión de seguridad hecha a mano (la habilidad `security-review` no arrancó sin `origin/HEAD`): sin hallazgos bloqueantes.
+
+**Pendiente para dar la fase por cerrada (lo hace Sergio)**
+1. Poner `JWT_SECRET` (hexadecimal, 32 bytes) en las variables de entorno de Hostinger **antes** de desplegar: la API no arranca sin él.
+2. Autorizar el push a `main` (redespliega Hostinger y aplica las migraciones al arrancar).
+3. Ejecutar `npm run create-owner` por SSH (la contraseña se pide por terminal).
+4. Instalar la IPA nueva en los dos iPhone, aceptar la invitación de Helena y comprobar que una etiqueta familiar creada en uno aparece en el otro.
+
+**Notas de diseño que quedan anotadas**
+- El bloqueo por 5 intentos permite que alguien bloquee la cuenta durante 15 min (compromiso aceptado en una app de dos personas).
+- El `familyId` del token no se revalida en cada petición: si algún día se pudiera expulsar a alguien de la familia, hay que revocar sus sesiones en ese mismo momento.
+- El Llavero sobrevive a reinstalar la app: tras reinstalar, la sesión sigue ahí hasta cerrar sesión o caducar.
+- La app en depuración acepta `JH_TEST_EMAIL`/`JH_TEST_PASSWORD` como variables de entorno del proceso; no existe en Release.
 
 ## Fase 2 — Lo de cada día
 
@@ -153,3 +173,6 @@ Antes de empezar: **decidir el cifrado de extremo a extremo** (`docs/PRIVACY.md`
 | 2026-12-15 | Proyecto Xcode generado con XcodeGen desde `apple/project.yml` (el `.xcodeproj` se regenera) |
 | 2026-12-15 | Fuentes como TTF variables de Google Fonts (OFL) en `apple/JadeHome/Resources/Fonts/`; pesos por `Font.weight` |
 | 2026-12-15 | Extensiones (widget, Share) con App Group **opcional** en el IPA (`--app-group`), para no impedir la instalación si la firma gratuita no lo admite |
+| 2026-12-15 | Fase 1: entidad de prueba del sync = `tags`; migraciones al arrancar la API con bloqueo `GET_LOCK` (el shell de Hostinger no ve las variables del panel) |
+| 2026-12-15 | Fase 1: cada operación del motor de sync usa un `ModelContext` nuevo para no pisar ediciones recientes con copias antiguas |
+| 2026-12-15 | Fase 1: cliente `JadeAPI` generado con swift-openapi-generator (plugin SPM) sobre un enlace simbólico a `contract/openapi.yaml` |

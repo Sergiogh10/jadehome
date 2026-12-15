@@ -139,9 +139,9 @@ El modelo de datos ya lo permite: basta con añadir `payload_enc` y vaciar los d
 
 ## 11. Comprobación antes de cerrar cada fase
 
-- [ ] Las finanzas privadas no aparecen en ningún espacio compartido.
-- [ ] Los regalos secretos no se pueden revelar por actividad, notificación, búsqueda, contador ni sync.
-- [ ] Ninguna ruta nueva lee datos sin `Viewer`.
-- [ ] Ningún log contiene emails, importes, contraseñas ni tokens.
-- [ ] Los nuevos campos sensibles están cifrados.
-- [ ] Los tests de privacidad de las tablas nuevas existen y pasan.
+- [x] Las finanzas privadas no aparecen en ningún espacio compartido. *(Fase 1: aún no existen; el filtro de ámbito está probado con `tags`.)*
+- [x] Los regalos secretos no se pueden revelar por actividad, notificación, búsqueda, contador ni sync. *(Fase 1: probado que lo personal no genera actividad ni llega por sync; `gift_reservations` llega en su fase con sus propios tests.)*
+- [x] Ninguna ruta nueva lee datos sin `Viewer`.
+- [x] Ningún log contiene emails, importes, contraseñas ni tokens. *(Sin log de peticiones; los errores solo registran el código.)*
+- [x] Los nuevos campos sensibles están cifrados. *(Contraseñas y códigos solo como hash; no hay campos `_enc` todavía.)*
+- [x] Los tests de privacidad de las tablas nuevas existen y pasan.
