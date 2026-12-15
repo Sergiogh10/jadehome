@@ -224,5 +224,26 @@ Más adelante se puede publicar una fuente privada de SideStore para actualizaci
 | Tema | Opciones | Cuándo decidir |
 |---|---|---|
 | Cifrado de extremo a extremo del espacio personal | Sí (máxima privacidad, cálculos solo en el iPhone) / No (cifrado de campos en servidor) | Antes de la fase 4 (finanzas) |
-| Widgets y Share Extension | Según el resultado de la fase 0 | Fin de la fase 0 |
+| Widgets y Share Extension | Según el resultado de la fase 0 (ver más abajo) | Fin de la fase 0 |
 | Cuenta de desarrollador de pago | Solo si las limitaciones de la cuenta gratuita molestan | Cuando haga falta |
+
+### Resultado de la Fase 0 con la cuenta gratuita de Apple
+
+Estado a 2026-12-15. «Por verificar» significa que el código está listo y falta probarlo instalado con SideStore en un iPhone; no se da por bueno hasta entonces.
+
+| Pieza | Estado | Notas |
+|---|---|---|
+| App con fuentes propias, `JadeCard`, `/health` | Verificado en simulador | Las tres familias (variables) se registran con `UIAppFonts`. En Debug la app habla con `http://localhost:3000`; en Release, con `https://jh-api.viajesukiyo.com` |
+| IPA sin firmar re-firmable por SideStore | Generado | `scripts/build-ipa.sh`; contenido comprobado. La instalación real está por verificar |
+| Notificación local con app cerrada | Por verificar | Se programa en el simulador; la llegada con la app cerrada solo se prueba en iPhone |
+| Face ID | Por verificar | Solo está probada la ruta «no disponible» del simulador |
+| Widget (WidgetKit) | Por verificar | Target `JadeHomeWidget`. Consume un App ID adicional |
+| Share Extension | Por verificar | Target `JadeHomeShare`. Consume un App ID adicional |
+| App Group | Por verificar | La prueba está en la tarjeta «App Group». Variante `JadeHome-appgroup.ipa` con el entitlement; la IPA normal no lo lleva para no bloquear la instalación |
+| Renovación automática de SideStore | Por verificar | Hay que esperar a pasados unos días |
+| App IDs | Por verificar | App + widget + Share = 3 App IDs por Apple ID (límite semanal de la cuenta gratuita) y 3 apps activas |
+
+Qué hacer según el resultado:
+
+- **Widget o Share Extension no se instalan**: quedan fuera de la v1 (sin ellas, el módulo de bandeja de entrada de la fase 8 se limita a la creación manual).
+- **App Group no disponible**: el widget no puede leer los datos de la app; habría que descartarlo o ponerle datos estáticos hasta tener cuenta de pago.

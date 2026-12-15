@@ -1,0 +1,4 @@
+#include "Base.xcconfig"
+JH_API_SCHEME = https
+JH_API_HOST = jh-api.viajesukiyo.com
+JH_CLIENT_KEY = $(JH_CLIENT_KEY_RELEASE)

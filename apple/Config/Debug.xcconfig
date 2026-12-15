@@ -1,0 +1,5 @@
+#include "Base.xcconfig"
+// El simulador llega al Mac por localhost.
+JH_API_SCHEME = http
+JH_API_HOST = localhost:3000
+JH_CLIENT_KEY = $(JH_CLIENT_KEY_DEBUG)

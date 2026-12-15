@@ -1,0 +1,6 @@
+// Configuración común. Los secretos viven en Secrets.xcconfig (ignorado por git).
+#include? "Secrets.xcconfig"
+
+JH_ENTITLEMENTS_APP =
+JH_ENTITLEMENTS_WIDGET =
+JH_ENTITLEMENTS_SHARE =

@@ -2,7 +2,7 @@
 
 Cada fase termina con algo que Sergio y Helena pueden usar de verdad en sus iPhone. No se empieza una fase sin cerrar la anterior.
 
-**Fase actual:** 0 — Prueba técnica
+**Fase actual:** 0 — Prueba técnica (código listo; faltan las pruebas en dispositivo y en Hostinger)
 
 Criterio general de «hecho» para cualquier módulo:
 - Funciona sin conexión y sincroniza entre los dos iPhone.
@@ -17,19 +17,23 @@ Criterio general de «hecho» para cualquier módulo:
 
 Objetivo: confirmar que todas las piezas del entorno gratuito funcionan antes de escribir la app de verdad.
 
-- [ ] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable.
-- [ ] `scripts/build-ipa.sh` genera el IPA.
+Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulador o en local, **pendiente de probar en el dispositivo o en Hostinger** (lo hace Sergio) · `[ ]` pendiente.
+
+- [~] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable. *Verificada en simulador (iPhone 18 Pro): fuentes registradas, tarjeta con hundimiento, `/health` contra la API local.*
+- [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
 - [ ] Instalada con SideStore en **los dos** iPhone, cada uno con su Apple ID gratuito.
 - [ ] Comprobar que SideStore la renueva sola pasados unos días.
-- [ ] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. Apuntar el resultado en `docs/ARCHITECTURE.md` §7.
-- [ ] Notificación local programada que llega con la app cerrada.
-- [ ] Face ID desde la app instalada con SideStore.
+- [~] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Targets `JadeHomeWidget` y `JadeHomeShare` compilan e incluyen la prueba de App Group; falta instalarlos con SideStore y apuntar el resultado en `docs/ARCHITECTURE.md` §7.*
+- [~] Notificación local programada que llega con la app cerrada. *Se programa y pide permiso en el simulador; falta comprobar la llegada con la app cerrada en un iPhone.*
+- [~] Face ID desde la app instalada con SideStore. *Código y rutas de error probadas en simulador (sin biometría registrada); falta Face ID real.*
 - [ ] Base de datos `jadehome` y usuario propio creados en Hostinger.
 - [ ] Web Node.js en `jh-api.viajesukiyo.com` con SSL, desplegada desde GitHub, con `/health` respondiendo.
-- [ ] La API conecta a MySQL en `127.0.0.1` con Drizzle.
+- [~] La API conecta a MySQL en `127.0.0.1` con Drizzle. *Verificado en local con MySQL 8 en Docker (19 tests); falta en Hostinger.*
 - [ ] Encontrar una carpeta con permisos de escritura **fuera** de la carpeta de despliegue para `FILES_DIR`, y comprobar que sobrevive a un redespliegue.
 - [ ] Comprobar si el plan permite cron para el `mysqldump` nocturno.
 - [ ] El iPhone llama a `/health` por HTTPS desde datos móviles.
+
+Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `docker-compose.yml` con MySQL 8.4, `contract/openapi.yaml` con `/health` y `npm run contract:check`.
 
 **Hecho cuando:** las dos apps de prueba están en los iPhone, hablan con la API y sabemos qué funciona y qué no con la cuenta gratuita.
 
@@ -144,3 +148,7 @@ Antes de empezar: **decidir el cifrado de extremo a extremo** (`docs/PRIVACY.md`
 | 2026-12-15 | API en `jh-api.viajesukiyo.com`, cerrada con registro por invitación |
 | 2026-12-15 | iOS 26 mínimo; iPhone primero, Mac en la fase 9 |
 | 2026-12-15 | El lienzo «Lenguaje vivo v2» sustituye a SF Pro por Bricolage Grotesque + Inter + Newsreader |
+| 2026-12-15 | `/health` sin `X-JH-Client` responde solo `{"status":"ok"}`; con la clave correcta añade `db: up/down`. El resto de rutas sin cabecera dan 404 (`docs/PRIVACY.md` §7) |
+| 2026-12-15 | Proyecto Xcode generado con XcodeGen desde `apple/project.yml` (el `.xcodeproj` se regenera) |
+| 2026-12-15 | Fuentes como TTF variables de Google Fonts (OFL) en `apple/JadeHome/Resources/Fonts/`; pesos por `Font.weight` |
+| 2026-12-15 | Extensiones (widget, Share) con App Group **opcional** en el IPA (`--app-group`), para no impedir la instalación si la firma gratuita no lo admite |

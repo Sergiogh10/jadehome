@@ -1,0 +1,134 @@
+name: JadeHome
+options:
+  bundleIdPrefix: com.sergiogarciaheras
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: es
+configs:
+  Debug: debug
+  Release: release
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+packages:
+  JadeUI:
+    path: Packages/JadeUI
+targets:
+  JadeHome:
+    type: application
+    platform: iOS
+    sources:
+      - path: JadeHome
+        excludes: ["*.entitlements"]
+      - path: Shared
+    dependencies:
+      - package: JadeUI
+      - target: JadeHomeWidget
+      - target: JadeHomeShare
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiogarciaheras.jadehome
+        PRODUCT_NAME: JadeHome
+        CODE_SIGN_ENTITLEMENTS: $(JH_ENTITLEMENTS_APP)
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: JadeHome/Resources/Info.plist
+    info:
+      path: JadeHome/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: JadeHome
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts:
+          - BricolageGrotesque.ttf
+          - Inter.ttf
+          - Newsreader-Italic.ttf
+        NSFaceIDUsageDescription: JadeHome usa Face ID para proteger tus datos.
+        ITSAppUsesNonExemptEncryption: false
+        UIRequiresFullScreen: true
+        JHApiScheme: $(JH_API_SCHEME)
+        JHApiHost: $(JH_API_HOST)
+        JHClientKey: $(JH_CLIENT_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  JadeHomeWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: JadeHomeWidget
+        excludes: ["*.entitlements"]
+      - path: JadeHome/Resources/Fonts
+        includes: ["BricolageGrotesque.ttf", "Inter.ttf"]
+      - path: Shared
+    dependencies:
+      - package: JadeUI
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiogarciaheras.jadehome.widget
+        CODE_SIGN_ENTITLEMENTS: $(JH_ENTITLEMENTS_WIDGET)
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: JadeHomeWidget/Info.plist
+        SKIP_INSTALL: YES
+    info:
+      path: JadeHomeWidget/Info.plist
+      properties:
+        CFBundleDisplayName: JadeHome
+        UIAppFonts:
+          - BricolageGrotesque.ttf
+          - Inter.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  JadeHomeShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: JadeHomeShare
+        excludes: ["*.entitlements"]
+      - path: JadeHome/Resources/Fonts
+        includes: ["BricolageGrotesque.ttf", "Inter.ttf"]
+      - path: Shared
+    dependencies:
+      - package: JadeUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sergiogarciaheras.jadehome.share
+        CODE_SIGN_ENTITLEMENTS: $(JH_ENTITLEMENTS_SHARE)
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: JadeHomeShare/Info.plist
+        SKIP_INSTALL: YES
+    info:
+      path: JadeHomeShare/Info.plist
+      properties:
+        CFBundleDisplayName: JadeHome
+        UIAppFonts:
+          - BricolageGrotesque.ttf
+          - Inter.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+schemes:
+  JadeHome:
+    build:
+      targets:
+        JadeHome: all
+    run:
+      config: Debug
+    archive:
+      config: Release
