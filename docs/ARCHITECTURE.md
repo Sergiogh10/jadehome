@@ -204,6 +204,16 @@ Detalle completo en `docs/PRIVACY.md`. Resumen:
 | Base de datos | `jadehome` en el mismo plan, usuario propio con permisos solo sobre esa base |
 | Copias de seguridad | Copias de Hostinger + `mysqldump` nocturno por cron a una carpeta privada, guardando 14 días. La app puede exportar todo desde Ajustes |
 
+### Particularidades de Hostinger (descubiertas en la fase 0)
+
+- **El panel instala con `NODE_ENV=production`**, así que npm omite `devDependencies`. Por eso `typescript` y `@types/node` están en `dependencies` del servidor: sin ellos, `npm run build` falla con `tsc: command not found`.
+- **Arranque con `lsnode.js` (LiteSpeed)**: carga `dist/index.js` con `require()`. El punto de entrada **no puede usar `await` de nivel superior** (da `ERR_REQUIRE_ASYNC_MODULE` y el dominio responde 503). El arranque va dentro de una función `main()`.
+- **`PORT`**: no se define en el panel; Hostinger lo inyecta y el servidor usa 3000 si no existe.
+- **Parada por inactividad**: `lsnode: no request in 300 seconds, exit` en los logs es normal; el proceso se levanta con la siguiente petición.
+- **Variables de entorno**: guardar en el panel reinicia la app. Los valores se leen enmascarados. Para `CLIENT_KEY` se usa una clave hexadecimal (`openssl rand -hex 24`): con símbolos (base64) la comprobación falló.
+- **Contraseña de MySQL** dentro de `DATABASE_URL`: solo letras y números, para no tener que codificarla en la URL.
+- **Logs y estado del despliegue** se pueden consultar con el conector de Hostinger (`hosting_get-deployment`, `hosting_nodejs_runtime-logs`), de solo lectura.
+
 ### Entornos
 
 - **Local:** MySQL 8 en Docker en el Mac, API en `localhost:3000`, app en el simulador apuntando a local (configuración `Debug`).
