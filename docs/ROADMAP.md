@@ -21,12 +21,11 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 
 - [~] App mínima «Hola, Jade» en SwiftUI para iOS 26, con las tres tipografías y un `JadeCard` pulsable. *Verificada en simulador (iPhone 18 Pro): fuentes registradas, tarjeta con hundimiento, `/health` contra la API local.*
 - [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
-- [ ] Instalada con SideStore en **los dos** iPhone, cada uno con su Apple ID gratuito.
+- [~] Instalada en **los dos** iPhone, cada uno con su Apple ID gratuito. *Primer iPhone hecho con iloader (Import IPA); falta el segundo. Con SideStore directo no se pudo: falta LocalDevVPN.*
 - [ ] Comprobar que SideStore la renueva sola pasados unos días.
 - [x] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Widget y Share funcionan; App Group NO (probadas las dos IPAs). Ver §7.*
-- [~] (resumen) Antiguo texto: *Targets `JadeHomeWidget` y `JadeHomeShare` compilan e incluyen la prueba de App Group; falta instalarlos con SideStore y apuntar el resultado en `docs/ARCHITECTURE.md` §7.*
-- [x] Notificación local programada que llega con la app cerrada. *Se programa y pide permiso en el simulador; falta comprobar la llegada con la app cerrada en un iPhone.*
-- [x] Face ID desde la app instalada con SideStore. *Código y rutas de error probadas en simulador (sin biometría registrada); falta Face ID real.*
+- [x] Notificación local programada que llega con la app cerrada. *Probada en el iPhone de Sergio (2026-12-15).*
+- [x] Face ID desde la app instalada con SideStore. *Probado en el iPhone de Sergio (2026-12-15).*
 - [x] Base de datos `jadehome` y usuario propio creados en Hostinger (`u370886562_jadehome` / `u370886562_jadehm`, 3 GB).
 - [x] Web Node.js en `jh-api.viajesukiyo.com` con SSL, desplegada desde GitHub (`Sergiogh10/jadehome`, rama `main`, despliegue automático), con `/health` respondiendo.
 - [x] La API conecta a MySQL en `127.0.0.1` con Drizzle. *Verificado en producción: `/health` con la clave de cliente devuelve `db: up`; y en local con MySQL 8 en Docker (19 tests).*
