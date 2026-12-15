@@ -26,6 +26,8 @@ public enum JadeColor {
     public static let rose = Color(light: 0xE9BFCB, dark: 0xD3A8B5)
     public static let petrol = Color(light: 0xB4CEDA, dark: 0x9CB8C5)
     public static let sun = Color(light: 0xF2C85B, dark: 0xDDB44A)
+    /// Acciones destructivas (lienzo «Estados»).
+    public static let danger = Color(light: 0xA3453A, dark: 0xA3453A)
 }
 
 extension Color {
