@@ -23,7 +23,7 @@ Leyenda: `[x]` hecho y verificado · `[~]` código listo y verificado en simulad
 - [x] `scripts/build-ipa.sh` genera el IPA (`build/JadeHome.ipa`, y `--app-group` → `JadeHome-appgroup.ipa`). *Comprobado el contenido: app + widget + Share Extension, fuentes, Info.plist de Release.*
 - [~] Instalada en **los dos** iPhone, cada uno con su Apple ID gratuito. *Primer iPhone hecho con iloader (Import IPA); falta el segundo. Con SideStore directo no se pudo: falta LocalDevVPN.*
 - [ ] Comprobar que SideStore la renueva sola pasados unos días.
-- [x] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Widget y Share funcionan; App Group NO (probadas las dos IPAs). Ver §7.*
+- [x] Comprobar con la cuenta gratuita: **App Group + widget sencillo** y **Share Extension**. *Widget y Share funcionan, App Group NO (probadas las dos IPAs). Decisión: aparcados hasta que hagan falta; fuera de la IPA. Ver §7.*
 - [x] Notificación local programada que llega con la app cerrada. *Probada en el iPhone de Sergio (2026-12-15).*
 - [x] Face ID desde la app instalada con SideStore. *Probado en el iPhone de Sergio (2026-12-15).*
 - [x] Base de datos `jadehome` y usuario propio creados en Hostinger (`u370886562_jadehome` / `u370886562_jadehm`, 3 GB).

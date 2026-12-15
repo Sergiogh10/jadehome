@@ -253,6 +253,7 @@ Estado a 2026-12-15. «Por verificar» significa que el código está listo y fa
 | Face ID | Funciona | Probado en el iPhone de Sergio (2026-12-15) |
 | Widget (WidgetKit) | Funciona | Instalado y visible sin App Group. Consume un App ID adicional |
 | Share Extension | Funciona | Se abre y muestra la hoja; sin App Group no puede pasar datos a la app. Consume un App ID adicional |
+| Widget y Share Extension | **Aparcados** | Decisión 2026-12-15: no hacen falta ahora. Su código está en `apple/Aparcado/`, fuera del proyecto y de la IPA (un solo App ID). Se retoman con cuenta de pago o con un enlace propio `jadehome://` |
 | App Group | **No funciona** | Ni con `JadeHome.ipa` ni con `JadeHome-appgroup.ipa` (ad hoc con entitlement), instaladas con iloader: la app dice «no disponible con esta firma». Decisión pendiente: widget y Share Extension sin datos compartidos |
 | Renovación automática de SideStore | Por verificar | Hay que esperar a pasados unos días |
 | App IDs | Por verificar | App + widget + Share = 3 App IDs por Apple ID (límite semanal de la cuenta gratuita) y 3 apps activas |
