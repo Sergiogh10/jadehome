@@ -250,7 +250,10 @@ Estado a 2026-12-15. «Por verificar» significa que el código está listo y fa
 | IPA sin firmar re-firmable por SideStore | Funciona | Instalada con iloader (Import IPA) en un iPhone. Desde SideStore no se pudo: ver LocalDevVPN |
 | `/health` por datos móviles | Funciona | Confirmado por Sergio (2026-12-15) |
 | Instalación en los dos iPhone | Funciona | Con iloader (Import IPA) |
-| LocalDevVPN (renovación) | **Problema** | La app no aparece en la App Store en ninguna región probada y la VPN de Cloudflare no sirve. Sin ella SideStore no instala ni renueva desde el iPhone |
+| LocalDevVPN (renovación) | **Problema** | Apple la retiró de la App Store (lo dice el README de su autor, 2026-12). No está en la fuente de AltStore PAL. Compilarla exige la entitlement de VPN (cuenta de pago). La VPN de Cloudflare no sirve. Sin ella, SideStore no instala ni renueva desde el iPhone |
+| Renovación vía AltStore Classic 2.3 «Remote AltServer» | No válida | También necesita LocalDevVPN (paso 3 de su guía) y un emparejamiento con ordenador |
+| Renovación vía AltServer en el Mac | **Pendiente** | AltServer descargado e instalado (2026-12-15). Falta iniciar sesión con el Apple ID: bloqueado por límite de intentos de Apple. Requiere el Mac despierto y en el mismo Wi-Fi. Reintentar sin prisa |
+| Plan B de renovación | Funciona | Reinstalar con iloader por cable cada 7 días (~5 min por iPhone) |
 | Notificación local con app cerrada | Funciona | Probada en el iPhone de Sergio (2026-12-15) |
 | Face ID | Funciona | Probado en el iPhone de Sergio (2026-12-15) |
 | Widget (WidgetKit) | Funciona | Instalado y visible sin App Group. Consume un App ID adicional |
