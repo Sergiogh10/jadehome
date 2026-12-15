@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02BE3174095F2751F1A8BD9C /* OFL-BricolageGrotesque.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1DE83AB3E5DEED297D70E218 /* OFL-BricolageGrotesque.txt */; };
 		02DB89ECCE0A72FA6E2DDBED /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */; };
+		08824F7BF256663016B2BE47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BB6F451F127738CA84235DC /* Assets.xcassets */; };
 		1037397C900ECEA6B8C0B257 /* HolaJadeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4196EAB247F53B91F3DE88CC /* HolaJadeModel.swift */; };
 		1389A4EDEA75FE7D86F21F49 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */; };
 		2B7765F3BF5FCE5F9EEDAA01 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3C570EF7EC8FABFFEBA9A36 /* Inter.ttf */; };
@@ -31,6 +32,7 @@
 		4196EAB247F53B91F3DE88CC /* HolaJadeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolaJadeModel.swift; sourceTree = "<group>"; };
 		44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Newsreader-Italic.ttf"; sourceTree = "<group>"; };
 		492F6EC16AD13378A950061B /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
+		5BB6F451F127738CA84235DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6BBD7E10EB7046E060390212 /* JadeHome.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JadeHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BricolageGrotesque.ttf; sourceTree = "<group>"; };
 		7540F24DDF70294A914A3AFE /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 		648731A8D4B7234017F45005 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				5BB6F451F127738CA84235DC /* Assets.xcassets */,
 				FF57BBA8576B850F7338EC6D /* Info.plist */,
 				263F44121543B8CAAC80E526 /* Localizable.xcstrings */,
 				6E1665DC2B54B23502DB119B /* Fonts */,
@@ -231,6 +234,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				08824F7BF256663016B2BE47 /* Assets.xcassets in Resources */,
 				1389A4EDEA75FE7D86F21F49 /* BricolageGrotesque.ttf in Resources */,
 				2B7765F3BF5FCE5F9EEDAA01 /* Inter.ttf in Resources */,
 				EB82402B5C3CD250AC8CA7BC /* Localizable.xcstrings in Resources */,
