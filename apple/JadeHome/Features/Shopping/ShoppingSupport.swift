@@ -52,6 +52,8 @@ extension AppModel {
 struct CabeceraModulo: View {
     @Environment(\.dismiss) private var dismiss
     let titulo: LocalizedStringKey
+    /// `nil` oculta la etiqueta (módulos que mezclan lo personal y lo familiar).
+    var ambito: JadeScope? = .family
 
     var body: some View {
         HStack(spacing: JadeSpacing.sm) {
@@ -63,7 +65,20 @@ struct CabeceraModulo: View {
             .accessibilityLabel("Volver")
             Text(titulo).font(.custom(JadeFontFamily.bricolage, size: 34, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
             Spacer()
-            ScopeBadge(.family)
+            if let ambito { ScopeBadge(ambito) }
         }
+    }
+}
+
+extension AppModel {
+    @MainActor func repoTareas() -> TasksRepository? {
+        guard let id = perfil?.userId, let uuid = UUID(uuidString: id) else { return nil }
+        return TasksRepository(context: container.mainContext, currentUserId: uuid)
+    }
+    var yoId: UUID? { perfil.flatMap { UUID(uuidString: $0.userId) } }
+    var integrantes: [Miembro] { perfil?.miembros ?? [] }
+    func nombre(de id: UUID?) -> String? {
+        guard let id else { return nil }
+        return integrantes.first { $0.id.lowercased() == id.uuidString.lowercased() }?.nombre
     }
 }

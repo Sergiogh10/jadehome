@@ -31,8 +31,10 @@
 		659CCEC3E5B887E41770EE4B /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3692B223D7F9F2AF159285C /* AppSettings.swift */; };
 		67F65F5D6E1EE8EB934507FE /* ShoppingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C5CBCA9FCA4FCD5595AE49 /* ShoppingSupport.swift */; };
 		6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415790F0F172175D49636143 /* SessionManager.swift */; };
+		72177731BFD0C296C8728BE9 /* TareaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C235739582DBAA89C40AE1C1 /* TareaSheet.swift */; };
 		81940A43B9A3C7216331F4A4 /* JadeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4171B93797D8A0F1802A6533 /* JadeUI */; };
 		86CFACCBD405BCAC6E50038F /* HealthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7540F24DDF70294A914A3AFE /* HealthClient.swift */; };
+		901A7DF3D87561F9A61C3D13 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D27489753646586EDC86693A /* TasksView.swift */; };
 		A0E356F44F95B22F50CE786F /* JadeAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8A08213A61FFFB3326FDF9 /* JadeAppGroup.swift */; };
 		A57158F0DBDA1475CB0B83CD /* FamiliaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AB9791546ECD123FE5F53E /* FamiliaView.swift */; };
 		B44E16477D7F6EB0C04EFABC /* OFL-Newsreader.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0C25244532FB47024874BB6 /* OFL-Newsreader.txt */; };
@@ -78,7 +80,9 @@
 		BA360A87D093C7F8FE1B499B /* BiometricAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuth.swift; sourceTree = "<group>"; };
 		BA8A08213A61FFFB3326FDF9 /* JadeAppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JadeAppGroup.swift; sourceTree = "<group>"; };
 		BC7F30428B2C7E5EC3C67A30 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C235739582DBAA89C40AE1C1 /* TareaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TareaSheet.swift; sourceTree = "<group>"; };
 		D0C25244532FB47024874BB6 /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
+		D27489753646586EDC86693A /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		D30647AAB47FE0E51662E970 /* OFL-Inter.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Inter.txt"; sourceTree = "<group>"; };
 		D5550C5E06229CD57AC62ADF /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
 		DE6D5E49C28EDD63329D418D /* ModoSupermercadoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModoSupermercadoView.swift; sourceTree = "<group>"; };
@@ -139,6 +143,15 @@
 				79E11996E249C07AD8BB2E1B /* JadeUI */,
 			);
 			path = Packages;
+			sourceTree = "<group>";
+		};
+		5C8E2F7EC8AE4FB55A0E896D /* Tasks */ = {
+			isa = PBXGroup;
+			children = (
+				C235739582DBAA89C40AE1C1 /* TareaSheet.swift */,
+				D27489753646586EDC86693A /* TasksView.swift */,
+			);
+			path = Tasks;
 			sourceTree = "<group>";
 		};
 		648731A8D4B7234017F45005 /* Resources */ = {
@@ -273,6 +286,7 @@
 				A9FAFC4CA1AEDE218915F506 /* Shell */,
 				EFFF2E74D1C05E5BD58A824E /* Shopping */,
 				1061BB3FE688D78934EBCA88 /* Tags */,
+				5C8E2F7EC8AE4FB55A0E896D /* Tasks */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -399,6 +413,8 @@
 				67F65F5D6E1EE8EB934507FE /* ShoppingSupport.swift in Sources */,
 				F69982B25A02021FFC5D2E1A /* ShoppingView.swift in Sources */,
 				C39CA59A9D54051BC9A35BFD /* TagsTestView.swift in Sources */,
+				72177731BFD0C296C8728BE9 /* TareaSheet.swift in Sources */,
+				901A7DF3D87561F9A61C3D13 /* TasksView.swift in Sources */,
 				3612549C14FAFBA42C601F67 /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

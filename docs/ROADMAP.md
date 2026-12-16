@@ -82,7 +82,9 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
   - *Hecho (2026-12-16):* tablas `pantry_*`, existencias con seguimiento exacto (− / +) y simple (Hay / Poco / Agotado), caducidades y contadores de «caducan pronto» y «agotados», regla de reposición en el servidor (sin duplicar), lector de códigos con VisionKit contra el catálogo propio (entrada manual donde no hay cámara).
   - *Pendiente:* añadir/editar ubicaciones, fijar la caducidad desde la ficha, historial de movimientos en pantalla, probar el escáner en un iPhone real (el simulador no tiene cámara).
 - [x] Comando `confirm_purchase` (despensa + gasto familiar básico, aunque las finanzas completas lleguen en la fase 5). *(2026-12-16: atómico e idempotente; el gasto vive solo en `purchases` hasta la fase 5; una compra personal solo la ve quien pagó. «Terminar compra» del modo supermercado ya lo usa.)*
-- [ ] Tareas del hogar: asignación, turnos alternos, recurrencias, subtareas, vistas Hoy / Semana / Por persona / Por estancia.
+- [x] Tareas del hogar: asignación, turnos alternos, recurrencias, subtareas, vistas Hoy / Semana / Por persona / Por estancia.
+  - *Hecho (2026-12-16):* `rooms`, `task_lists`, `tasks` y `task_completions` (ámbito personal o familiar; el historial hereda el de su tarea y el servidor lo exige). Recurrencias RRULE (diaria, semanal con días, mensual, anual), siguiente fecha calculada desde hoy, turno alterno entre dos personas, subtareas que se reinician en cada vuelta. Completar una familiar deja «ha completado…» en la actividad; una personal, nada.
+  - *Pendiente:* editor de estancias y listas de tareas, elegir días concretos en la repetición semanal desde la hoja, recordatorios locales de vencimiento (van con el centro de recordatorios).
 - [ ] Jade: perfil, acciones rápidas («Ha comido», medicación, cuidado), última acción con quién y cuándo, recordatorios, peso.
 - [ ] Inicio: saludo, bloques de compra, tareas, Jade y actividad reciente; personalizar y reordenar bloques.
 - [ ] Creación rápida para producto y tarea.
