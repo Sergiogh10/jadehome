@@ -55,5 +55,12 @@ public enum Disponibilidad: Sendable, Equatable {
         return .falta
     }
 
+    /// Lo que hay en casa en la unidad de la receta (seguimiento exacto). `nil` si no se puede comparar.
+    public static func enCasa(_ i: RecipeIngredient, despensa: [PantryItem]) -> Double? {
+        guard let producto = i.productId else { return nil }
+        let exactos = despensa.filter { $0.deletedAt == nil && $0.productId == producto && $0.quantity != nil && normalizar($0.unit) == normalizar(i.unit) }
+        return exactos.isEmpty ? nil : exactos.compactMap(\.quantity).reduce(0, +)
+    }
+
     private static func normalizar(_ u: String?) -> String { (u ?? "").trimmingCharacters(in: .whitespaces).lowercased() }
 }

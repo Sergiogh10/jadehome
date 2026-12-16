@@ -129,9 +129,12 @@ public final class RecipeRepository: SyncWriter {
         var n = 0
         for i in try ingredientes(de: r) where !i.optional {
             let necesita = i.quantity.map { Escalado.cantidad($0, base: r.servings, comensales: comensales) }
-            guard Disponibilidad.de(i, necesita: necesita, despensa: despensa).cuentaComoFalta || Disponibilidad.de(i, necesita: necesita, despensa: despensa) == .sinEnlace else { continue }
+            // Sin enlace a un producto no se sabe si falta: no se añade nada que no se pueda comprobar.
+            guard Disponibilidad.de(i, necesita: necesita, despensa: despensa).cuentaComoFalta else { continue }
             let producto = try i.productId.flatMap { id in try context.fetch(FetchDescriptor<Product>(predicate: #Predicate { $0.id == id })).first }
-            _ = try compra.anadir(a: lista, nombre: i.name, cantidad: necesita ?? 1, unidad: i.unit, categoria: producto?.category, producto: producto)
+            // Solo lo que queda por comprar: lo que ya hay en casa (en la misma unidad) se resta.
+            let porComprar = necesita.map { max($0 - (Disponibilidad.enCasa(i, despensa: despensa) ?? 0), 0) }.flatMap { $0 > 0 ? $0 : nil } ?? necesita ?? 1
+            _ = try compra.anadir(a: lista, nombre: i.name, cantidad: porComprar, unidad: i.unit, categoria: producto?.category, producto: producto)
             n += 1
         }
         return n

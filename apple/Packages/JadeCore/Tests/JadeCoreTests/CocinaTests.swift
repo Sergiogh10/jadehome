@@ -166,12 +166,12 @@ struct RecetarioTests {
         tengoPollo.quantity = 1000; tengoPollo.unit = "g"
         let cebollaSuelta = PantryItem(ownerId: e.yo, productId: cebolla, locationId: UUID())
         cebollaSuelta.quantity = 1; cebollaSuelta.unit = "ud"
-        // Para 4 comensales hacen falta 800 g de pollo (hay 1000) y 2 cebollas (hay 1).
+        // Para 4 comensales hacen falta 800 g de pollo (hay 1000) y 2 cebollas (hay 1): falta 1.
         #expect(try e.repo.anadirFaltantesALaCompra(r, comensales: 4, despensa: [tengoPollo, cebollaSuelta]) == 1)
         let compra = ShoppingRepository(context: e.container.mainContext, currentUserId: e.yo)
         let lista = try #require(try compra.listas().first)
         let articulos = try compra.articulos(de: lista)
-        #expect(articulos.map(\.name) == ["Cebolla"] && articulos[0].quantity == 2)
+        #expect(articulos.map(\.name) == ["Cebolla"] && articulos[0].quantity == 1) // necesita 2 y hay 1: compra 1
         // Repetirlo suma a lo pendiente en vez de crear otro artículo.
         _ = try e.repo.anadirFaltantesALaCompra(r, comensales: 4, despensa: [tengoPollo, cebollaSuelta])
         #expect(try compra.articulos(de: lista).count == 1)

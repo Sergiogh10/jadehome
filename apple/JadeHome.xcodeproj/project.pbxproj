@@ -22,6 +22,7 @@
 		3612549C14FAFBA42C601F67 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCBC53BB4FBEA32B3CCBF9B3 /* WelcomeView.swift */; };
 		41FAE986F47CFD9684F33DE0 /* JadeAPI in Frameworks */ = {isa = PBXBuildFile; productRef = B39ADED7DA3DD5C7F0A013D0 /* JadeAPI */; };
 		43A3F81D0D389EBBC5E9C0DE /* BiometricAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA360A87D093C7F8FE1B499B /* BiometricAuth.swift */; };
+		44B681E4F59F1A067F1506F0 /* RecetaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CD0647061DE5960A35FEB4 /* RecetaSheet.swift */; };
 		4A2FC95FC1AEDD8001E515A3 /* OFL-Inter.txt in Resources */ = {isa = PBXBuildFile; fileRef = D30647AAB47FE0E51662E970 /* OFL-Inter.txt */; };
 		4A59E879F435678164906CD9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2990183237F8C96D5C3AAD69 /* SettingsView.swift */; };
 		517897654CF8EF4253F48918 /* JadeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 41927B8197870806FD224121 /* JadeCore */; };
@@ -29,6 +30,7 @@
 		5DDA6276CC8CA56E89180ABB /* JadeHomeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD388B859E37CD6CFB7B56C4 /* JadeHomeApp.swift */; };
 		64A708635CAFB6F12E9666DB /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9811CA5B5029BED338C3CC16 /* AppConfig.swift */; };
 		659CCEC3E5B887E41770EE4B /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3692B223D7F9F2AF159285C /* AppSettings.swift */; };
+		676884B53EA2473ADED04DA0 /* RecetaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14504A3E3F009D2EBCD5FEC /* RecetaView.swift */; };
 		67F65F5D6E1EE8EB934507FE /* ShoppingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C5CBCA9FCA4FCD5595AE49 /* ShoppingSupport.swift */; };
 		6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415790F0F172175D49636143 /* SessionManager.swift */; };
 		72177731BFD0C296C8728BE9 /* TareaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C235739582DBAA89C40AE1C1 /* TareaSheet.swift */; };
@@ -45,7 +47,9 @@
 		BB1ACF4811CD1843B3EDE0A5 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492F6EC16AD13378A950061B /* LocalNotifications.swift */; };
 		BCF23527EBB1DE16405E7AB7 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 197B04464D8692DEBEC7C748 /* AppError.swift */; };
 		C39CA59A9D54051BC9A35BFD /* TagsTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F69D84CB489240C599378AB /* TagsTestView.swift */; };
+		E36D7F18BDDE869125B17C87 /* KitchenSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */; };
 		EB82402B5C3CD250AC8CA7BC /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 263F44121543B8CAAC80E526 /* Localizable.xcstrings */; };
+		ED2055F65B857101E1BCC305 /* RecipesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1740480EC68DA849609732 /* RecipesView.swift */; };
 		EF1CEF5F6097C208C27D75D9 /* PantryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D8AE5C302C05615FC6345B1 /* PantryView.swift */; };
 		F69982B25A02021FFC5D2E1A /* ShoppingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790302CC56AFFB5E3886A7AF /* ShoppingView.swift */; };
 		FE0A6EA438FD323B4925A2E8 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7F30428B2C7E5EC3C67A30 /* HomeView.swift */; };
@@ -55,6 +59,7 @@
 		061067E05B57D1891B1A0615 /* PetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetView.swift; sourceTree = "<group>"; };
 		11072D7B136DAA1DC0D8EE76 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		197B04464D8692DEBEC7C748 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
+		19CD0647061DE5960A35FEB4 /* RecetaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecetaSheet.swift; sourceTree = "<group>"; };
 		1DE83AB3E5DEED297D70E218 /* OFL-BricolageGrotesque.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-BricolageGrotesque.txt"; sourceTree = "<group>"; };
 		213FCCFB006AB3713A978FFA /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
 		24B710A42DCA3B431932893F /* JadeAPI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JadeAPI; path = Packages/JadeAPI; sourceTree = SOURCE_ROOT; };
@@ -65,6 +70,7 @@
 		4196EAB247F53B91F3DE88CC /* HolaJadeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolaJadeModel.swift; sourceTree = "<group>"; };
 		44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Newsreader-Italic.ttf"; sourceTree = "<group>"; };
 		492F6EC16AD13378A950061B /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
+		4F1740480EC68DA849609732 /* RecipesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipesView.swift; sourceTree = "<group>"; };
 		53EA69A7146A0A833769E354 /* JadeCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JadeCore; path = Packages/JadeCore; sourceTree = SOURCE_ROOT; };
 		5B4BE1966C4A5829B7671140 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		5BB6F451F127738CA84235DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -78,6 +84,7 @@
 		9811CA5B5029BED338C3CC16 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		9975ED9502C526E7787E2F3B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		9C244F0B531411324D7F066F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenSupport.swift; sourceTree = "<group>"; };
 		AD388B859E37CD6CFB7B56C4 /* JadeHomeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JadeHomeApp.swift; sourceTree = "<group>"; };
 		B0A5E5829DA43BD2575F6B67 /* APIGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIGateway.swift; sourceTree = "<group>"; };
 		B4F1381F23DEFC84A15EB6F0 /* HolaJadeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolaJadeView.swift; sourceTree = "<group>"; };
@@ -87,6 +94,7 @@
 		BC7F30428B2C7E5EC3C67A30 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		C235739582DBAA89C40AE1C1 /* TareaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TareaSheet.swift; sourceTree = "<group>"; };
 		D0C25244532FB47024874BB6 /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
+		D14504A3E3F009D2EBCD5FEC /* RecetaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecetaView.swift; sourceTree = "<group>"; };
 		D27489753646586EDC86693A /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		D30647AAB47FE0E51662E970 /* OFL-Inter.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Inter.txt"; sourceTree = "<group>"; };
 		D5550C5E06229CD57AC62ADF /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
@@ -123,6 +131,17 @@
 				B9E550201C34700C6800AB72 /* Services */,
 			);
 			path = JadeHome;
+			sourceTree = "<group>";
+		};
+		0C81FE98C4E8D5CE14FAE2F1 /* Kitchen */ = {
+			isa = PBXGroup;
+			children = (
+				9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */,
+				19CD0647061DE5960A35FEB4 /* RecetaSheet.swift */,
+				D14504A3E3F009D2EBCD5FEC /* RecetaView.swift */,
+				4F1740480EC68DA849609732 /* RecipesView.swift */,
+			);
+			path = Kitchen;
 			sourceTree = "<group>";
 		};
 		1061BB3FE688D78934EBCA88 /* Tags */ = {
@@ -296,6 +315,7 @@
 			isa = PBXGroup;
 			children = (
 				C5482B90590714DB02751AA2 /* Diagnostics */,
+				0C81FE98C4E8D5CE14FAE2F1 /* Kitchen */,
 				753CBB9C9F540652C797A8D7 /* Onboarding */,
 				A488867B2EB41CC0D14A58F8 /* Pantry */,
 				8AAF2532A9CD4804642F2C37 /* Pet */,
@@ -422,11 +442,15 @@
 				FE0A6EA438FD323B4925A2E8 /* HomeView.swift in Sources */,
 				A0E356F44F95B22F50CE786F /* JadeAppGroup.swift in Sources */,
 				5DDA6276CC8CA56E89180ABB /* JadeHomeApp.swift in Sources */,
+				E36D7F18BDDE869125B17C87 /* KitchenSupport.swift in Sources */,
 				BB1ACF4811CD1843B3EDE0A5 /* LocalNotifications.swift in Sources */,
 				159E81CEC94998306A06189D /* MainView.swift in Sources */,
 				56269CCCD1CC642D838C0E20 /* ModoSupermercadoView.swift in Sources */,
 				EF1CEF5F6097C208C27D75D9 /* PantryView.swift in Sources */,
 				B90DC63D56582FFCE8D4B854 /* PetView.swift in Sources */,
+				44B681E4F59F1A067F1506F0 /* RecetaSheet.swift in Sources */,
+				676884B53EA2473ADED04DA0 /* RecetaView.swift in Sources */,
+				ED2055F65B857101E1BCC305 /* RecipesView.swift in Sources */,
 				0AFA0A3E9BE5404785BD81A4 /* RootView.swift in Sources */,
 				6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */,
 				4A59E879F435678164906CD9 /* SettingsView.swift in Sources */,
