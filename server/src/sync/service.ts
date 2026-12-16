@@ -87,6 +87,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
       for (const c of cambios) {
         const ent = entidad(c.entity);
         if (c.op === "upsert" && c.data === undefined) throw peticionNoValida("Falta `data` en un cambio de tipo upsert.");
+        if (ent.soloServidor) throw prohibido();
         const t = ahora();
         const f = await ent.leerParaEscribir(tx, viewer.familyId, c.id);
 
@@ -108,6 +109,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
             throw e;
           }
           applied.push({ entity: ent.nombre, id: c.id, version: 1, serverSeq: seq });
+          await ent.despuesDeGuardar?.(tx, viewer, c.id, data);
           if (scope === "family" && ent.actividad !== "nunca") {
             await evento(ent, "created", `ha creado ${ent.descripcion(data)}`, c.id);
           }
@@ -143,6 +145,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
         await ent.validarRelaciones?.(tx, viewer, data);
         await ent.actualizar(tx, f.id, { scope, updatedAt: t, version: f.version + 1, serverSeq: seq }, data);
         applied.push({ entity: ent.nombre, id: f.id, version: f.version + 1, serverSeq: seq });
+        await ent.despuesDeGuardar?.(tx, viewer, f.id, data);
 
         if (f.scope === "family" && scope === "personal") {
           // El otro integrante deja de poder ver el registro: se le avisa en el siguiente pull.

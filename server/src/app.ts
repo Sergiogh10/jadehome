@@ -7,10 +7,12 @@ import type { Db } from "./db/types.js";
 import { ErrorApi } from "./lib/errors.js";
 import type { Env } from "./lib/env.js";
 import { registrarAuth } from "./routes/auth.js";
+import { registrarComandos } from "./routes/commands.js";
 import { registrarHealth } from "./routes/health.js";
 import { registrarMe } from "./routes/me.js";
 import { registrarSync } from "./routes/sync.js";
 import { crearServicioAuth } from "./services/auth-service.js";
+import { crearServicioCompra } from "./services/compra-service.js";
 import { crearServicioSync } from "./sync/service.js";
 
 declare module "fastify" {
@@ -82,6 +84,7 @@ export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 
 
   const auth = crearServicioAuth({ db, jwtSecret: env.JWT_SECRET, ...(costeScrypt ? { costeScrypt } : {}) });
   const sync = crearServicioSync({ db });
+  const compra = crearServicioCompra({ db });
   // El límite de peticiones se registra antes que las rutas que lo usan.
   void app.register(async (api) => {
     await api.register(rateLimit, {
@@ -91,6 +94,7 @@ export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 
     registrarAuth(api, auth, env.JWT_SECRET, limiteAuthPorMinuto);
     registrarMe(api, auth, env.JWT_SECRET);
     registrarSync(api, auth, sync, env.JWT_SECRET);
+    registrarComandos(api, auth, compra, env.JWT_SECRET);
   });
 
   app.setNotFoundHandler((_request, reply) => reply.code(404).send(NO_ENCONTRADO));

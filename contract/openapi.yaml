@@ -218,6 +218,31 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /commands/confirm_purchase:
+    post:
+      operationId: confirmPurchase
+      summary: Termina la compra (despensa + gasto en `purchases`)
+      description: >
+        Atómico. Pasa a la despensa lo marcado como comprado en la lista, lo retira de la lista y guarda la compra con su total.
+        El gasto vive solo en `purchases` hasta la Fase 5. Repetir el mismo `purchaseId` devuelve el mismo resultado
+        (`alreadyConfirmed: true`) sin duplicar. Una compra con `paidScope: personal` solo la ve quien pagó.
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConfirmPurchaseRequest" }
+      responses:
+        "200":
+          description: Compra confirmada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConfirmPurchaseResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /sync/pull:
     get:
       operationId: syncPull
@@ -388,13 +413,71 @@ components:
     Scope:
       type: string
       enum: [personal, family]
+    ConfirmPurchaseRequest:
+      type: object
+      required: [purchaseId, listId, date, paidScope]
+      properties:
+        purchaseId: { type: string, format: uuid, description: Lo genera la app; hace la petición idempotente. }
+        listId: { type: string, format: uuid }
+        storeId: { type: [string, "null"], format: uuid }
+        date: { type: string, format: date }
+        totalCents: { type: [integer, "null"], format: int64, minimum: 0, description: Si falta, se estima con los precios de los artículos. }
+        paidScope: { type: string, enum: [family, personal] }
+        locationId: { type: [string, "null"], format: uuid, description: Ubicación de la despensa; por defecto la primera. }
+    ConfirmPurchaseResponse:
+      type: object
+      required: [purchaseId, totalCents, itemCount, alreadyConfirmed]
+      properties:
+        purchaseId: { type: string, format: uuid }
+        totalCents: { type: integer, format: int64 }
+        itemCount: { type: integer }
+        alreadyConfirmed: { type: boolean }
+    PantryLocationData:
+      type: object
+      required: [name, icon, position]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        icon: { type: string, minLength: 1, maxLength: 40 }
+        position: { type: integer, minimum: 0 }
+    PantryItemData:
+      type: object
+      required: [productId, locationId]
+      properties:
+        productId: { type: string, format: uuid }
+        locationId: { type: string, format: uuid }
+        quantity: { type: [number, "null"], minimum: 0, description: Seguimiento exacto. }
+        level: { type: [string, "null"], enum: [available, low, out, null], description: Seguimiento simple. }
+        unit: { type: [string, "null"], maxLength: 16 }
+        purchasedOn: { type: [string, "null"], format: date }
+        expiresOn: { type: [string, "null"], format: date }
+    PantryMovementData:
+      type: object
+      required: [pantryItemId, delta, reason]
+      properties:
+        pantryItemId: { type: string, format: uuid }
+        delta: { type: number }
+        reason: { type: string, enum: [purchase, consumed, cooked, expired, correction] }
+        refEntity: { type: [string, "null"], maxLength: 40 }
+        refId: { type: [string, "null"], format: uuid }
+    PurchaseData:
+      type: object
+      description: Solo lectura. La crea `confirm_purchase`; un push del cliente es un 403.
+      required: [date, totalCents, itemCount, scope]
+      properties:
+        listId: { type: [string, "null"], format: uuid }
+        storeId: { type: [string, "null"], format: uuid }
+        date: { type: string, format: date }
+        totalCents: { type: integer, format: int64 }
+        itemCount: { type: integer }
+        scope: { $ref: "#/components/schemas/Scope" }
     SyncEntity:
       type: string
       maxLength: 40
       description: |
         Tipo de registro. El servidor rechaza con 400 los que no conoce. Cada tipo tiene su esquema de `data`:
         `tags` → `TagData`; `stores` → `StoreData`; `products` → `ProductData`; `shopping_lists` → `ShoppingListData`;
-        `shopping_items` → `ShoppingItemData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `shopping_items` → `ShoppingItemData`; `pantry_locations` → `PantryLocationData`; `pantry_items` → `PantryItemData`;
+        `pantry_movements` → `PantryMovementData`; `purchases` → `PurchaseData` (solo lectura). (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:

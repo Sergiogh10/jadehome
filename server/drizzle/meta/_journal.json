@@ -15,6 +15,13 @@
       "when": 1797401961180,
       "tag": "0001_fase2_compra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797402920296,
+      "tag": "0002_fase2_despensa",
+      "breakpoints": true
     }
   ]
 }

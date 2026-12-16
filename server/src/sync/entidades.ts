@@ -65,6 +65,10 @@ export interface EntidadSync {
   desde(ex: Ejecutor, v: Viewer, since: number, limit: number): Promise<FilaEntidad[]>;
   /** Comprueba que los ids a los que apunta el registro son de la misma familia. Lanza `prohibido()`. */
   validarRelaciones?(tx: Ejecutor, viewer: Viewer, data: Json): Promise<void>;
+  /** Solo el servidor escribe estos registros (p. ej. `purchases`): un push del cliente es un 403. */
+  soloServidor: boolean;
+  /** Reglas de servicio tras guardar un alta o edición (p. ej. la reposición de la despensa). */
+  despuesDeGuardar?(tx: Ejecutor, viewer: Viewer, id: string, data: Json): Promise<void>;
 }
 
 /** Forma mínima que debe tener una tabla para sincronizarse. */
@@ -99,11 +103,14 @@ interface Definicion<T extends TablaSync, D extends Json> {
   aDatos(fila: Record<string, unknown>): D;
   descripcion(d: D): string;
   validarRelaciones?(tx: Ejecutor, viewer: Viewer, d: D): Promise<void>;
+  soloServidor?: boolean;
+  despuesDeGuardar?(tx: Ejecutor, viewer: Viewer, id: string, d: D): Promise<void>;
 }
 
 export function definirEntidad<T extends TablaSync, D extends Json>(c: Definicion<T, D>): EntidadSync {
   const t = c.tabla;
   const validar = c.validarRelaciones;
+  const despues = c.despuesDeGuardar;
   const aEntidad = (f: FilaDb): FilaEntidad => ({
     id: f.id,
     familyId: f.familyId,
@@ -154,6 +161,8 @@ export function definirEntidad<T extends TablaSync, D extends Json>(c: Definicio
       return (filas as unknown as FilaDb[]).map(aEntidad);
     },
 
+    soloServidor: c.soloServidor ?? false,
+    ...(despues ? { despuesDeGuardar: (tx: Ejecutor, viewer: Viewer, id: string, data: Json) => despues(tx, viewer, id, data as D) } : {}),
     ...(validar ? { validarRelaciones: (tx: Ejecutor, viewer: Viewer, data: Json) => validar(tx, viewer, data as D) } : {}),
   };
 }

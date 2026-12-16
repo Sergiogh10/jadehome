@@ -210,3 +210,68 @@ export const shoppingItems = mysqlTable(
   },
   (t) => [index("shopping_items_family_seq").on(t.familyId, t.serverSeq), index("shopping_items_list").on(t.listId)],
 );
+
+// Despensa (docs/DATA_MODEL.md §6). Siempre familiar.
+export const pantryLocations = mysqlTable(
+  "pantry_locations",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 60 }).notNull(),
+    icon: varchar("icon", { length: 40 }).notNull(),
+    position: int("position").notNull().default(0),
+  },
+  (t) => [index("pantry_locations_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const pantryItems = mysqlTable(
+  "pantry_items",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    productId: uuid("product_id").notNull(),
+    locationId: uuid("location_id").notNull(),
+    /** Seguimiento exacto: cantidad. Seguimiento simple: nulo y se usa `level`. */
+    quantity: decimal("quantity", { precision: 12, scale: 3, mode: "number" }),
+    level: mysqlEnum("level", ["available", "low", "out"]),
+    unit: varchar("unit", { length: 16 }),
+    purchasedOn: date("purchased_on", { mode: "string" }),
+    expiresOn: date("expires_on", { mode: "string" }),
+  },
+  (t) => [
+    index("pantry_items_family_seq").on(t.familyId, t.serverSeq),
+    index("pantry_items_expires").on(t.familyId, t.expiresOn),
+    index("pantry_items_product").on(t.familyId, t.productId),
+  ],
+);
+
+/** Historial de cambios de cantidad. Solo se añade: nunca se edita. */
+export const pantryMovements = mysqlTable(
+  "pantry_movements",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    pantryItemId: uuid("pantry_item_id").notNull(),
+    delta: decimal("delta", { precision: 12, scale: 3, mode: "number" }).notNull(),
+    reason: mysqlEnum("reason", ["purchase", "consumed", "cooked", "expired", "correction"]).notNull(),
+    refEntity: varchar("ref_entity", { length: 40 }),
+    refId: uuid("ref_id"),
+  },
+  (t) => [index("pantry_movements_family_seq").on(t.familyId, t.serverSeq), index("pantry_movements_item").on(t.pantryItemId)],
+);
+
+/** Compras terminadas. La crea el servidor con `confirm_purchase`; la app solo las lee. */
+export const purchases = mysqlTable(
+  "purchases",
+  {
+    ...sincronizable(),
+    /** Igual que `paid_scope`: si pagó una persona con su dinero, solo ella ve la compra. */
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    listId: uuid("list_id"),
+    storeId: uuid("store_id"),
+    date: date("date", { mode: "string" }).notNull(),
+    totalCents: bigint("total_cents", { mode: "number" }).notNull(),
+    itemCount: int("item_count").notNull().default(0),
+  },
+  (t) => [index("purchases_family_seq").on(t.familyId, t.serverSeq)],
+);

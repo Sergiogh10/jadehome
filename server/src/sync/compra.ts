@@ -18,7 +18,7 @@ const nulo = <T>(v: T | null | undefined): T | null => v ?? null;
 const vacio = (v: string | null | undefined): string | null => (v && v.length > 0 ? v : null);
 
 /** El registro al que se apunta debe existir, no estar borrado y ser de la MISMA familia que quien escribe. */
-async function exigirEnFamilia(tx: Ejecutor, tabla: TablaSync, viewer: Viewer, id: string | null | undefined): Promise<void> {
+export async function exigirEnFamilia(tx: Ejecutor, tabla: TablaSync, viewer: Viewer, id: string | null | undefined): Promise<void> {
   if (!id) return;
   const [fila] = await tx
     .select({ id: tabla.id })
