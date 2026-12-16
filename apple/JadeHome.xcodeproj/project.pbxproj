@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02BE3174095F2751F1A8BD9C /* OFL-BricolageGrotesque.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1DE83AB3E5DEED297D70E218 /* OFL-BricolageGrotesque.txt */; };
 		02DB89ECCE0A72FA6E2DDBED /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */; };
+		05699FD790AB6C716B49276B /* PlanFinanzasSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10A900C40409924EDAD1B1F /* PlanFinanzasSheets.swift */; };
 		063892F3B04318690D9509DB /* CookTimers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9628576D88A47048E7416C /* CookTimers.swift */; };
 		06A214FE478CBB0C9616551A /* APIGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A5E5829DA43BD2575F6B67 /* APIGateway.swift */; };
 		08824F7BF256663016B2BE47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BB6F451F127738CA84235DC /* Assets.xcassets */; };
@@ -39,6 +40,7 @@
 		659CCEC3E5B887E41770EE4B /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3692B223D7F9F2AF159285C /* AppSettings.swift */; };
 		676884B53EA2473ADED04DA0 /* RecetaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14504A3E3F009D2EBCD5FEC /* RecetaView.swift */; };
 		67F65F5D6E1EE8EB934507FE /* ShoppingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C5CBCA9FCA4FCD5595AE49 /* ShoppingSupport.swift */; };
+		6C77A93A9989A264984A55BB /* PlanSecciones.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBBAA3C001CBBF45F1E0CA25 /* PlanSecciones.swift */; };
 		6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415790F0F172175D49636143 /* SessionManager.swift */; };
 		72177731BFD0C296C8728BE9 /* TareaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C235739582DBAA89C40AE1C1 /* TareaSheet.swift */; };
 		816AEEC57E18109752E503F2 /* CrearRapidoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D843099E2FF15A95DA424E0F /* CrearRapidoSheet.swift */; };
@@ -55,6 +57,7 @@
 		BB1ACF4811CD1843B3EDE0A5 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492F6EC16AD13378A950061B /* LocalNotifications.swift */; };
 		BCF23527EBB1DE16405E7AB7 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 197B04464D8692DEBEC7C748 /* AppError.swift */; };
 		C39CA59A9D54051BC9A35BFD /* TagsTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F69D84CB489240C599378AB /* TagsTestView.swift */; };
+		C8D2B85A6AEBD44EB7788FD7 /* RecurrentesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96E913A4C83321629A961CC /* RecurrentesView.swift */; };
 		E36D7F18BDDE869125B17C87 /* KitchenSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */; };
 		EB82402B5C3CD250AC8CA7BC /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 263F44121543B8CAAC80E526 /* Localizable.xcstrings */; };
 		ED2055F65B857101E1BCC305 /* RecipesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1740480EC68DA849609732 /* RecipesView.swift */; };
@@ -110,6 +113,7 @@
 		BA8A08213A61FFFB3326FDF9 /* JadeAppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JadeAppGroup.swift; sourceTree = "<group>"; };
 		BC7F30428B2C7E5EC3C67A30 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		C235739582DBAA89C40AE1C1 /* TareaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TareaSheet.swift; sourceTree = "<group>"; };
+		C96E913A4C83321629A961CC /* RecurrentesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurrentesView.swift; sourceTree = "<group>"; };
 		D0C25244532FB47024874BB6 /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
 		D14504A3E3F009D2EBCD5FEC /* RecetaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecetaView.swift; sourceTree = "<group>"; };
 		D27489753646586EDC86693A /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
@@ -120,8 +124,10 @@
 		E245C85ACC03594F98487090 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		E3C570EF7EC8FABFFEBA9A36 /* Inter.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Inter.ttf; sourceTree = "<group>"; };
 		ED3DFE2ED59A82D41C5D886D /* MenuSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuSheets.swift; sourceTree = "<group>"; };
+		F10A900C40409924EDAD1B1F /* PlanFinanzasSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanFinanzasSheets.swift; sourceTree = "<group>"; };
 		F3692B223D7F9F2AF159285C /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		F4629E05279A14496F656340 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		FBBAA3C001CBBF45F1E0CA25 /* PlanSecciones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSecciones.swift; sourceTree = "<group>"; };
 		FCBC53BB4FBEA32B3CCBF9B3 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		FF57BBA8576B850F7338EC6D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -267,6 +273,9 @@
 				ACF19B55885BF38D5D3D07A5 /* FinanceSupport.swift */,
 				AD1BD64C6C0D8C3B5045BEC9 /* MovimientoSheet.swift */,
 				A157FB5AE83F0E9E8D6D9CA1 /* PersonalView.swift */,
+				F10A900C40409924EDAD1B1F /* PlanFinanzasSheets.swift */,
+				FBBAA3C001CBBF45F1E0CA25 /* PlanSecciones.swift */,
+				C96E913A4C83321629A961CC /* RecurrentesView.swift */,
 			);
 			path = Finance;
 			sourceTree = "<group>";
@@ -492,9 +501,12 @@
 				EF1CEF5F6097C208C27D75D9 /* PantryView.swift in Sources */,
 				510F1C3AC7D71A879F0FFC8F /* PersonalView.swift in Sources */,
 				B90DC63D56582FFCE8D4B854 /* PetView.swift in Sources */,
+				05699FD790AB6C716B49276B /* PlanFinanzasSheets.swift in Sources */,
+				6C77A93A9989A264984A55BB /* PlanSecciones.swift in Sources */,
 				44B681E4F59F1A067F1506F0 /* RecetaSheet.swift in Sources */,
 				676884B53EA2473ADED04DA0 /* RecetaView.swift in Sources */,
 				ED2055F65B857101E1BCC305 /* RecipesView.swift in Sources */,
+				C8D2B85A6AEBD44EB7788FD7 /* RecurrentesView.swift in Sources */,
 				0AFA0A3E9BE5404785BD81A4 /* RootView.swift in Sources */,
 				6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */,
 				4A59E879F435678164906CD9 /* SettingsView.swift in Sources */,

@@ -34,6 +34,7 @@ struct PersonalView: View {
                     mosaicos
                     if !gastos.isEmpty { enQueSeVa }
                     seccionCuentas
+                    PlanSecciones(categorias: categorias, movimientos: movimientos)
                     JadeButton("Anotar movimiento") { anotando = true }
                     ultimos
                 }
@@ -46,7 +47,9 @@ struct PersonalView: View {
         .task {
             // Primero se sincroniza: así no se crean categorías de partida si ya existen en el otro iPhone.
             await model.sincronizar()
-            try? model.repoFinanzas()?.prepararCategorias(); model.actualizarPendientes(); model.pedirSync()
+            try? model.repoFinanzas()?.prepararCategorias()
+            _ = try? model.repoPlanFinanzas()?.aplicarVencidas()
+            model.actualizarPendientes(); model.pedirSync()
             cargado = true
         }
         .sheet(isPresented: $nuevaCuenta) { CuentaSheet() }
