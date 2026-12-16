@@ -60,6 +60,7 @@ targets:
           - Inter.ttf
           - Newsreader-Italic.ttf
         NSFaceIDUsageDescription: JadeHome usa Face ID para proteger tus datos.
+        NSCameraUsageDescription: JadeHome usa la cámara solo para leer códigos de barras de tus productos.
         ITSAppUsesNonExemptEncryption: false
         UIRequiresFullScreen: true
         JHApiScheme: $(JH_API_SCHEME)

@@ -33,6 +33,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>JadeHome usa la cámara solo para leer códigos de barras de tus productos.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>JadeHome usa Face ID para proteger tus datos.</string>
 	<key>UIAppFonts</key>

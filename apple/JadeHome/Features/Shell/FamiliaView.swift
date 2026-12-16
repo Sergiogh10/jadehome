@@ -12,6 +12,7 @@ struct FamiliaView: View {
                     ScopeBadge(.family)
                 }
                 enlace("Compra", detalle: "Listas, supermercados y modo supermercado", simbolo: "cart.fill", color: JadeColor.lime) { ShoppingView() }
+                enlace("Despensa", detalle: "Qué hay en casa, caducidades y agotados", simbolo: "cabinet.fill", color: JadeColor.sand) { PantryView() }
             }
             .padding(.horizontal, JadeSpacing.screenMargin)
             .padding(.top, JadeSpacing.xl)

@@ -189,6 +189,19 @@ final class AppModel {
         actualizarPendientes()
     }
 
+    /// `confirm_purchase`: el servidor decide con lo que ya tiene, así que primero se envía lo marcado en este iPhone.
+    func terminarCompra(lista: ShoppingList, tienda: Store?, totalCents: Int64? = nil, pagoFamiliar: Bool = true) async throws -> CompraTerminada {
+        while sincronizando { try? await Task.sleep(for: .milliseconds(100)) }
+        await sincronizar()
+        if sinConexion { throw AppError.offline }
+        if ultimoError != nil || pendientes > 0 { throw AppError.server }
+        let r = try await api.confirmarCompra(
+            compraId: UUID.v7(), listaId: lista.id, tiendaId: tienda?.id, fecha: .now, totalCents: totalCents, pagoFamiliar: pagoFamiliar
+        )
+        await sincronizar() // trae la despensa, la compra y la lista ya vaciada
+        return r
+    }
+
     func actualizarPendientes() {
         pendientes = (try? container.mainContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0
     }

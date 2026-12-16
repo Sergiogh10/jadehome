@@ -18,6 +18,11 @@ struct Perfil: Equatable, Sendable {
     let miembros: [Miembro]
 }
 
+struct CompraTerminada: Equatable, Sendable {
+    let totalCents: Int64
+    let itemCount: Int
+}
+
 struct SesionActiva: Identifiable, Equatable, Sendable {
     let id: String
     let dispositivo: String
@@ -150,6 +155,26 @@ struct APIGateway: SyncTransport {
         do {
             switch try await client.revokeSession(.init(path: .init(id: id))) {
             case .noContent, .notFound: return
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    // MARK: Comandos
+
+    func confirmarCompra(compraId: UUID, listaId: UUID, tiendaId: UUID?, fecha: Date, totalCents: Int64?, pagoFamiliar: Bool) async throws -> CompraTerminada {
+        do {
+            let cuerpo = Components.Schemas.ConfirmPurchaseRequest(
+                purchaseId: compraId.uuidString.lowercased(), listId: listaId.uuidString.lowercased(), storeId: tiendaId?.uuidString.lowercased(),
+                date: DiaCalendario.texto(fecha), totalCents: totalCents, paidScope: pagoFamiliar ? .family : .personal
+            )
+            switch try await client.confirmPurchase(.init(body: .json(cuerpo))) {
+            case .ok(let ok):
+                let r = try ok.body.json
+                return CompraTerminada(totalCents: r.totalCents, itemCount: r.itemCount)
+            case .badRequest: throw AppError.badRequest
+            case .forbidden: throw AppError.forbidden
             case .unauthorized: throw AppError.unauthorized
             default: throw AppError.server
             }

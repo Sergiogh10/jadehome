@@ -79,7 +79,9 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
   - *Hecho (2026-12-16):* sync por entidades, tablas `stores/products/shopping_lists/shopping_items`, listas, supermercado con orden de pasillos, categorías, marcar con un toque con quién lo cogió, habituales, modo supermercado (lienzo `ShopMobile`), probado de extremo a extremo en el simulador.
   - *Pendiente:* pantalla de historial (el repositorio ya lo da), editor del orden de pasillos de un supermercado, edición de cantidad/precio de un artículo.
 - [ ] Despensa: ubicaciones, seguimiento exacto y simple, controles rápidos, caducidades, agotados, regla de reposición, escáner de código de barras (catálogo propio).
-- [ ] Comando `confirm_purchase` (despensa + gasto familiar básico, aunque las finanzas completas lleguen en la fase 5).
+  - *Hecho (2026-12-16):* tablas `pantry_*`, existencias con seguimiento exacto (− / +) y simple (Hay / Poco / Agotado), caducidades y contadores de «caducan pronto» y «agotados», regla de reposición en el servidor (sin duplicar), lector de códigos con VisionKit contra el catálogo propio (entrada manual donde no hay cámara).
+  - *Pendiente:* añadir/editar ubicaciones, fijar la caducidad desde la ficha, historial de movimientos en pantalla, probar el escáner en un iPhone real (el simulador no tiene cámara).
+- [x] Comando `confirm_purchase` (despensa + gasto familiar básico, aunque las finanzas completas lleguen en la fase 5). *(2026-12-16: atómico e idempotente; el gasto vive solo en `purchases` hasta la fase 5; una compra personal solo la ve quien pagó. «Terminar compra» del modo supermercado ya lo usa.)*
 - [ ] Tareas del hogar: asignación, turnos alternos, recurrencias, subtareas, vistas Hoy / Semana / Por persona / Por estancia.
 - [ ] Jade: perfil, acciones rápidas («Ha comido», medicación, cuidado), última acción con quién y cuándo, recordatorios, peso.
 - [ ] Inicio: saludo, bloques de compra, tareas, Jade y actividad reciente; personalizar y reordenar bloques.

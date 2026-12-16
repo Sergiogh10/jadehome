@@ -10,6 +10,8 @@ struct ModoSupermercadoView: View {
     let lista: ShoppingList
     let tienda: Store?
     @Query private var articulos: [ShoppingItem]
+    @State private var terminando = false
+    @State private var fallo: AppError?
 
     init(lista: ShoppingList, tienda: Store?) {
         self.lista = lista
@@ -97,13 +99,28 @@ struct ModoSupermercadoView: View {
         .accessibilityAddTraits(a.isChecked ? .isSelected : [])
     }
 
+    private func terminar() {
+        guard cogidos > 0 else { dismiss(); return }
+        terminando = true
+        fallo = nil
+        Task {
+            do {
+                _ = try await model.terminarCompra(lista: lista, tienda: tienda)
+                dismiss()
+            } catch let e as AppError { fallo = e } catch { fallo = .server }
+            terminando = false
+        }
+    }
+
     private var pie: some View {
         VStack(spacing: 10) {
             HStack {
                 if estimado > 0 { Text("Estimado: \(Money(cents: estimado).formatted())").font(.jade(.footnote)).foregroundStyle(JadeColor.text) }
                 Spacer()
             }
-            JadeButton("Terminar compra") { dismiss() }
+            if let fallo { Text(fallo.message).font(.jade(.footnote)).foregroundStyle(JadeColor.danger) }
+            JadeButton(terminando ? "Guardando…" : (cogidos == 0 ? "Salir" : "Terminar compra · \(cogidos) a la despensa")) { terminar() }
+                .disabled(terminando)
         }
         .padding(.horizontal, JadeSpacing.screenMargin).padding(.top, 14).padding(.bottom, JadeSpacing.sm)
         .background(JadeColor.surface)

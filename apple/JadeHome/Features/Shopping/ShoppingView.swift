@@ -17,11 +17,7 @@ struct ShoppingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                HStack {
-                    Text("Compra").font(.custom(JadeFontFamily.bricolage, size: 34, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
-                    Spacer()
-                    ScopeBadge(.family)
-                }
+                CabeceraModulo(titulo: "Compra")
                 if !cargado {
                     LoadingState(rows: 3)
                 } else if listas.isEmpty {

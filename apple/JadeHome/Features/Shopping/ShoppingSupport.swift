@@ -40,3 +40,30 @@ func agrupar(_ articulos: [ShoppingItem], orden: [String]) -> [GrupoCompra] {
             return a == b ? $0.nombre < $1.nombre : a < b
         }
 }
+
+extension AppModel {
+    @MainActor func repoDespensa() -> PantryRepository? {
+        guard let id = perfil?.userId, let uuid = UUID(uuidString: id) else { return nil }
+        return PantryRepository(context: container.mainContext, currentUserId: uuid)
+    }
+}
+
+/// Cabecera de los módulos del área Familia: botón para volver, título y ámbito.
+struct CabeceraModulo: View {
+    @Environment(\.dismiss) private var dismiss
+    let titulo: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: JadeSpacing.sm) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left").font(.system(size: 18, weight: .heavy)).foregroundStyle(JadeColor.ink)
+                    .frame(width: JadeMetrics.minTapTarget, height: JadeMetrics.minTapTarget)
+                    .background(JadeColor.surface, in: Circle()).overlay { Circle().strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
+            }
+            .accessibilityLabel("Volver")
+            Text(titulo).font(.custom(JadeFontFamily.bricolage, size: 34, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
+            Spacer()
+            ScopeBadge(.family)
+        }
+    }
+}

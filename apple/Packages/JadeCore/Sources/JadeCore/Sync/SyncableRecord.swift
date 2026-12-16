@@ -147,7 +147,7 @@ struct Handler<M: SyncableRecord>: SyncHandler {
 /// Entidades que sabe sincronizar esta versión de la app.
 enum SyncRegistry {
     static let handlers: [String: any SyncHandler] = {
-        let todos: [any SyncHandler] = [Handler<Tag>(), Handler<Store>(), Handler<Product>(), Handler<ShoppingList>(), Handler<ShoppingItem>()]
+        let todos: [any SyncHandler] = [Handler<Tag>(), Handler<Store>(), Handler<Product>(), Handler<ShoppingList>(), Handler<ShoppingItem>(), Handler<PantryLocation>(), Handler<PantryItem>(), Handler<PantryMovement>(), Handler<Purchase>()]
         return Dictionary(uniqueKeysWithValues: todos.map { ($0.entityName, $0) })
     }()
 }
