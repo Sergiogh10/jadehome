@@ -88,7 +88,7 @@ public enum SyncCoding {
 }
 
 public enum JadeSchema {
-    public static let types: [any PersistentModel.Type] = [Tag.self, OutboxEntry.self, SyncState.self]
+    public static let types: [any PersistentModel.Type] = [Tag.self, Store.self, Product.self, ShoppingList.self, ShoppingItem.self, OutboxEntry.self, SyncState.self]
 
     public static func container(inMemory: Bool = false) throws -> ModelContainer {
         try ModelContainer(for: Schema(types), configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory))
