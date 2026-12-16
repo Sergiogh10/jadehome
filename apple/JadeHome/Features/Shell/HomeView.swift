@@ -20,6 +20,10 @@ struct HomeView: View {
     @Query(filter: #Predicate<Recipe> { $0.deletedAt == nil }) private var recetas: [Recipe]
     @Query(filter: #Predicate<RecipeIngredient> { $0.deletedAt == nil }) private var ingredientesReceta: [RecipeIngredient]
 
+    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var cuentasFin: [FinAccount]
+    @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }) private var movsFin: [FinTransaction]
+    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valsFin: [FinValuation]
+    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil }) private var subsFin: [Subscription]
     @State private var creando = false
     @State private var pendiente: CrearRapidoSheet.Eleccion?
     @State private var nuevaTarea = false
@@ -70,6 +74,7 @@ struct HomeView: View {
         switch g {
         case .uno(.tuDia): tuDia
         case .uno(.menu): menuDeHoy
+        case .uno(.finanzas): bloqueFinanzas
         case .uno(.actividad): bloqueActividad
         case .uno: EmptyView()
         case .tarjetas(let lista):
@@ -83,6 +88,32 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    /// Resumen financiero personal. Respeta «Ocultar importes». Nada de esto se comparte: es solo de quien lo ve.
+    private var bloqueFinanzas: some View {
+        let activas = cuentasFin.filter { !$0.archived }
+        let patrimonio = Finanzas.patrimonio(cuentas: activas, movimientos: movsFin, valoraciones: valsFin, hasta: DiaCalendario.texto(.now))
+        let resumen = Finanzas.resumen(movimientos: movsFin, mes: Finanzas.mes(.now))
+        let proxima = Suscripciones.proximas(subsFin, limite: 1).first
+        return NavigationLink { PersonalView() } label: {
+            JadeCard(fill: JadeColor.dataPanel) {
+                VStack(alignment: .leading, spacing: JadeSpacing.xs) {
+                    HStack { Text("Mis finanzas").font(.jade(.label)); Spacer(); ScopeBadge(.personal) }
+                    if activas.isEmpty {
+                        Text("Añade tu primera cuenta").font(.jade(.title3))
+                    } else {
+                        Text("Patrimonio").font(.jade(.footnote)).opacity(0.8)
+                        Text(verbatim: model.dinero(patrimonio)).font(.custom(JadeFontFamily.bricolage, size: 36, relativeTo: .largeTitle).weight(.heavy)).monospacedDigit()
+                        Text("Este mes: \(model.dinero(resumen.gastos)) gastados").font(.jade(.callout)).monospacedDigit()
+                        if let p = proxima { Text("Próxima renovación: \(p.name), \(diaCorto(p.nextRenewal))").font(.jade(.footnote)).opacity(0.8).lineLimit(1) }
+                    }
+                }
+                .foregroundStyle(JadeColor.cream).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private var cabecera: some View {

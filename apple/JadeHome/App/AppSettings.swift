@@ -48,12 +48,13 @@ enum Modulo: String, CaseIterable, Identifiable {
 
 /// Bloques de la pantalla de Inicio, que cada persona puede ocultar y reordenar en su iPhone.
 enum BloqueInicio: String, CaseIterable, Identifiable {
-    case tuDia, menu, compra, despensa, tareas, jade, actividad
+    case tuDia, menu, finanzas, compra, despensa, tareas, jade, actividad
     var id: String { rawValue }
     var titulo: LocalizedStringKey {
         switch self {
         case .tuDia: "Tu día"
         case .menu: "Menú de hoy"
+        case .finanzas: "Mis finanzas"
         case .compra: "Compra"
         case .despensa: "Despensa"
         case .tareas: "Tareas"
@@ -65,7 +66,7 @@ enum BloqueInicio: String, CaseIterable, Identifiable {
     var esTarjeta: Bool { switch self { case .compra, .despensa, .tareas, .jade: true; default: false } }
     /// Módulo que debe estar activo para mostrarlo.
     var modulo: Modulo? {
-        switch self { case .menu: .despensa; case .compra: .compra; case .despensa: .despensa; case .tareas: .tareas; case .jade: .jade; default: nil }
+        switch self { case .finanzas: .finanzas; case .menu: .despensa; case .compra: .compra; case .despensa: .despensa; case .tareas: .tareas; case .jade: .jade; default: nil }
     }
 }
 
