@@ -147,7 +147,7 @@ struct Handler<M: SyncableRecord>: SyncHandler {
 /// Entidades que sabe sincronizar esta versión de la app.
 enum SyncRegistry {
     static let handlers: [String: any SyncHandler] = {
-        let todos: [any SyncHandler] = [Handler<Tag>(), Handler<Store>(), Handler<Product>(), Handler<ShoppingList>(), Handler<ShoppingItem>(), Handler<PantryLocation>(), Handler<PantryItem>(), Handler<PantryMovement>(), Handler<Purchase>(), Handler<Room>(), Handler<TaskList>(), Handler<HomeTask>(), Handler<TaskCompletion>(), Handler<Pet>(), Handler<PetEvent>(), Handler<PetSchedule>(), Handler<Recipe>(), Handler<RecipeIngredient>(), Handler<RecipeStep>(), Handler<MealSlot>(), Handler<MealPlanEntry>()]
+        let todos: [any SyncHandler] = [Handler<Tag>(), Handler<Store>(), Handler<Product>(), Handler<ShoppingList>(), Handler<ShoppingItem>(), Handler<PantryLocation>(), Handler<PantryItem>(), Handler<PantryMovement>(), Handler<Purchase>(), Handler<Room>(), Handler<TaskList>(), Handler<HomeTask>(), Handler<TaskCompletion>(), Handler<Pet>(), Handler<PetEvent>(), Handler<PetSchedule>(), Handler<Recipe>(), Handler<RecipeIngredient>(), Handler<RecipeStep>(), Handler<MealSlot>(), Handler<MealPlanEntry>(), Handler<FinAccount>(), Handler<FinCategory>(), Handler<FinTransaction>()]
         return Dictionary(uniqueKeysWithValues: todos.map { ($0.entityName, $0) })
     }()
 }
