@@ -47,7 +47,7 @@ struct MainView: View {
     @ViewBuilder private func contenido(_ a: Area) -> some View {
         switch a {
         case .inicio: HomeView()
-        case .personal: AreaVaciaView(titulo: "Personal", simbolo: "lock.fill", mensaje: "Aquí vivirán tus cuentas, notas y regalos. Solo tú los verás.", ambito: .personal)
+        case .personal: PersonalView()
         case .familia: FamiliaView()
         case .hogar: AreaVaciaView(titulo: "Hogar", simbolo: "wrench.and.screwdriver.fill", mensaje: "Aquí vivirán la casa, el mantenimiento y Jade.", ambito: .family)
         case .viajes: AreaVaciaView(titulo: "Viajes", simbolo: "airplane", mensaje: "Aquí vivirán vuestros viajes, los parches y el mapa.", ambito: .family)

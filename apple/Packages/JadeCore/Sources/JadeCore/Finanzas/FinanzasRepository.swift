@@ -61,7 +61,7 @@ public final class FinanzasRepository: SyncWriter {
     /// Crea las categorías de partida la primera vez (no vuelve a crearlas si ya hay alguna).
     public func prepararCategorias(ambito: ScopeKind = .personal) throws {
         let yo = currentUserId
-        let existentes = try context.fetchCount(FetchDescriptor<FinCategory>(predicate: #Predicate { $0.deletedAt == nil && $0.ownerId == yo }))
+        let existentes = try context.fetchCount(FetchDescriptor<FinCategory>(predicate: #Predicate { $0.deletedAt == nil }))
         guard existentes == 0 else { return }
         for (nombre, tipo, color, icono) in Self.categoriasBase {
             let c = FinCategory(ownerId: yo, scope: ambito, name: nombre, kind: tipo, color: color, icon: icono, isSystem: true, now: now())

@@ -13,8 +13,11 @@
 		06A214FE478CBB0C9616551A /* APIGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A5E5829DA43BD2575F6B67 /* APIGateway.swift */; };
 		08824F7BF256663016B2BE47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BB6F451F127738CA84235DC /* Assets.xcassets */; };
 		0AFA0A3E9BE5404785BD81A4 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C244F0B531411324D7F066F /* RootView.swift */; };
+		0CCA24ACAD096A9026C5998D /* CuentaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99F310BBA79810948D4F50D0 /* CuentaSheet.swift */; };
+		102836DA9D2B63EA75454105 /* MovimientoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1BD64C6C0D8C3B5045BEC9 /* MovimientoSheet.swift */; };
 		1037397C900ECEA6B8C0B257 /* HolaJadeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4196EAB247F53B91F3DE88CC /* HolaJadeModel.swift */; };
 		1389A4EDEA75FE7D86F21F49 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */; };
+		1453F4DDB7F1C655F674C3FA /* FinanceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF19B55885BF38D5D3D07A5 /* FinanceSupport.swift */; };
 		159E81CEC94998306A06189D /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B4BE1966C4A5829B7671140 /* MainView.swift */; };
 		16FCADBD9D9DC7AE2B54D928 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9975ED9502C526E7787E2F3B /* AppModel.swift */; };
 		19DC2B2C6D1F631A8B1A5E50 /* CookModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E12B86FA9CEE02F5817E8C9 /* CookModeView.swift */; };
@@ -28,6 +31,7 @@
 		44B681E4F59F1A067F1506F0 /* RecetaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CD0647061DE5960A35FEB4 /* RecetaSheet.swift */; };
 		4A2FC95FC1AEDD8001E515A3 /* OFL-Inter.txt in Resources */ = {isa = PBXBuildFile; fileRef = D30647AAB47FE0E51662E970 /* OFL-Inter.txt */; };
 		4A59E879F435678164906CD9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2990183237F8C96D5C3AAD69 /* SettingsView.swift */; };
+		510F1C3AC7D71A879F0FFC8F /* PersonalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A157FB5AE83F0E9E8D6D9CA1 /* PersonalView.swift */; };
 		517897654CF8EF4253F48918 /* JadeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 41927B8197870806FD224121 /* JadeCore */; };
 		56269CCCD1CC642D838C0E20 /* ModoSupermercadoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6D5E49C28EDD63329D418D /* ModoSupermercadoView.swift */; };
 		5DDA6276CC8CA56E89180ABB /* JadeHomeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD388B859E37CD6CFB7B56C4 /* JadeHomeApp.swift */; };
@@ -91,8 +95,12 @@
 		7F69D84CB489240C599378AB /* TagsTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagsTestView.swift; sourceTree = "<group>"; };
 		9811CA5B5029BED338C3CC16 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		9975ED9502C526E7787E2F3B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		99F310BBA79810948D4F50D0 /* CuentaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuentaSheet.swift; sourceTree = "<group>"; };
 		9C244F0B531411324D7F066F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenSupport.swift; sourceTree = "<group>"; };
+		A157FB5AE83F0E9E8D6D9CA1 /* PersonalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalView.swift; sourceTree = "<group>"; };
+		ACF19B55885BF38D5D3D07A5 /* FinanceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceSupport.swift; sourceTree = "<group>"; };
+		AD1BD64C6C0D8C3B5045BEC9 /* MovimientoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovimientoSheet.swift; sourceTree = "<group>"; };
 		AD388B859E37CD6CFB7B56C4 /* JadeHomeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JadeHomeApp.swift; sourceTree = "<group>"; };
 		B0A5E5829DA43BD2575F6B67 /* APIGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIGateway.swift; sourceTree = "<group>"; };
 		B4F1381F23DEFC84A15EB6F0 /* HolaJadeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolaJadeView.swift; sourceTree = "<group>"; };
@@ -252,6 +260,17 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		9530679DC3398617C12DE3D8 /* Finance */ = {
+			isa = PBXGroup;
+			children = (
+				99F310BBA79810948D4F50D0 /* CuentaSheet.swift */,
+				ACF19B55885BF38D5D3D07A5 /* FinanceSupport.swift */,
+				AD1BD64C6C0D8C3B5045BEC9 /* MovimientoSheet.swift */,
+				A157FB5AE83F0E9E8D6D9CA1 /* PersonalView.swift */,
+			);
+			path = Finance;
+			sourceTree = "<group>";
+		};
 		A488867B2EB41CC0D14A58F8 /* Pantry */ = {
 			isa = PBXGroup;
 			children = (
@@ -330,6 +349,7 @@
 			isa = PBXGroup;
 			children = (
 				C5482B90590714DB02751AA2 /* Diagnostics */,
+				9530679DC3398617C12DE3D8 /* Finance */,
 				0C81FE98C4E8D5CE14FAE2F1 /* Kitchen */,
 				753CBB9C9F540652C797A8D7 /* Onboarding */,
 				A488867B2EB41CC0D14A58F8 /* Pantry */,
@@ -452,8 +472,10 @@
 				19DC2B2C6D1F631A8B1A5E50 /* CookModeView.swift in Sources */,
 				063892F3B04318690D9509DB /* CookTimers.swift in Sources */,
 				816AEEC57E18109752E503F2 /* CrearRapidoSheet.swift in Sources */,
+				0CCA24ACAD096A9026C5998D /* CuentaSheet.swift in Sources */,
 				EE74643A5B72BA26248CAD87 /* DescontarSheet.swift in Sources */,
 				A57158F0DBDA1475CB0B83CD /* FamiliaView.swift in Sources */,
+				1453F4DDB7F1C655F674C3FA /* FinanceSupport.swift in Sources */,
 				86CFACCBD405BCAC6E50038F /* HealthClient.swift in Sources */,
 				1037397C900ECEA6B8C0B257 /* HolaJadeModel.swift in Sources */,
 				323C1104D55FF050ECD5193A /* HolaJadeView.swift in Sources */,
@@ -466,7 +488,9 @@
 				3533B79E558537E2DE960F87 /* MenuSheets.swift in Sources */,
 				A7EA134380E4607659725C05 /* MenuView.swift in Sources */,
 				56269CCCD1CC642D838C0E20 /* ModoSupermercadoView.swift in Sources */,
+				102836DA9D2B63EA75454105 /* MovimientoSheet.swift in Sources */,
 				EF1CEF5F6097C208C27D75D9 /* PantryView.swift in Sources */,
+				510F1C3AC7D71A879F0FFC8F /* PersonalView.swift in Sources */,
 				B90DC63D56582FFCE8D4B854 /* PetView.swift in Sources */,
 				44B681E4F59F1A067F1506F0 /* RecetaSheet.swift in Sources */,
 				676884B53EA2473ADED04DA0 /* RecetaView.swift in Sources */,

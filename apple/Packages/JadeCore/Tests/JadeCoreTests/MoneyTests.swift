@@ -26,7 +26,11 @@ struct MoneyTests {
     @Test("Formato es_ES con euro y modo ocultar importes")
     func formato() {
         let texto = Money(cents: 123_450).formatted().replacingOccurrences(of: "\u{00A0}", with: " ")
-        #expect(texto == "1234,50 €")
+        #expect(texto == "1.234,50 €") // el lienzo agrupa siempre los miles, también los de 4 cifras
+        #expect(Money(cents: 1_250).formatted().replacingOccurrences(of: "\u{00A0}", with: " ") == "12,50 €")
+        #expect(Money(cents: -100_000).formatted().replacingOccurrences(of: "\u{00A0}", with: " ") == "-1.000,00 €")
+        #expect(Money(cents: 5).formatted().replacingOccurrences(of: "\u{00A0}", with: " ") == "0,05 €")
+        #expect(Money(cents: 123_456_789).formatted().replacingOccurrences(of: "\u{00A0}", with: " ") == "1.234.567,89 €")
         #expect(Money(cents: 123_450).formatted(hidden: true) == "•••• €")
     }
 

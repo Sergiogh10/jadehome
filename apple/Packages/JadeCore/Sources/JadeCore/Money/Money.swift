@@ -33,7 +33,17 @@ public struct Money: Hashable, Comparable, Sendable, Codable {
 
     /// «1.234,50 €» (es_ES, euro). Con `hidden`, «•••• €» para el modo «ocultar importes».
     public func formatted(hidden: Bool = false) -> String {
-        hidden ? "•••• €" : Self.formatoEuro.string(from: decimal as NSDecimalNumber) ?? "0,00 €"
+        if hidden { return "•••• €" }
+        // A mano porque es_ES no agrupa los miles de 4 cifras («3180,00 €») y el diseño los quiere siempre («3.180,00 €»).
+        let absoluto = cents.magnitude
+        let enteros = String(absoluto / 100)
+        var agrupado = ""
+        for (i, c) in enteros.reversed().enumerated() {
+            if i > 0, i % 3 == 0 { agrupado.append(".") }
+            agrupado.append(c)
+        }
+        let cent = absoluto % 100
+        return "\(cents < 0 ? "-" : "")\(String(agrupado.reversed()))," + (cent < 10 ? "0" : "") + "\(cent)\u{00A0}€"
     }
 
     /// Interpreta «12,50», «1.234,5» o «12.5» como lo escribiría una persona en España.
@@ -49,11 +59,4 @@ public struct Money: Hashable, Comparable, Sendable, Codable {
         return Money(decimal: d)
     }
 
-    private static let formatoEuro: NumberFormatter = {
-        let f = NumberFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.numberStyle = .currency
-        f.currencyCode = "EUR"
-        return f
-    }()
 }
