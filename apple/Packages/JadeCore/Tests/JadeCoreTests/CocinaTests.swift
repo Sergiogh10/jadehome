@@ -200,3 +200,103 @@ struct RecetarioTests {
         #expect(ec.date == "2026-12-21" && ec.recipeId == r.id && ec.servings == 3 && ec.cookedAt == entrada.cookedAt)
     }
 }
+
+@MainActor
+@Suite("Menú semanal", .serialized)
+struct MenuSemanalTests {
+    private func fecha(_ s: String) -> Date { DiaCalendario.fecha(s)! }
+
+    @Test("La semana va de lunes a domingo, también si hoy es domingo")
+    func semana() {
+        #expect(DiaCalendario.texto(Semana.lunes(de: fecha("2026-12-16"))) == "2026-12-14") // miércoles
+        #expect(DiaCalendario.texto(Semana.lunes(de: fecha("2026-12-14"))) == "2026-12-14") // lunes
+        #expect(DiaCalendario.texto(Semana.lunes(de: fecha("2026-12-20"))) == "2026-12-14") // domingo
+        let dias = Semana.dias(desde: fecha("2026-12-14"))
+        #expect(dias.count == 7 && DiaCalendario.texto(dias[6]) == "2026-12-20")
+    }
+
+    @Test("Prepara Desayuno (apagado), Comida y Cena una sola vez")
+    func momentos() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let repo = MealPlanRepository(context: c.mainContext, currentUserId: .v7())
+        let m = try repo.prepararMomentos()
+        #expect(m.map(\.name) == ["Desayuno", "Comida", "Cena"] && m.map(\.enabled) == [false, true, true])
+        #expect(try repo.prepararMomentos().count == 3)
+        #expect(try c.mainContext.fetchCount(FetchDescriptor<MealSlot>()) == 3)
+        let extra = try repo.nuevoMomento("Merienda")
+        #expect(extra.position == 3)
+        try repo.activar(m[0], true)
+        #expect(m[0].enabled)
+    }
+
+    @Test("Asignar pone la receta con sus comensales y sustituye lo que hubiera en ese hueco")
+    func asignar() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let yo = UUID.v7()
+        let repo = MealPlanRepository(context: c.mainContext, currentUserId: yo)
+        let recetas = RecipeRepository(context: c.mainContext, currentUserId: yo)
+        let comida = try repo.prepararMomentos()[1]
+        var d = DatosReceta(nombre: "Curry"); d.comensales = 4
+        let curry = try recetas.guardar(d)
+        let lunes = fecha("2026-12-21")
+        let e1 = try repo.asignar(dia: lunes, momento: comida, receta: curry)
+        #expect(e1.servings == 4 && e1.recipeId == curry.id && e1.freeText == nil)
+        let e2 = try repo.asignar(dia: lunes, momento: comida, textoLibre: "  Sobras ", comensales: 2)
+        #expect(e2.id == e1.id && e2.recipeId == nil && e2.freeText == "Sobras" && e2.servings == 2)
+        #expect(try repo.entradas(desde: lunes, hasta: lunes).count == 1)
+        try repo.cambiarComensales(e2, 0)
+        #expect(e2.servings == 1)
+        #expect(try repo.entradas(desde: fecha("2026-12-22"), hasta: fecha("2026-12-27")).isEmpty)
+        try repo.quitar(e2)
+        #expect(try repo.entradas(desde: lunes, hasta: lunes).isEmpty)
+    }
+
+    @Test("Volver a poner una comida cocinada la deja sin cocinar")
+    func reasignarCocinada() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let repo = MealPlanRepository(context: c.mainContext, currentUserId: .v7())
+        let comida = try repo.prepararMomentos()[1]
+        let e = try repo.asignar(dia: fecha("2026-12-21"), momento: comida, textoLibre: "Pizza")
+        e.cookedAt = .now
+        let otra = try repo.asignar(dia: fecha("2026-12-21"), momento: comida, textoLibre: "Pasta")
+        #expect(otra.cookedAt == nil)
+    }
+
+    @Test("Propone descontar lo comparable, acotado a lo que hay, y deja que la persona corrija")
+    func propuesta() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let yo = UUID.v7()
+        let recetas = RecipeRepository(context: c.mainContext, currentUserId: yo)
+        var d = DatosReceta(nombre: "Curry"); d.comensales = 2
+        d.ingredientes = [
+            DatosIngrediente(nombre: "Pollo", cantidad: 400, unidad: "g"), DatosIngrediente(nombre: "Arroz", cantidad: 150, unidad: "g"),
+            DatosIngrediente(nombre: "Cebolla", cantidad: 1, unidad: "ud"), DatosIngrediente(nombre: "Sal", cantidad: 1, unidad: "pizca"),
+        ]
+        let r = try recetas.guardar(d)
+        let ing = try recetas.ingredientes(de: r)
+        let productos = try c.mainContext.fetch(FetchDescriptor<Product>())
+        func existencia(_ i: Int, cantidad: Double? = nil, nivel: Level? = nil, unidad: String? = "g") -> PantryItem {
+            let e = PantryItem(ownerId: yo, productId: ing[i].productId!, locationId: UUID())
+            e.quantity = cantidad; e.unit = unidad; e.levelRaw = nivel?.rawValue
+            return e
+        }
+        let pollo = existencia(0, cantidad: 300)          // hay 300 y la receta pide 400 → se propone 300
+        let arroz = existencia(1, nivel: .available)      // simple → propone dejarlo en «poco»
+        let cebolla = existencia(2, cantidad: 5, unidad: "kg") // otra unidad → no se propone nada
+        var l = PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 2, despensa: [pollo, arroz, cebolla], productos: productos)
+        #expect(l.count == 2)
+        #expect(l[0].cantidad == 300 && l[0].enCasa == 300 && l[0].esExacto && l[0].nombre == "Pollo")
+        #expect(l[1].nivel == .low && !l[1].esExacto)
+        // Con 4 comensales y mucha despensa, escala.
+        pollo.quantity = 2000
+        l = PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 4, despensa: [pollo], productos: productos)
+        #expect(l[0].cantidad == 800)
+        // Dos ubicaciones del mismo producto: se descuenta de una sola.
+        let otro = existencia(0, cantidad: 500)
+        #expect(PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 2, despensa: [pollo, otro], productos: productos).count == 1)
+        // Nada en casa: nada que proponer. Y «poco» propone «agotado».
+        #expect(PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 2, despensa: [], productos: productos).isEmpty)
+        let poco = existencia(1, nivel: .low)
+        #expect(PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 2, despensa: [poco], productos: productos).first?.nivel == .out)
+    }
+}

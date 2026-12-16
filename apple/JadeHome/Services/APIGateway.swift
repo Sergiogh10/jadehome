@@ -181,6 +181,38 @@ struct APIGateway: SyncTransport {
         } catch { throw AppError.from(error) }
     }
 
+    func cocinarComida(entradaId: UUID, lineas: [LineaConsumo]) async throws {
+        do {
+            let consumo: [Components.Schemas.CookMealLine] = lineas.map { l in
+                .init(pantryItemId: l.pantryItemId.uuidString.lowercased(), amount: l.esExacto ? max(l.cantidad ?? 0, 0) : nil, level: l.esExacto ? nil : l.nivel.flatMap { .init(rawValue: $0.rawValue) })
+            }
+            let cuerpo = Components.Schemas.CookMealRequest(entryId: entradaId.uuidString.lowercased(), consumption: consumo)
+            switch try await client.cookMeal(.init(body: .json(cuerpo))) {
+            case .ok: return
+            case .badRequest: throw AppError.badRequest
+            case .forbidden: throw AppError.forbidden
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    /// Devuelve cuántos artículos se añadieron o subieron en la lista.
+    func generarCompraDelMenu(desde: Date, hasta: Date) async throws -> (cambios: Int, sinEnlace: Int) {
+        do {
+            let cuerpo = Components.Schemas.GenerateShoppingRequest(from: DiaCalendario.texto(desde), to: DiaCalendario.texto(hasta))
+            switch try await client.generateShoppingFromPlan(.init(body: .json(cuerpo))) {
+            case .ok(let ok):
+                let r = try ok.body.json
+                return (r.added + r.updated, r.skipped)
+            case .badRequest: throw AppError.badRequest
+            case .forbidden: throw AppError.forbidden
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
     // MARK: Sync (SyncTransport)
 
     func push(_ changes: [SyncChangeDTO]) async throws -> PushResultDTO {

@@ -491,13 +491,14 @@ components:
         consumption:
           type: array
           maxItems: 100
-          items:
-            type: object
-            required: [pantryItemId]
-            properties:
-              pantryItemId: { type: string, format: uuid }
-              amount: { type: [number, "null"], minimum: 0, description: Seguimiento exacto; ya corregido por la persona. }
-              level: { type: [string, "null"], enum: [available, low, out, null], description: Seguimiento simple; cómo queda. }
+          items: { $ref: "#/components/schemas/CookMealLine" }
+    CookMealLine:
+      type: object
+      required: [pantryItemId]
+      properties:
+        pantryItemId: { type: string, format: uuid }
+        amount: { type: [number, "null"], minimum: 0, description: Seguimiento exacto; ya corregido por la persona. }
+        level: { type: [string, "null"], enum: [available, low, out, null], description: Seguimiento simple; cómo queda. }
     CookMealResponse:
       type: object
       required: [entryId, alreadyCooked, movements]

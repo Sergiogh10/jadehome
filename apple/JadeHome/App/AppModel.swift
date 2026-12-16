@@ -198,6 +198,29 @@ final class AppModel {
         return r
     }
 
+    /// Comandos de cocina: como `confirm_purchase`, primero se envía lo pendiente de este iPhone para que el servidor decida con lo último.
+    private func prepararComando() async throws {
+        while sincronizando { try? await Task.sleep(for: .milliseconds(100)) }
+        await sincronizar()
+        if sinConexion { throw AppError.offline }
+        if ultimoError != nil || pendientes > 0 { throw AppError.server }
+    }
+
+    /// `cook_meal`: marca la comida y descuenta de la despensa las cantidades que la persona ha confirmado.
+    func cocinar(_ entrada: MealPlanEntry, lineas: [LineaConsumo]) async throws {
+        try await prepararComando()
+        try await api.cocinarComida(entradaId: entrada.id, lineas: lineas)
+        await sincronizar()
+    }
+
+    /// `generate_shopping_from_plan` para una semana. Devuelve cuántos artículos cambió y cuántos ingredientes no se pudieron comprobar.
+    func generarCompraDelMenu(desde: Date, hasta: Date) async throws -> (cambios: Int, sinEnlace: Int) {
+        try await prepararComando()
+        let r = try await api.generarCompraDelMenu(desde: desde, hasta: hasta)
+        await sincronizar()
+        return r
+    }
+
     func actualizarPendientes() {
         pendientes = (try? container.mainContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0
     }

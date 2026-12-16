@@ -9,6 +9,13 @@ extension AppModel {
     }
 }
 
+extension AppModel {
+    @MainActor func repoMenu() -> MealPlanRepository? {
+        guard let id = yoId else { return nil }
+        return MealPlanRepository(context: container.mainContext, currentUserId: id)
+    }
+}
+
 extension Difficulty {
     var titulo: LocalizedStringKey {
         switch self { case .easy: "Fácil"; case .medium: "Media"; case .hard: "Difícil" }
