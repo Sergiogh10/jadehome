@@ -149,6 +149,7 @@ public actor SyncEngine {
     public func wipe() throws {
         let modelContext = ModelContext(container)
         for handler in SyncRegistry.handlers.values { try handler.borrarTodo(modelContext) }
+        try modelContext.delete(model: ActivityEntry.self)
         try modelContext.delete(model: OutboxEntry.self)
         try modelContext.delete(model: SyncState.self)
         try modelContext.save()

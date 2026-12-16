@@ -46,6 +46,28 @@ enum Modulo: String, CaseIterable, Identifiable {
     }
 }
 
+/// Bloques de la pantalla de Inicio, que cada persona puede ocultar y reordenar en su iPhone.
+enum BloqueInicio: String, CaseIterable, Identifiable {
+    case tuDia, compra, despensa, tareas, jade, actividad
+    var id: String { rawValue }
+    var titulo: LocalizedStringKey {
+        switch self {
+        case .tuDia: "Tu día"
+        case .compra: "Compra"
+        case .despensa: "Despensa"
+        case .tareas: "Tareas"
+        case .jade: "Jade"
+        case .actividad: "En casa, últimamente"
+        }
+    }
+    /// Las tarjetas pequeñas se colocan de dos en dos.
+    var esTarjeta: Bool { switch self { case .compra, .despensa, .tareas, .jade: true; default: false } }
+    /// Módulo que debe estar activo para mostrarlo.
+    var modulo: Modulo? {
+        switch self { case .compra: .compra; case .despensa: .despensa; case .tareas: .tareas; case .jade: .jade; default: nil }
+    }
+}
+
 /// Preferencias de este iPhone. Nada sensible: los secretos viven en el Llavero.
 @MainActor @Observable
 final class AppSettings {
@@ -60,6 +82,10 @@ final class AppSettings {
         didSet { defaults.set(activeModules.map(\.rawValue).sorted(), forKey: "activeModules") }
     }
 
+    /// Orden de los bloques de Inicio (siempre completo: lo que falte se añade al final).
+    var homeOrder: [BloqueInicio] { didSet { defaults.set(homeOrder.map(\.rawValue), forKey: "homeOrder") } }
+    var homeHidden: Set<BloqueInicio> { didSet { defaults.set(homeHidden.map(\.rawValue).sorted(), forKey: "homeHidden") } }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         hasSeenWelcome = defaults.bool(forKey: "hasSeenWelcome")
@@ -67,6 +93,9 @@ final class AppSettings {
         appearance = Apariencia(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .automatico
         hideAmounts = defaults.bool(forKey: "hideAmounts")
         faceIDEnabled = defaults.object(forKey: "faceIDEnabled") as? Bool ?? true
+        let orden = ((defaults.array(forKey: "homeOrder") as? [String]) ?? []).compactMap(BloqueInicio.init(rawValue:))
+        homeOrder = orden + BloqueInicio.allCases.filter { !orden.contains($0) }
+        homeHidden = Set(((defaults.array(forKey: "homeHidden") as? [String]) ?? []).compactMap(BloqueInicio.init(rawValue:)))
         let guardados = (defaults.array(forKey: "activeModules") as? [String]) ?? []
         activeModules = guardados.isEmpty ? Set(Modulo.allCases) : Set(guardados.compactMap(Modulo.init(rawValue:)))
     }
@@ -75,5 +104,7 @@ final class AppSettings {
     func resetAccountScoped() {
         hasChosenModules = false
         activeModules = Set(Modulo.allCases)
+        homeOrder = BloqueInicio.allCases
+        homeHidden = []
     }
 }

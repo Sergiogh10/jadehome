@@ -88,9 +88,11 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 - [x] Jade: perfil, acciones rápidas («Ha comido», medicación, cuidado), última acción con quién y cuándo, recordatorios, peso.
   - *Hecho (2026-12-16):* `pets`, `pet_events` y `pet_schedules` (siempre familiares); ficha, registro rápido con «Deshacer» (comida, medicación, arenero, cepillado), última acción con quién y cuándo, comidas de hoy, peso con gráfica y tendencia, vacunas/desparasitación/veterinario con próxima fecha. Lo registrado deja «ha anotado…» en la actividad.
   - *Pendiente:* recordatorios locales de medicación y de próximas fechas (centro de recordatorios), editar la ficha y las rutinas, foto, microchip y seguro (llegan con Documentos y Seguros), gasto de Jade (fase 5).
-- [ ] Inicio: saludo, bloques de compra, tareas, Jade y actividad reciente; personalizar y reordenar bloques.
-- [ ] Creación rápida para producto y tarea.
-- [ ] Centro de actividad familiar.
+- [x] Inicio: saludo, bloques de compra, tareas, Jade y actividad reciente; personalizar y reordenar bloques.
+  - *Hecho (2026-12-16):* «Tu día» con lo de hoy y lo atrasado, tarjetas de Compra, Despensa, Tareas y Jade (con «Ha comido» en un toque), actividad reciente, y «Personalizar Inicio» (ocultar y reordenar; solo en este iPhone). Las tarjetas respetan los módulos activos.
+  - *Pendiente:* bloques de fases posteriores (finanzas, viajes, menú, casa, objetivo común) y el aviso/campana de novedades.
+- [x] Creación rápida para producto y tarea. *(El «+» de Inicio; el producto va a la primera lista activa y crea «Compra» si no hay ninguna. Gasto, deseo y nota llegarán con sus módulos.)*
+- [x] Centro de actividad familiar. *(Pantalla propia agrupada por día, con caché local persistente que se borra al cerrar sesión. Solo recibe lo familiar que ya filtra el servidor.)*
 
 ## Fase 3 — Cocina
 

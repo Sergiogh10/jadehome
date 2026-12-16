@@ -23,7 +23,6 @@ final class AppModel {
     private(set) var sinConexion = false
     private(set) var sincronizando = false
     private(set) var pendientes = 0
-    private(set) var actividad: [ActivityDTO] = []
     private(set) var ultimoError: AppError?
 
     let ajustes: AppSettings
@@ -161,7 +160,6 @@ final class AppModel {
         try? await motor.wipe()
         ajustes.resetAccountScoped()
         perfil = nil
-        actividad = []
         pendientes = 0
         bloqueo.reset()
         fase = .sinSesion
@@ -179,9 +177,7 @@ final class AppModel {
             let informe = try await motor.sync(transport: api)
             sinConexion = false
             ultimoError = nil
-            if !informe.activity.isEmpty {
-                actividad = (informe.activity + actividad).sorted { $0.createdAt > $1.createdAt }.prefix(20).map { $0 }
-            }
+            try? ActivityStore.guardar(informe.activity, en: container.mainContext)
         } catch {
             let app = AppError.from(error)
             if app == .offline { sinConexion = true } else { ultimoError = app }
