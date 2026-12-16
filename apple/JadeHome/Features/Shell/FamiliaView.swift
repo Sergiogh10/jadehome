@@ -14,6 +14,7 @@ struct FamiliaView: View {
                 enlace("Compra", detalle: "Listas, supermercados y modo supermercado", simbolo: "cart.fill", color: JadeColor.lime) { ShoppingView() }
                 enlace("Despensa", detalle: "Qué hay en casa, caducidades y agotados", simbolo: "cabinet.fill", color: JadeColor.sand) { PantryView() }
                 enlace("Tareas", detalle: "Hoy, semana, por persona y por estancia", simbolo: "checklist", color: JadeColor.rose) { TasksView() }
+                enlace("Jade", detalle: "Comidas, cuidados, peso y salud", simbolo: "pawprint.fill", color: JadeColor.sun) { PetView() }
             }
             .padding(.horizontal, JadeSpacing.screenMargin)
             .padding(.top, JadeSpacing.xl)

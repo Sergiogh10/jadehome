@@ -85,7 +85,9 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 - [x] Tareas del hogar: asignación, turnos alternos, recurrencias, subtareas, vistas Hoy / Semana / Por persona / Por estancia.
   - *Hecho (2026-12-16):* `rooms`, `task_lists`, `tasks` y `task_completions` (ámbito personal o familiar; el historial hereda el de su tarea y el servidor lo exige). Recurrencias RRULE (diaria, semanal con días, mensual, anual), siguiente fecha calculada desde hoy, turno alterno entre dos personas, subtareas que se reinician en cada vuelta. Completar una familiar deja «ha completado…» en la actividad; una personal, nada.
   - *Pendiente:* editor de estancias y listas de tareas, elegir días concretos en la repetición semanal desde la hoja, recordatorios locales de vencimiento (van con el centro de recordatorios).
-- [ ] Jade: perfil, acciones rápidas («Ha comido», medicación, cuidado), última acción con quién y cuándo, recordatorios, peso.
+- [x] Jade: perfil, acciones rápidas («Ha comido», medicación, cuidado), última acción con quién y cuándo, recordatorios, peso.
+  - *Hecho (2026-12-16):* `pets`, `pet_events` y `pet_schedules` (siempre familiares); ficha, registro rápido con «Deshacer» (comida, medicación, arenero, cepillado), última acción con quién y cuándo, comidas de hoy, peso con gráfica y tendencia, vacunas/desparasitación/veterinario con próxima fecha. Lo registrado deja «ha anotado…» en la actividad.
+  - *Pendiente:* recordatorios locales de medicación y de próximas fechas (centro de recordatorios), editar la ficha y las rutinas, foto, microchip y seguro (llegan con Documentos y Seguros), gasto de Jade (fase 5).
 - [ ] Inicio: saludo, bloques de compra, tareas, Jade y actividad reciente; personalizar y reordenar bloques.
 - [ ] Creación rápida para producto y tarea.
 - [ ] Centro de actividad familiar.

@@ -82,3 +82,10 @@ extension AppModel {
         return integrantes.first { $0.id.lowercased() == id.uuidString.lowercased() }?.nombre
     }
 }
+
+extension AppModel {
+    @MainActor func repoMascota() -> PetRepository? {
+        guard let id = yoId else { return nil }
+        return PetRepository(context: container.mainContext, currentUserId: id)
+    }
+}
