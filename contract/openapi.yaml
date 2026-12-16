@@ -515,6 +515,41 @@ components:
         taskTitle: { type: string, minLength: 1, maxLength: 160 }
         completedBy: { type: string, format: uuid }
         completedAt: { type: string, format: date-time }
+    PetData:
+      type: object
+      description: Siempre familiar. Microchip, foto, veterinario y seguro llegarán con Documentos y Seguros.
+      required: [name, species, sex]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        species: { type: string, enum: [cat, dog, other] }
+        breed: { type: [string, "null"], maxLength: 80 }
+        sex: { type: string, enum: [female, male, unknown] }
+        birthDate: { type: [string, "null"], format: date }
+        foodNotes: { type: [string, "null"], maxLength: 500 }
+        notes: { type: [string, "null"], maxLength: 1000 }
+    PetEventData:
+      type: object
+      description: Acción registrada. `value` (kg) solo para `weight`, donde es obligatorio. `performedBy` debe ser de la familia.
+      required: [petId, type, occurredAt, performedBy]
+      properties:
+        petId: { type: string, format: uuid }
+        type: { type: string, enum: [fed, medication, care, vaccine, deworming, vet_visit, weight, note] }
+        occurredAt: { type: string, format: date-time }
+        performedBy: { type: string, format: uuid }
+        value: { type: [number, "null"], exclusiveMinimum: 0, maximum: 999 }
+        details: { type: [string, "null"], maxLength: 500 }
+        nextDueOn: { type: [string, "null"], format: date }
+    PetScheduleData:
+      type: object
+      required: [petId, type, name, rrule, active]
+      properties:
+        petId: { type: string, format: uuid }
+        type: { type: string, enum: [fed, medication, care, vaccine, deworming, vet_visit, weight, note] }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        rrule: { type: string, maxLength: 200 }
+        timeOfDay: { type: [string, "null"], pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+        dose: { type: [string, "null"], maxLength: 80 }
+        active: { type: boolean }
     SyncEntity:
       type: string
       maxLength: 40
@@ -523,7 +558,8 @@ components:
         `tags` → `TagData`; `stores` → `StoreData`; `products` → `ProductData`; `shopping_lists` → `ShoppingListData`;
         `shopping_items` → `ShoppingItemData`; `pantry_locations` → `PantryLocationData`; `pantry_items` → `PantryItemData`;
         `pantry_movements` → `PantryMovementData`; `purchases` → `PurchaseData` (solo lectura); `rooms` → `RoomData`;
-        `task_lists` → `TaskListData`; `tasks` → `TaskData`; `task_completions` → `TaskCompletionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `task_lists` → `TaskListData`; `tasks` → `TaskData`; `task_completions` → `TaskCompletionData`;
+        `pets` → `PetData`; `pet_events` → `PetEventData`; `pet_schedules` → `PetScheduleData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:

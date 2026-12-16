@@ -12,7 +12,7 @@ export const CABECERA = { "x-jh-client": CLIENT_KEY };
 export const CLAVE = "una-contraseña-larga-123";
 
 const TABLAS = [
-  "activity_events", "sync_revocations", "sync_sequence", "tags", "stores", "products", "shopping_lists", "shopping_items", "pantry_locations", "pantry_items", "pantry_movements", "purchases", "rooms", "task_lists", "tasks", "task_completions",
+  "activity_events", "sync_revocations", "sync_sequence", "tags", "stores", "products", "shopping_lists", "shopping_items", "pantry_locations", "pantry_items", "pantry_movements", "purchases", "rooms", "task_lists", "tasks", "task_completions", "pets", "pet_events", "pet_schedules",
   "refresh_tokens", "invitations", "family_members", "families", "users",
 ];
 

@@ -340,3 +340,53 @@ export const taskCompletions = mysqlTable(
   },
   (t) => [index("task_completions_family_seq").on(t.familyId, t.serverSeq), index("task_completions_task").on(t.taskId)],
 );
+
+// Jade (docs/DATA_MODEL.md §8). Siempre familiar. Sin microchip, foto ni seguro hasta que existan Documentos y Seguros.
+export const pets = mysqlTable(
+  "pets",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 60 }).notNull(),
+    species: mysqlEnum("species", ["cat", "dog", "other"]).notNull(),
+    breed: varchar("breed", { length: 80 }),
+    sex: mysqlEnum("sex", ["female", "male", "unknown"]).notNull().default("unknown"),
+    birthDate: date("birth_date", { mode: "string" }),
+    foodNotes: varchar("food_notes", { length: 500 }),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [index("pets_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const petEvents = mysqlTable(
+  "pet_events",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    petId: uuid("pet_id").notNull(),
+    type: mysqlEnum("type", ["fed", "medication", "care", "vaccine", "deworming", "vet_visit", "weight", "note"]).notNull(),
+    occurredAt: fecha("occurred_at").notNull(),
+    performedBy: uuid("performed_by").notNull(),
+    /** Peso en kg (solo `weight`). */
+    value: decimal("value", { precision: 6, scale: 2, mode: "number" }),
+    details: varchar("details", { length: 500 }),
+    nextDueOn: date("next_due_on", { mode: "string" }),
+  },
+  (t) => [index("pet_events_family_seq").on(t.familyId, t.serverSeq), index("pet_events_pet_type").on(t.petId, t.type, t.occurredAt)],
+);
+
+export const petSchedules = mysqlTable(
+  "pet_schedules",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    petId: uuid("pet_id").notNull(),
+    type: mysqlEnum("type", ["fed", "medication", "care", "vaccine", "deworming", "vet_visit", "weight", "note"]).notNull(),
+    name: varchar("name", { length: 80 }).notNull(),
+    rrule: varchar("rrule", { length: 200 }).notNull(),
+    timeOfDay: varchar("time_of_day", { length: 5 }),
+    dose: varchar("dose", { length: 80 }),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [index("pet_schedules_family_seq").on(t.familyId, t.serverSeq)],
+);

@@ -3,6 +3,7 @@ import { tags } from "../db/schema.js";
 import { definirEntidad } from "./entidades.js";
 import type { EntidadSync } from "./entidades.js";
 import { articulos, listas, productos, tiendas } from "./compra.js";
+import { eventosMascota, mascotas, rutinasMascota } from "./jade.js";
 import { estancias, finalizaciones, listasTareas, tareas } from "./tareas.js";
 import { articulosDespensa, compras, movimientos, ubicaciones } from "./despensa.js";
 
@@ -25,7 +26,7 @@ const etiquetas = definirEntidad({
   descripcion: (d) => `la etiqueta «${d.name}»`,
 });
 
-export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([etiquetas, tiendas, productos, listas, articulos, ubicaciones, articulosDespensa, movimientos, compras, estancias, listasTareas, tareas, finalizaciones].map((e) => [e.nombre, e] as const));
+export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([etiquetas, tiendas, productos, listas, articulos, ubicaciones, articulosDespensa, movimientos, compras, estancias, listasTareas, tareas, finalizaciones, mascotas, eventosMascota, rutinasMascota].map((e) => [e.nombre, e] as const));
 
 export function entidadPorNombre(nombre: string): EntidadSync | undefined {
   return ENTIDADES.get(nombre);
