@@ -390,3 +390,78 @@ export const petSchedules = mysqlTable(
   },
   (t) => [index("pet_schedules_family_seq").on(t.familyId, t.serverSeq)],
 );
+
+// Cocina (docs/DATA_MODEL.md §6). Siempre familiar. Sin fotos hasta que exista /files (docs/PHASE3_PLAN.md).
+export const recipes = mysqlTable(
+  "recipes",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 120 }).notNull(),
+    servings: int("servings").notNull(),
+    prepMinutes: int("prep_minutes"),
+    cookMinutes: int("cook_minutes"),
+    difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard"]).notNull().default("easy"),
+    categories: json("categories").$type<string[]>(),
+    source: varchar("source", { length: 160 }),
+    rating: int("rating"),
+    isFavorite: boolean("is_favorite").notNull().default(false),
+  },
+  (t) => [index("recipes_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const recipeIngredients = mysqlTable(
+  "recipe_ingredients",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    recipeId: uuid("recipe_id").notNull(),
+    productId: uuid("product_id"),
+    name: varchar("name", { length: 120 }).notNull(),
+    quantity: decimal("quantity", { precision: 12, scale: 3, mode: "number" }),
+    unit: varchar("unit", { length: 16 }),
+    optional: boolean("optional").notNull().default(false),
+    position: int("position").notNull().default(0),
+  },
+  (t) => [index("recipe_ingredients_family_seq").on(t.familyId, t.serverSeq), index("recipe_ingredients_recipe").on(t.recipeId)],
+);
+
+export const recipeSteps = mysqlTable(
+  "recipe_steps",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    recipeId: uuid("recipe_id").notNull(),
+    position: int("position").notNull().default(0),
+    text: varchar("text", { length: 1000 }).notNull(),
+    timerSeconds: int("timer_seconds"),
+  },
+  (t) => [index("recipe_steps_family_seq").on(t.familyId, t.serverSeq), index("recipe_steps_recipe").on(t.recipeId)],
+);
+
+export const mealSlots = mysqlTable(
+  "meal_slots",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 40 }).notNull(),
+    position: int("position").notNull().default(0),
+    enabled: boolean("enabled").notNull().default(true),
+  },
+  (t) => [index("meal_slots_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const mealPlanEntries = mysqlTable(
+  "meal_plan_entries",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    date: date("date", { mode: "string" }).notNull(),
+    slotId: uuid("slot_id").notNull(),
+    recipeId: uuid("recipe_id"),
+    freeText: varchar("free_text", { length: 160 }),
+    servings: int("servings").notNull(),
+    cookedAt: fecha("cooked_at"),
+  },
+  (t) => [index("meal_plan_family_seq").on(t.familyId, t.serverSeq), index("meal_plan_date").on(t.familyId, t.date)],
+);

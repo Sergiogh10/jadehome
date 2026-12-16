@@ -36,6 +36,13 @@
       "when": 1797404128943,
       "tag": "0004_fase2_jade",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1797405629316,
+      "tag": "0005_fase3_cocina",
+      "breakpoints": true
     }
   ]
 }

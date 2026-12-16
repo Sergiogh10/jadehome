@@ -550,6 +550,57 @@ components:
         timeOfDay: { type: [string, "null"], pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
         dose: { type: [string, "null"], maxLength: 80 }
         active: { type: boolean }
+    RecipeData:
+      type: object
+      description: Siempre familiar. Las fotos llegarán con el módulo de archivos.
+      required: [name, servings, difficulty, isFavorite]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        servings: { type: integer, minimum: 1, maximum: 100 }
+        prepMinutes: { type: [integer, "null"], minimum: 0, maximum: 1440 }
+        cookMinutes: { type: [integer, "null"], minimum: 0, maximum: 1440 }
+        difficulty: { type: string, enum: [easy, medium, hard] }
+        categories: { type: [array, "null"], maxItems: 12, items: { type: string, minLength: 1, maxLength: 40 } }
+        source: { type: [string, "null"], maxLength: 160 }
+        rating: { type: [integer, "null"], minimum: 0, maximum: 5 }
+        isFavorite: { type: boolean }
+    RecipeIngredientData:
+      type: object
+      required: [recipeId, name, optional, position]
+      properties:
+        recipeId: { type: string, format: uuid }
+        productId: { type: [string, "null"], format: uuid, description: Producto del catálogo (de la misma familia). }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        quantity: { type: [number, "null"], minimum: 0, maximum: 1000000, description: Para las `servings` de la receta. }
+        unit: { type: [string, "null"], maxLength: 16 }
+        optional: { type: boolean }
+        position: { type: integer, minimum: 0, maximum: 1000 }
+    RecipeStepData:
+      type: object
+      required: [recipeId, position, text]
+      properties:
+        recipeId: { type: string, format: uuid }
+        position: { type: integer, minimum: 0, maximum: 1000 }
+        text: { type: string, minLength: 1, maxLength: 1000 }
+        timerSeconds: { type: [integer, "null"], minimum: 1, maximum: 86400 }
+    MealSlotData:
+      type: object
+      required: [name, position, enabled]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        position: { type: integer, minimum: 0, maximum: 100 }
+        enabled: { type: boolean }
+    MealPlanEntryData:
+      type: object
+      description: Lleva `recipeId` o `freeText` (al menos uno). `cookedAt` lo fija el comando `cook_meal`.
+      required: [date, slotId, servings]
+      properties:
+        date: { type: string, format: date }
+        slotId: { type: string, format: uuid }
+        recipeId: { type: [string, "null"], format: uuid }
+        freeText: { type: [string, "null"], maxLength: 160 }
+        servings: { type: integer, minimum: 1, maximum: 100 }
+        cookedAt: { type: [string, "null"], format: date-time }
     SyncEntity:
       type: string
       maxLength: 40
@@ -559,7 +610,9 @@ components:
         `shopping_items` → `ShoppingItemData`; `pantry_locations` → `PantryLocationData`; `pantry_items` → `PantryItemData`;
         `pantry_movements` → `PantryMovementData`; `purchases` → `PurchaseData` (solo lectura); `rooms` → `RoomData`;
         `task_lists` → `TaskListData`; `tasks` → `TaskData`; `task_completions` → `TaskCompletionData`;
-        `pets` → `PetData`; `pet_events` → `PetEventData`; `pet_schedules` → `PetScheduleData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `pets` → `PetData`; `pet_events` → `PetEventData`; `pet_schedules` → `PetScheduleData`;
+        `recipes` → `RecipeData`; `recipe_ingredients` → `RecipeIngredientData`; `recipe_steps` → `RecipeStepData`;
+        `meal_slots` → `MealSlotData`; `meal_plan_entries` → `MealPlanEntryData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:
