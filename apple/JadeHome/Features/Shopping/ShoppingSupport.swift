@@ -64,7 +64,8 @@ struct CabeceraModulo: View {
             }
             .accessibilityLabel("Volver")
             Text(titulo).font(.custom(JadeFontFamily.bricolage, size: 34, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
-            Spacer()
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Spacer(minLength: 0)
             if let ambito { ScopeBadge(ambito) }
         }
     }
