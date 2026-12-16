@@ -73,8 +73,14 @@ struct HomeView: View {
         case .uno(.actividad): bloqueActividad
         case .uno: EmptyView()
         case .tarjetas(let lista):
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: JadeSpacing.sm), GridItem(.flexible())], spacing: JadeSpacing.sm) {
-                ForEach(lista) { tarjeta($0) }
+            // Grid (no LazyVGrid) para que las dos tarjetas de una fila midan lo mismo.
+            Grid(horizontalSpacing: JadeSpacing.sm, verticalSpacing: JadeSpacing.sm) {
+                ForEach(Array(lista.enumerated()).filter { $0.offset % 2 == 0 }, id: \.element.id) { par in
+                    GridRow {
+                        tarjeta(par.element)
+                        if par.offset + 1 < lista.count { tarjeta(lista[par.offset + 1]) } else { Color.clear }
+                    }
+                }
             }
         }
     }
@@ -259,7 +265,7 @@ struct HomeView: View {
                     Text(verbatim: "\(numero)").font(.custom(JadeFontFamily.bricolage, size: 40, relativeTo: .largeTitle).weight(.heavy))
                     Text(verbatim: detalle).font(.jade(.footnote)).lineLimit(2)
                 }
-                .foregroundStyle(JadeColor.ink).frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+                .foregroundStyle(JadeColor.ink).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).frame(minHeight: 112)
             }
         }
         .buttonStyle(.plain)
@@ -289,7 +295,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .foregroundStyle(JadeColor.ink).frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+            .foregroundStyle(JadeColor.ink).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).frame(minHeight: 112)
         }
     }
 
