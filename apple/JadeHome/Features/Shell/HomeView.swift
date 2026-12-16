@@ -22,7 +22,7 @@ struct HomeView: View {
     @State private var personalizando = false
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: JadeSpacing.md) {
                     cabecera
@@ -31,17 +31,9 @@ struct HomeView: View {
                     JadeButton("Personalizar Inicio", variant: .secondary) { personalizando = true }
                     NavigationLink { TagsTestView() } label: { pruebaSync }.buttonStyle(.plain)
                 }
-                .padding(.horizontal, JadeSpacing.screenMargin).padding(.top, JadeSpacing.lg).padding(.bottom, 170)
+                .padding(.horizontal, JadeSpacing.screenMargin).padding(.top, JadeSpacing.lg).padding(.bottom, 120)
             }
             .refreshable { await model.sincronizar() }
-            Button { creando = true } label: {
-                Image(systemName: "plus").font(.system(size: 26, weight: .heavy)).foregroundStyle(JadeColor.ink)
-                    .frame(width: 60, height: 60).background(JadeColor.lime, in: Circle())
-                    .overlay { Circle().strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
-                    .shadow(color: JadeColor.shadow, radius: 0, x: 0, y: JadeMetrics.shadowOffsetButton)
-            }
-            .padding(.trailing, JadeSpacing.screenMargin).padding(.bottom, 116)
-            .accessibilityLabel("Crear: producto o tarea")
         }
         .background(JadeColor.bg)
         .toolbar(.hidden, for: .navigationBar)
@@ -85,10 +77,17 @@ struct HomeView: View {
             AvatarView(name: model.perfil?.nombre ?? "", tint: Color(hexString: yo?.color ?? ""), size: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: fechaLinea).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
-                Text("\(saludo), \(model.perfil?.nombre ?? "")").font(.custom(JadeFontFamily.bricolage, size: 28, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
+                Text("Hola, \(model.perfil?.nombre ?? "")").font(.custom(JadeFontFamily.bricolage, size: 28, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
+            Button { creando = true } label: {
+                Image(systemName: "plus").font(.system(size: 18, weight: .heavy)).foregroundStyle(JadeColor.ink)
+                    .frame(width: JadeMetrics.minTapTarget, height: JadeMetrics.minTapTarget)
+                    .background(JadeColor.lime, in: Circle())
+                    .overlay { Circle().strokeBorder(JadeColor.outline, lineWidth: 2) }
+            }
+            .accessibilityLabel("Crear: producto o tarea")
             NavigationLink { SettingsView() } label: {
                 Image(systemName: "gearshape.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(JadeColor.text)
                     .frame(width: JadeMetrics.minTapTarget, height: JadeMetrics.minTapTarget)
@@ -103,12 +102,7 @@ struct HomeView: View {
 
     private var fechaLinea: String {
         let d = Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(Regional.locale))
-        return d.prefix(1).uppercased() + d.dropFirst() + " · " + (model.perfil?.familia ?? "")
-    }
-
-    private var saludo: String {
-        let hora = Regional.calendar.component(.hour, from: .now)
-        return hora < 6 ? String(localized: "Buenas noches") : hora < 13 ? String(localized: "Buenos días") : hora < 21 ? String(localized: "Buenas tardes") : String(localized: "Buenas noches")
+        return d.prefix(1).uppercased() + d.dropFirst()
     }
 
     // MARK: Tu día
