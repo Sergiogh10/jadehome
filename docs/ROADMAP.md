@@ -100,7 +100,7 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 - Correcto: `owner_id` y `family_id` salen del token; un registro personal ajeno da 403 sin revelar nada (lectura, edición y borrado, con test por tabla nueva); solo el dueño cambia el ámbito; pasar a personal revoca al otro integrante; la actividad solo se genera para registros familiares y la caché local se borra al cerrar sesión; `purchases` solo la escribe el servidor; entradas validadas con Zod y relaciones comprobadas dentro de la familia.
 - Corregido: `Recurrencia.siguiente` podía no terminar con fechas absurdas (ahora tiene tope y test).
 - Aceptado (confianza entre los dos integrantes): quien anota puede poner a la otra persona como autora de una acción de Jade o de una finalización; el centro de actividad usa siempre al autor real (el token). Una tarea puede apuntarse a sí misma como padre y desaparecería de las vistas; solo afecta a quien lo hace.
-- Pendiente de la fase 1 (no de esta): cambiar la contraseña de la base de datos de producción.
+- Higiene de la fase 1: la contraseña de la base de datos de producción se cambió el 2026-12-16 y se actualizó `DATABASE_URL` en Hostinger.
 
 ## Fase 3 — Cocina
 
