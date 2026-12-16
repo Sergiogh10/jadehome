@@ -79,6 +79,7 @@ struct ComidaSheet: View {
     @Query(filter: #Predicate<Product> { $0.deletedAt == nil }) private var productos: [Product]
     @State private var comensales = 2
     @State private var descontando = false
+    @State private var cocinando = false
 
     var body: some View {
         ScrollView {
@@ -92,7 +93,10 @@ struct ComidaSheet: View {
                 }
                 if let receta {
                     NavigationLink { RecetaView(receta: receta) } label: { Text("Ver la receta").font(.jade(.bodyStrong)).foregroundStyle(JadeColor.jadeDeep).frame(minHeight: JadeMetrics.minTapTarget) }
-                    if entrada.cookedAt == nil { JadeButton("Marcar como cocinada") { descontando = true } }
+                    if entrada.cookedAt == nil {
+                        JadeButton("Cocinar ahora") { cocinando = true }
+                        JadeButton("Ya está cocinada", variant: .secondary) { descontando = true }
+                    }
                 } else if entrada.cookedAt == nil && entrada.recipeId == nil {
                     JadeButton("Marcar como cocinada") { descontando = true }
                 }
@@ -108,6 +112,9 @@ struct ComidaSheet: View {
         .onChange(of: comensales) { _, n in
             guard n != entrada.servings else { return }
             try? model.repoMenu()?.cambiarComensales(entrada, n); model.actualizarPendientes(); model.pedirSync()
+        }
+        .fullScreenCover(isPresented: $cocinando, onDismiss: { if entrada.cookedAt != nil { dismiss() } }) {
+            if let receta { CookModeView(receta: receta, entrada: entrada) }
         }
         .sheet(isPresented: $descontando) {
             DescontarSheet(entrada: entrada, titulo: receta?.name ?? entrada.freeText ?? "", lineas: propuesta) { dismiss() }

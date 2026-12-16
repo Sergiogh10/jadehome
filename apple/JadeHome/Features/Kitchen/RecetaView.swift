@@ -14,6 +14,9 @@ struct RecetaView: View {
     @State private var comensales = 2
     @State private var editando = false
     @State private var aviso: String?
+    @State private var cocinando: CookRequest?
+
+    struct CookRequest: Identifiable { let id = UUID(); let entrada: MealPlanEntry? }
 
     private var ingredientes: [RecipeIngredient] { todosIngredientes.filter { $0.recipeId == receta.id } }
     private var pasos: [RecipeStep] { todosPasos.filter { $0.recipeId == receta.id } }
@@ -30,6 +33,8 @@ struct RecetaView: View {
                 seccionIngredientes
                 seccionPasos
                 if !receta.categories.isEmpty { etiquetas }
+                JadeButton("Cocinar ahora") { cocinarAhora() }.disabled(pasos.isEmpty)
+                if pasos.isEmpty { Text("Añade pasos a la receta para cocinar paso a paso.").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary) }
                 JadeButton("Editar receta", variant: .secondary) { editando = true }
             }
             .padding(.horizontal, JadeSpacing.screenMargin).padding(.top, JadeSpacing.xl).padding(.bottom, 110)
@@ -38,6 +43,7 @@ struct RecetaView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { comensales = receta.servings }
         .sheet(isPresented: $editando, onDismiss: { if receta.deletedAt != nil { dismiss() } }) { RecetaSheet(receta: receta) }
+        .fullScreenCover(item: $cocinando) { c in CookModeView(receta: receta, entrada: c.entrada) }
         .overlay(alignment: .bottom) { if let aviso { JadeToast(LocalizedStringKey(aviso)).padding(.bottom, 100) } }
     }
 
@@ -157,6 +163,18 @@ struct RecetaView: View {
                 }
             }
         }
+    }
+
+    /// Apunta la receta en el menú de hoy (para poder descontar de la despensa al terminar) y abre el modo cocina.
+    private func cocinarAhora() {
+        guard let menu = model.repoMenu() else { return }
+        guard let e = try? menu.cocinarAhora(receta: receta, comensales: comensales) else {
+            aviso = String(localized: "Hoy ya tienes el menú completo. Libera un hueco o cocina desde el menú.")
+            Task { try? await Task.sleep(for: .seconds(3)); aviso = nil }
+            return
+        }
+        model.actualizarPendientes(); model.pedirSync()
+        cocinando = CookRequest(entrada: e)
     }
 
     private func anadirFaltantes() {

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02BE3174095F2751F1A8BD9C /* OFL-BricolageGrotesque.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1DE83AB3E5DEED297D70E218 /* OFL-BricolageGrotesque.txt */; };
 		02DB89ECCE0A72FA6E2DDBED /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */; };
+		063892F3B04318690D9509DB /* CookTimers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9628576D88A47048E7416C /* CookTimers.swift */; };
 		06A214FE478CBB0C9616551A /* APIGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A5E5829DA43BD2575F6B67 /* APIGateway.swift */; };
 		08824F7BF256663016B2BE47 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BB6F451F127738CA84235DC /* Assets.xcassets */; };
 		0AFA0A3E9BE5404785BD81A4 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C244F0B531411324D7F066F /* RootView.swift */; };
@@ -16,6 +17,7 @@
 		1389A4EDEA75FE7D86F21F49 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */; };
 		159E81CEC94998306A06189D /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B4BE1966C4A5829B7671140 /* MainView.swift */; };
 		16FCADBD9D9DC7AE2B54D928 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9975ED9502C526E7787E2F3B /* AppModel.swift */; };
+		19DC2B2C6D1F631A8B1A5E50 /* CookModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E12B86FA9CEE02F5817E8C9 /* CookModeView.swift */; };
 		1D0D037F201610DF1B605FAB /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213FCCFB006AB3713A978FFA /* AccountViews.swift */; };
 		2B7765F3BF5FCE5F9EEDAA01 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3C570EF7EC8FABFFEBA9A36 /* Inter.ttf */; };
 		323C1104D55FF050ECD5193A /* HolaJadeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F1381F23DEFC84A15EB6F0 /* HolaJadeView.swift */; };
@@ -78,9 +80,11 @@
 		53EA69A7146A0A833769E354 /* JadeCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JadeCore; path = Packages/JadeCore; sourceTree = SOURCE_ROOT; };
 		5B4BE1966C4A5829B7671140 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		5BB6F451F127738CA84235DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5F9628576D88A47048E7416C /* CookTimers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookTimers.swift; sourceTree = "<group>"; };
 		62C5CBCA9FCA4FCD5595AE49 /* ShoppingSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingSupport.swift; sourceTree = "<group>"; };
 		6BBD7E10EB7046E060390212 /* JadeHome.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JadeHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BricolageGrotesque.ttf; sourceTree = "<group>"; };
+		6E12B86FA9CEE02F5817E8C9 /* CookModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookModeView.swift; sourceTree = "<group>"; };
 		7540F24DDF70294A914A3AFE /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
 		790302CC56AFFB5E3886A7AF /* ShoppingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingView.swift; sourceTree = "<group>"; };
 		79E11996E249C07AD8BB2E1B /* JadeUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JadeUI; path = Packages/JadeUI; sourceTree = SOURCE_ROOT; };
@@ -142,6 +146,8 @@
 		0C81FE98C4E8D5CE14FAE2F1 /* Kitchen */ = {
 			isa = PBXGroup;
 			children = (
+				6E12B86FA9CEE02F5817E8C9 /* CookModeView.swift */,
+				5F9628576D88A47048E7416C /* CookTimers.swift */,
 				3892405ED107419CEEF0CA3E /* DescontarSheet.swift */,
 				9D2FEDF9E5266C8AF6751BF7 /* KitchenSupport.swift */,
 				ED3DFE2ED59A82D41C5D886D /* MenuSheets.swift */,
@@ -443,6 +449,8 @@
 				659CCEC3E5B887E41770EE4B /* AppSettings.swift in Sources */,
 				B639534C64C0D9C0D34879AE /* BarcodeScannerView.swift in Sources */,
 				43A3F81D0D389EBBC5E9C0DE /* BiometricAuth.swift in Sources */,
+				19DC2B2C6D1F631A8B1A5E50 /* CookModeView.swift in Sources */,
+				063892F3B04318690D9509DB /* CookTimers.swift in Sources */,
 				816AEEC57E18109752E503F2 /* CrearRapidoSheet.swift in Sources */,
 				EE74643A5B72BA26248CAD87 /* DescontarSheet.swift in Sources */,
 				A57158F0DBDA1475CB0B83CD /* FamiliaView.swift in Sources */,

@@ -15,11 +15,17 @@ struct HomeView: View {
     @Query(filter: #Predicate<PetEvent> { $0.deletedAt == nil }, sort: \PetEvent.occurredAt, order: .reverse) private var eventos: [PetEvent]
     @Query(filter: #Predicate<Room> { $0.deletedAt == nil }, sort: \Room.name) private var estancias: [Room]
     @Query(sort: \ActivityEntry.createdAt, order: .reverse) private var actividad: [ActivityEntry]
+    @Query(filter: #Predicate<MealSlot> { $0.deletedAt == nil && $0.enabled }, sort: \MealSlot.position) private var momentos: [MealSlot]
+    @Query(filter: #Predicate<MealPlanEntry> { $0.deletedAt == nil }) private var comidas: [MealPlanEntry]
+    @Query(filter: #Predicate<Recipe> { $0.deletedAt == nil }) private var recetas: [Recipe]
+    @Query(filter: #Predicate<RecipeIngredient> { $0.deletedAt == nil }) private var ingredientesReceta: [RecipeIngredient]
 
     @State private var creando = false
     @State private var pendiente: CrearRapidoSheet.Eleccion?
     @State private var nuevaTarea = false
     @State private var personalizando = false
+    @State private var anadiendoMenu = false
+    @State private var avisoMenu: String?
 
     var body: some View {
         ZStack {
@@ -63,6 +69,7 @@ struct HomeView: View {
     @ViewBuilder private func grupoView(_ g: Grupo) -> some View {
         switch g {
         case .uno(.tuDia): tuDia
+        case .uno(.menu): menuDeHoy
         case .uno(.actividad): bloqueActividad
         case .uno: EmptyView()
         case .tarjetas(let lista):
@@ -147,6 +154,79 @@ struct HomeView: View {
     private func etiqueta(_ t: HomeTask) -> String {
         if let h = t.dueTime { return h }
         return (t.dueDay.map { $0 < Calendar.jade.startOfDay(for: .now) } ?? false) ? String(localized: "Atrasada") : String(localized: "Hoy")
+    }
+
+    // MARK: Menú de hoy
+
+    private var hoyTexto: String { DiaCalendario.texto(.now) }
+
+    private func faltanDe(_ e: MealPlanEntry) -> Int {
+        guard e.cookedAt == nil, let r = recetas.first(where: { $0.id == e.recipeId }) else { return 0 }
+        return ingredientesReceta.filter { $0.recipeId == r.id && !$0.optional }.filter {
+            Disponibilidad.de($0, necesita: $0.quantity.map { Escalado.cantidad($0, base: r.servings, comensales: e.servings) }, despensa: despensa).cuentaComoFalta
+        }.count
+    }
+
+    private var menuDeHoy: some View {
+        let deHoy = comidas.filter { $0.date == hoyTexto }
+        let faltan = deHoy.reduce(0) { $0 + faltanDe($1) }
+        return VStack(alignment: .leading, spacing: JadeSpacing.xs) {
+            Text("Menú de hoy").font(.jade(.title2)).foregroundStyle(JadeColor.text)
+            JadeCard {
+                VStack(alignment: .leading, spacing: JadeSpacing.sm) {
+                    if momentos.isEmpty {
+                        NavigationLink { MenuView() } label: {
+                            Text("Todavía no habéis planificado el menú. Empieza por aquí.").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    ForEach(momentos) { m in
+                        let e = deHoy.first { $0.slotId == m.id }
+                        NavigationLink { MenuView() } label: {
+                            HStack(spacing: JadeSpacing.sm) {
+                                Image(systemName: Self.simbolo(de: m.name)).font(.system(size: 18, weight: .bold)).foregroundStyle(JadeColor.ink)
+                                    .frame(width: 44, height: 44).background(e == nil ? JadeColor.surface : JadeColor.sun, in: Circle()).overlay { Circle().strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(verbatim: m.name.uppercased()).font(.jade(.label)).foregroundStyle(JadeColor.textSecondary)
+                                    Text(verbatim: e.flatMap { x in recetas.first { $0.id == x.recipeId }?.name ?? x.freeText } ?? String(localized: "Sin planificar")).font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text).lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                                if let e { estadoComida(e) }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if faltan > 0 {
+                        JadeButton(anadiendoMenu ? "Añadiendo…" : "Añadir lo que falta a la compra") { Task { await anadirFaltantesDeHoy() } }.disabled(anadiendoMenu)
+                    }
+                    if let avisoMenu { Text(verbatim: avisoMenu).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private static func simbolo(de momento: String) -> String {
+        switch momento { case "Desayuno": "cup.and.saucer.fill"; case "Comida": "fork.knife"; case "Cena": "moon.stars.fill"; default: "takeoutbag.and.cup.and.straw.fill" }
+    }
+
+    @ViewBuilder private func estadoComida(_ e: MealPlanEntry) -> some View {
+        let n = faltanDe(e)
+        if e.cookedAt != nil {
+            Text("Cocinada").font(.jade(.footnote)).padding(.horizontal, 8).padding(.vertical, 2).background(JadeColor.lime, in: Capsule()).overlay { Capsule().strokeBorder(JadeColor.outline, lineWidth: 1.5) }
+        } else if recetas.contains(where: { $0.id == e.recipeId }) {
+            Text(n == 0 ? "✓ En casa" : "Faltan \(n)").font(.jade(.footnote)).padding(.horizontal, 8).padding(.vertical, 2)
+                .background(n == 0 ? JadeColor.lime : JadeColor.sun, in: Capsule()).overlay { Capsule().strokeBorder(JadeColor.outline, lineWidth: 1.5) }
+        }
+    }
+
+    private func anadirFaltantesDeHoy() async {
+        anadiendoMenu = true; avisoMenu = nil
+        defer { anadiendoMenu = false }
+        do {
+            let r = try await model.generarCompraDelMenu(desde: .now, hasta: .now)
+            avisoMenu = r.cambios == 0 ? String(localized: "La compra ya tenía todo lo que falta.") : String(localized: "Compra actualizada: \(r.cambios) artículos.")
+        } catch { avisoMenu = String(localized: "No se ha podido añadir. Inténtalo de nuevo con conexión.") }
     }
 
     // MARK: Tarjetas

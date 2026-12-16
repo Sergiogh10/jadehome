@@ -114,6 +114,24 @@ public final class MealPlanRepository: SyncWriter {
         return e
     }
 
+    /// Hueco de hoy para «Cocinar ahora»: el momento que toca por la hora si está libre y, si no, el primero libre.
+    public func huecoLibre(el dia: Date, hora: Int) throws -> MealSlot? {
+        let activos = try momentos().filter(\.enabled)
+        let ocupados = Set(try entradas(desde: dia, hasta: dia).map(\.slotId))
+        let libres = activos.filter { !ocupados.contains($0.id) }
+        let preferido = hora < 11 ? "Desayuno" : hora < 17 ? "Comida" : "Cena"
+        return libres.first { $0.name == preferido } ?? libres.first
+    }
+
+    /// «Cocinar ahora» desde una receta: la apunta en el menú de hoy para poder descontar de la despensa al terminar.
+    /// Devuelve `nil` si hoy no queda ningún hueco libre (no se pisa lo ya planificado).
+    public func cocinarAhora(receta: Recipe, comensales: Int, ahora: Date = .now) throws -> MealPlanEntry? {
+        if try momentos().isEmpty { try prepararMomentos() }
+        let hora = Calendar.jade.component(.hour, from: ahora)
+        guard let hueco = try huecoLibre(el: ahora, hora: hora) else { return nil }
+        return try asignar(dia: ahora, momento: hueco, receta: receta, comensales: comensales)
+    }
+
     public func cambiarComensales(_ e: MealPlanEntry, _ n: Int) throws { e.servings = max(1, n); try tocar(e); try context.save() }
 
     public func quitar(_ e: MealPlanEntry) throws { try borrar(e); try context.save() }

@@ -64,3 +64,26 @@ public enum Disponibilidad: Sendable, Equatable {
 
     private static func normalizar(_ u: String?) -> String { (u ?? "").trimmingCharacters(in: .whitespaces).lowercased() }
 }
+
+/// Qué ingredientes se usan en un paso: los que se nombran en su texto (sin mayúsculas, tildes ni plurales).
+/// No hay IA: es una coincidencia de palabras. Si un paso no nombra ningún ingrediente, simplemente no muestra chips.
+public enum IngredientesDelPaso {
+    private static let sobrantes: Set<String> = ["fresco", "fresca", "frescos", "frescas", "picado", "picada", "molido", "molida", "grande", "pequeno", "pequena", "suave"]
+
+    static func palabras(_ s: String) -> Set<String> {
+        let limpio = RecipeRepository.clave(s)
+        var salida = Set<String>()
+        for trozo in limpio.split(whereSeparator: { !$0.isLetter }) {
+            var p = String(trozo)
+            if p.count > 4, p.hasSuffix("es") { p.removeLast(2) } else if p.count > 3, p.hasSuffix("s") { p.removeLast() }
+            if p.count >= 4, !sobrantes.contains(p) { salida.insert(p) }
+        }
+        return salida
+    }
+
+    public static func de(_ texto: String, ingredientes: [RecipeIngredient]) -> [RecipeIngredient] {
+        let enPaso = palabras(texto)
+        guard !enPaso.isEmpty else { return [] }
+        return ingredientes.filter { !palabras($0.name).isDisjoint(with: enPaso) }
+    }
+}

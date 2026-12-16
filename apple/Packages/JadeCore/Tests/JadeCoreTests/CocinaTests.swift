@@ -300,3 +300,48 @@ struct MenuSemanalTests {
         #expect(PropuestaCocinado.lineas(receta: r, ingredientes: ing, comensales: 2, despensa: [poco], productos: productos).first?.nivel == .out)
     }
 }
+
+@MainActor
+@Suite("Modo cocina", .serialized)
+struct ModoCocinaTests {
+    private func ing(_ nombre: String) -> RecipeIngredient { RecipeIngredient(ownerId: UUID(), recipeId: UUID(), name: nombre, quantity: 1, unit: "ud") }
+
+    @Test("Un paso muestra los ingredientes que nombra, sin importar tildes, mayúsculas ni plurales")
+    func chips() {
+        let todos = [ing("Contramuslos de pollo"), ing("Cebolla"), ing("Leche de coco"), ing("Arroz basmati"), ing("Cilantro fresco"), ing("Ajo")]
+        func nombres(_ t: String) -> [String] { IngredientesDelPaso.de(t, ingredientes: todos).map(\.name) }
+        #expect(nombres("Pica la CEBOLLA y sofríe 5 minutos") == ["Cebolla"])
+        #expect(nombres("Añade el pollo en dados y dóralo.") == ["Contramuslos de pollo"])
+        #expect(nombres("Vierte la leche de coco y cuece 20 minutos tapado.") == ["Leche de coco"])
+        #expect(nombres("Sirve con el arroz y el cilantro por encima.") == ["Arroz basmati", "Cilantro fresco"])
+        #expect(nombres("Corta las cebollas").contains("Cebolla")) // plural
+        #expect(nombres("Precalienta el horno a 200 °C").isEmpty)
+        #expect(nombres("Fresco y suave").isEmpty) // palabras de relleno no cuentan
+        #expect(nombres("").isEmpty)
+    }
+
+    @Test("«Cocinar ahora» elige el momento que toca por la hora, el siguiente libre si está ocupado, y no pisa nada si no hay hueco")
+    func cocinarAhora() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let yo = UUID.v7()
+        let menu = MealPlanRepository(context: c.mainContext, currentUserId: yo)
+        let recetas = RecipeRepository(context: c.mainContext, currentUserId: yo)
+        let curry = try recetas.guardar(DatosReceta(nombre: "Curry"))
+        let hoy = DiaCalendario.fecha("2026-12-16")!
+        let mediodia = Calendar.jade.date(bySettingHour: 14, minute: 0, second: 0, of: hoy)!
+        let e1 = try #require(try menu.cocinarAhora(receta: curry, comensales: 3, ahora: mediodia))
+        let slots = try menu.momentos()
+        #expect(slots.first { $0.id == e1.slotId }?.name == "Comida" && e1.servings == 3 && e1.recipeId == curry.id)
+        // A la misma hora, la comida está ocupada: va a la cena (el desayuno está apagado).
+        let e2 = try #require(try menu.cocinarAhora(receta: curry, comensales: 2, ahora: mediodia))
+        #expect(slots.first { $0.id == e2.slotId }?.name == "Cena" && e2.id != e1.id)
+        // Sin huecos: no se pisa lo planificado.
+        #expect(try menu.cocinarAhora(receta: curry, comensales: 2, ahora: mediodia) == nil)
+        #expect(try menu.entradas(desde: hoy, hasta: hoy).count == 2)
+        // Por la mañana prefiere el desayuno si está activo.
+        try menu.activar(slots[0], true)
+        let manana = Calendar.jade.date(bySettingHour: 8, minute: 0, second: 0, of: DiaCalendario.fecha("2026-12-17")!)!
+        let e3 = try #require(try menu.cocinarAhora(receta: curry, comensales: 2, ahora: manana))
+        #expect(slots.first { $0.id == e3.slotId }?.name == "Desayuno")
+    }
+}
