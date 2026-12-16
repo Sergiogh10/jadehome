@@ -94,6 +94,14 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 - [x] Creación rápida para producto y tarea. *(El «+» de Inicio; el producto va a la primera lista activa y crea «Compra» si no hay ninguna. Gasto, deseo y nota llegarán con sus módulos.)*
 - [x] Centro de actividad familiar. *(Pantalla propia agrupada por día, con caché local persistente que se borra al cerrar sesión. Solo recibe lo familiar que ya filtra el servidor.)*
 
+**Estado de la fase 2 (2026-12-16):** todo funciona de extremo a extremo en local (servidor + simulador). Quedan sin marcar «Lista de la compra» y «Despensa» por los flecos que cada una lista como *Pendiente*; ninguno bloquea el uso diario. **No está desplegado**: los commits de la fase siguen solo en local a la espera de aprobar el push (que redespliega Hostinger).
+
+**Revisión de seguridad de la fase 2 (manual, sync y privacidad):**
+- Correcto: `owner_id` y `family_id` salen del token; un registro personal ajeno da 403 sin revelar nada (lectura, edición y borrado, con test por tabla nueva); solo el dueño cambia el ámbito; pasar a personal revoca al otro integrante; la actividad solo se genera para registros familiares y la caché local se borra al cerrar sesión; `purchases` solo la escribe el servidor; entradas validadas con Zod y relaciones comprobadas dentro de la familia.
+- Corregido: `Recurrencia.siguiente` podía no terminar con fechas absurdas (ahora tiene tope y test).
+- Aceptado (confianza entre los dos integrantes): quien anota puede poner a la otra persona como autora de una acción de Jade o de una finalización; el centro de actividad usa siempre al autor real (el token). Una tarea puede apuntarse a sí misma como padre y desaparecería de las vistas; solo afecta a quien lo hace.
+- Pendiente de la fase 1 (no de esta): cambiar la contraseña de la base de datos de producción.
+
 ## Fase 3 — Cocina
 
 - [ ] Recetario con ingredientes enlazados a productos, ajuste de comensales, fotos.

@@ -113,3 +113,36 @@ describe("tareas: historial y privacidad", () => {
     expect((await pull(intrusa)).changes).toHaveLength(0);
   });
 });
+
+describe("privacidad por tabla: lo personal ajeno no se toca", () => {
+  it("el otro integrante no puede modificar ni borrar tareas, listas ni historial personales (403)", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const tarea_ = uuidv7(), lista = uuidv7(), hecho = uuidv7();
+    await push(sergio, [
+      alta("tasks", tarea_, tarea("personal", { title: "Mía" })),
+      alta("task_lists", lista, { name: "Privada", icon: "x", scope: "personal" }),
+    ]);
+    await push(sergio, [alta("task_completions", hecho, { scope: "personal", taskId: tarea_, taskTitle: "Mía", completedBy: sergio.userId, completedAt: new Date().toISOString() })]);
+    const intentos: Cambio[] = [
+      { entity: "tasks", id: tarea_, op: "upsert", baseVersion: 1, data: tarea("family", { title: "Robada" }) },
+      { entity: "tasks", id: tarea_, op: "delete", baseVersion: 1 },
+      { entity: "task_lists", id: lista, op: "upsert", baseVersion: 1, data: { name: "Robada", icon: "x", scope: "family" } },
+      { entity: "task_lists", id: lista, op: "delete", baseVersion: 1 },
+      { entity: "task_completions", id: hecho, op: "delete", baseVersion: 1 },
+    ];
+    for (const c of intentos) expect((await push(helena, [c])).statusCode).toBe(403);
+    // Y nada de eso ha cambiado ni se ha filtrado.
+    expect((await pull(helena)).changes).toHaveLength(0);
+    const mio = (await pull(sergio)).changes.find((c) => c.id === tarea_);
+    expect(mio?.data["title"]).toBe("Mía");
+  });
+
+  it("solo el dueño puede pasar una tarea familiar a personal", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const id = uuidv7();
+    await push(sergio, [alta("tasks", id, tarea("family"))]);
+    expect((await push(helena, [{ entity: "tasks", id, op: "upsert", baseVersion: 1, data: tarea("personal") }])).statusCode).toBe(403);
+    expect(de(await pull(sergio), "tasks")).toHaveLength(1);
+  });
+});
+

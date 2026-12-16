@@ -44,6 +44,17 @@ struct RecurrenciaTests {
         #expect(q.siguiente(tras: dia("2026-12-14"), hoy: dia("2026-12-14")) == dia("2026-12-28"))
     }
 
+    @Test("Con fechas absurdas termina y devuelve una fecha futura en vez de colgarse")
+    func fechasAbsurdas() {
+        let hoy = dia("2026-12-16")
+        let lejana = Date(timeIntervalSince1970: 253_402_214_400) // año 9999
+        for f in [Recurrencia.Frecuencia.daily, .weekly, .monthly, .yearly] {
+            #expect(Recurrencia(frecuencia: f).siguiente(tras: lejana, hoy: hoy) > hoy)
+        }
+        // Muy atrasada, pero dentro de lo razonable: sigue calculando bien.
+        #expect(Recurrencia(frecuencia: .daily).siguiente(tras: dia("2020-01-01"), hoy: hoy) == dia("2026-12-17"))
+    }
+
     @Test("Turno alterno: el siguiente es el que va detrás; si no estaba, el primero")
     func turnos() {
         let a = UUID(), b = UUID(), c = UUID()

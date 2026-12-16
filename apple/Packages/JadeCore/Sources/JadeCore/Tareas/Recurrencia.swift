@@ -53,7 +53,14 @@ public struct Recurrencia: Equatable, Sendable {
     public func siguiente(tras vencimiento: Date, hoy: Date, calendario: Calendar = .jade) -> Date {
         var cursor = calendario.startOfDay(for: vencimiento)
         let limite = calendario.startOfDay(for: hoy)
-        repeat { cursor = avanzar(cursor, calendario) } while cursor <= limite
+        // Tope de vueltas: con fechas absurdas el calendario podría no avanzar y esto no terminaría nunca.
+        var vueltas = 0
+        repeat {
+            let siguiente = avanzar(cursor, calendario)
+            vueltas += 1
+            if siguiente <= cursor || vueltas > 20_000 { return max(limite, cursor).addingTimeInterval(86_400) }
+            cursor = siguiente
+        } while cursor <= limite
         return cursor
     }
 
