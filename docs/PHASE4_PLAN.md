@@ -19,3 +19,10 @@ Decisiones (2026-12-16; se pueden revertir):
 - **4D** Bloque de resumen en Inicio con ocultación de importes; creación rápida de gasto con selector Personal / Familia (en la fase 4 «Familia» queda para la fase 5).
 
 Cada hito: contrato → esquema/migración → sync con **tests de privacidad** → `JadeCore` → pantallas con vacío/carga/error/sin conexión → simulador → commit local. Revisión de seguridad al cerrar. Push solo con permiso explícito.
+
+## Desviaciones respecto a `DATA_MODEL.md`
+- `fin_accounts.current_balance_cents` no existe (el saldo se calcula).
+- `fin_transactions.adjustment_sign` (nuevo): un ajuste puede sumar o restar.
+- `fin_recurring_rules` usa columnas propias en lugar de `template JSON`, para validarlas con Zod.
+- `fin_goals.color` (nuevo). Las aportaciones a un objetivo pueden ser negativas (retirada).
+- IBAN cifrado (`iban_enc`) **aplazado**: no hay todavía utilidad de cifrado de campos en el servidor; se añade con Seguros/Documentos (fase 7) y no se guarda nunca en claro.

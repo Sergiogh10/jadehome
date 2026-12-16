@@ -531,3 +531,68 @@ export const finTransactions = mysqlTable(
     index("fin_tx_account_date").on(t.accountId, t.date),
   ],
 );
+
+// Fase 4B — Recurrentes, presupuestos y objetivos. Las recurrentes usan columnas propias (no JSON) para poder validarlas.
+export const finRecurringRules = mysqlTable(
+  "fin_recurring_rules",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    accountId: uuid("account_id").notNull(),
+    type: mysqlEnum("type", ["income", "expense", "transfer"]).notNull(),
+    amountCents: centimos("amount_cents").notNull(),
+    categoryId: uuid("category_id"),
+    transferAccountId: uuid("transfer_account_id"),
+    description: varchar("description", { length: 160 }),
+    rrule: varchar("rrule", { length: 200 }).notNull(),
+    nextDate: date("next_date", { mode: "string" }).notNull(),
+    autoCreate: boolean("auto_create").notNull().default(false),
+    endDate: date("end_date", { mode: "string" }),
+  },
+  (t) => [index("fin_rules_family_seq").on(t.familyId, t.serverSeq), index("fin_rules_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const finBudgets = mysqlTable(
+  "fin_budgets",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    period: mysqlEnum("period", ["monthly", "yearly"]).notNull(),
+    categoryId: uuid("category_id").notNull(),
+    amountCents: centimos("amount_cents").notNull(),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    rollover: boolean("rollover").notNull().default(false),
+  },
+  (t) => [index("fin_budgets_family_seq").on(t.familyId, t.serverSeq), index("fin_budgets_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const finGoals = mysqlTable(
+  "fin_goals",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    name: varchar("name", { length: 80 }).notNull(),
+    targetCents: centimos("target_cents").notNull(),
+    targetDate: date("target_date", { mode: "string" }),
+    icon: varchar("icon", { length: 40 }).notNull(),
+    color: varchar("color", { length: 16 }).notNull(),
+    linkedAccountId: uuid("linked_account_id"),
+    status: mysqlEnum("status", ["active", "achieved", "archived"]).notNull().default("active"),
+    achievedAt: fecha("achieved_at"),
+  },
+  (t) => [index("fin_goals_family_seq").on(t.familyId, t.serverSeq), index("fin_goals_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const finGoalContributions = mysqlTable(
+  "fin_goal_contributions",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    goalId: uuid("goal_id").notNull(),
+    /** Con signo: una retirada del objetivo es negativa. */
+    amountCents: centimos("amount_cents").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    transactionId: uuid("transaction_id"),
+  },
+  (t) => [index("fin_goal_contrib_family_seq").on(t.familyId, t.serverSeq), index("fin_goal_contrib_owner_scope").on(t.ownerId, t.scope)],
+);

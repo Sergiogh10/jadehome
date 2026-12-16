@@ -738,6 +738,57 @@ components:
         recurringRuleId: { type: [string, "null"], format: uuid }
         familyContributionId: { type: [string, "null"], format: uuid }
         isPending: { type: boolean }
+    FinRecurringRuleData:
+      type: object
+      description: |
+        Movimiento que se repite. El servidor no ejecuta nada: la app crea los movimientos vencidos al abrirse (con id determinista por regla y fecha,
+        así dos iPhone no duplican). Cuenta, destino y categoría con el mismo ámbito que la regla.
+      required: [scope, accountId, type, amountCents, rrule, nextDate, autoCreate]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        accountId: { type: string, format: uuid }
+        type: { type: string, enum: [income, expense, transfer] }
+        amountCents: { type: integer, format: int64, minimum: 1 }
+        categoryId: { type: [string, "null"], format: uuid }
+        transferAccountId: { type: [string, "null"], format: uuid }
+        description: { type: [string, "null"], maxLength: 160 }
+        rrule: { type: string, maxLength: 200 }
+        nextDate: { type: string, format: date }
+        autoCreate: { type: boolean, description: "true crea el movimiento; false solo avisa." }
+        endDate: { type: [string, "null"], format: date }
+    FinBudgetData:
+      type: object
+      required: [scope, period, categoryId, amountCents, startsOn, rollover]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        period: { type: string, enum: [monthly, yearly] }
+        categoryId: { type: string, format: uuid }
+        amountCents: { type: integer, format: int64, minimum: 0 }
+        startsOn: { type: string, format: date }
+        rollover: { type: boolean }
+    FinGoalData:
+      type: object
+      description: El progreso es la suma de sus aportaciones; se calcula en la app.
+      required: [scope, name, targetCents, icon, color, status]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        targetCents: { type: integer, format: int64, minimum: 1 }
+        targetDate: { type: [string, "null"], format: date }
+        icon: { type: string, maxLength: 40 }
+        color: { type: string, maxLength: 16 }
+        linkedAccountId: { type: [string, "null"], format: uuid }
+        status: { type: string, enum: [active, achieved, archived] }
+        achievedAt: { type: [string, "null"], format: date-time }
+    FinGoalContributionData:
+      type: object
+      required: [scope, goalId, amountCents, date]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        goalId: { type: string, format: uuid }
+        amountCents: { type: integer, format: int64, description: Con signo; una retirada es negativa. No puede ser 0. }
+        date: { type: string, format: date }
+        transactionId: { type: [string, "null"], format: uuid }
     SyncEntity:
       type: string
       maxLength: 40
@@ -750,7 +801,8 @@ components:
         `pets` → `PetData`; `pet_events` → `PetEventData`; `pet_schedules` → `PetScheduleData`;
         `recipes` → `RecipeData`; `recipe_ingredients` → `RecipeIngredientData`; `recipe_steps` → `RecipeStepData`;
         `meal_slots` → `MealSlotData`; `meal_plan_entries` → `MealPlanEntryData`;
-        `fin_accounts` → `FinAccountData`; `fin_categories` → `FinCategoryData`; `fin_transactions` → `FinTransactionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `fin_accounts` → `FinAccountData`; `fin_categories` → `FinCategoryData`; `fin_transactions` → `FinTransactionData`;
+        `fin_recurring_rules` → `FinRecurringRuleData`; `fin_budgets` → `FinBudgetData`; `fin_goals` → `FinGoalData`; `fin_goal_contributions` → `FinGoalContributionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:

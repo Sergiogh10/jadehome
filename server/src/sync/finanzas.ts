@@ -1,6 +1,6 @@
 import { and, eq, or } from "drizzle-orm";
 import { z } from "zod";
-import { finAccounts, finCategories, finTransactions } from "../db/schema.js";
+import { finAccounts, finBudgets, finCategories, finGoalContributions, finGoals, finRecurringRules, finTransactions } from "../db/schema.js";
 import type { Ejecutor, Viewer } from "../db/types.js";
 import { prohibido } from "../lib/errors.js";
 import { definirEntidad } from "./entidades.js";
@@ -139,5 +139,142 @@ export const movimientosFin = definirEntidad({
     await exigirMismoAmbito(tx, finAccounts, v, d.accountId, d.scope);
     await exigirMismoAmbito(tx, finAccounts, v, d.transferAccountId, d.scope);
     await exigirMismoAmbito(tx, finCategories, v, d.categoryId, d.scope);
+  },
+});
+
+// ---------------------------------------------------------------------------------------------
+// Fase 4B — recurrentes, presupuestos, objetivos y aportaciones a objetivos.
+// ---------------------------------------------------------------------------------------------
+
+type TablaFin2 = TablaFin | typeof finRecurringRules | typeof finBudgets | typeof finGoals | typeof finGoalContributions;
+
+async function exigirMismoAmbito2(tx: Ejecutor, tabla: TablaFin2, viewer: Viewer, id: string | null | undefined, ambitoPropio: Scope): Promise<void> {
+  if (!id) return;
+  const [f] = await tx
+    .select({ scope: tabla.scope })
+    .from(tabla)
+    .where(and(eq(tabla.id, id), eq(tabla.familyId, viewer.familyId), or(eq(tabla.scope, "family"), eq(tabla.ownerId, viewer.userId))))
+    .limit(1);
+  if (!f || f.scope !== ambitoPropio) throw prohibido();
+}
+
+const fechaOpc = z.iso.date().nullish();
+const importeConSigno = z.number().int().min(-1_000_000_000_000).max(1_000_000_000_000);
+
+export const reglasRecurrentes = definirEntidad({
+  nombre: "fin_recurring_rules",
+  tabla: finRecurringRules,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z
+    .object({
+      scope: ambito,
+      accountId: z.uuid(),
+      type: z.enum(["income", "expense", "transfer"]),
+      amountCents: importe.refine((n) => n > 0, "El importe debe ser mayor que cero."),
+      categoryId: z.uuid().nullish(),
+      transferAccountId: z.uuid().nullish(),
+      description: opc(160),
+      rrule: texto(200),
+      nextDate: z.iso.date(),
+      autoCreate: z.boolean(),
+      endDate: fechaOpc,
+    })
+    .refine((d) => d.type !== "transfer" || (!!d.transferAccountId && d.transferAccountId !== d.accountId), "Una transferencia recurrente necesita otra cuenta distinta.")
+    .refine((d) => d.type === "transfer" || !d.transferAccountId, "Solo las transferencias llevan cuenta de destino.")
+    .refine((d) => d.type !== "transfer" || !d.categoryId, "Las transferencias no llevan categoría.")
+    .refine((d) => !d.endDate || d.endDate >= d.nextDate, "La fecha final no puede ser anterior a la próxima."),
+  aColumnas: (d) => ({
+    accountId: d.accountId, type: d.type, amountCents: d.amountCents, categoryId: nulo(d.categoryId), transferAccountId: nulo(d.transferAccountId),
+    description: vacioANulo(d.description), rrule: d.rrule, nextDate: d.nextDate, autoCreate: d.autoCreate, endDate: nulo(d.endDate),
+  }),
+  aDatos: (f) => ({
+    scope: ambitoDe(f["scope"]), accountId: String(f["accountId"]), type: f["type"] as "income" | "expense" | "transfer", amountCents: Number(f["amountCents"]),
+    categoryId: nulo(f["categoryId"] as string | null), transferAccountId: nulo(f["transferAccountId"] as string | null), description: nulo(f["description"] as string | null),
+    rrule: String(f["rrule"]), nextDate: String(f["nextDate"]), autoCreate: Boolean(f["autoCreate"]), endDate: nulo(f["endDate"] as string | null),
+  }),
+  descripcion: () => "un movimiento recurrente",
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finAccounts, v, d.accountId, d.scope);
+    await exigirMismoAmbito2(tx, finAccounts, v, d.transferAccountId, d.scope);
+    await exigirMismoAmbito2(tx, finCategories, v, d.categoryId, d.scope);
+  },
+});
+
+export const presupuestos = definirEntidad({
+  nombre: "fin_budgets",
+  tabla: finBudgets,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({
+    scope: ambito,
+    period: z.enum(["monthly", "yearly"]),
+    categoryId: z.uuid(),
+    amountCents: importe,
+    startsOn: z.iso.date(),
+    rollover: z.boolean(),
+  }),
+  aColumnas: (d) => ({ period: d.period, categoryId: d.categoryId, amountCents: d.amountCents, startsOn: d.startsOn, rollover: d.rollover }),
+  aDatos: (f) => ({
+    scope: ambitoDe(f["scope"]), period: f["period"] as "monthly" | "yearly", categoryId: String(f["categoryId"]), amountCents: Number(f["amountCents"]),
+    startsOn: String(f["startsOn"]), rollover: Boolean(f["rollover"]),
+  }),
+  descripcion: () => "un presupuesto",
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finCategories, v, d.categoryId, d.scope);
+  },
+});
+
+export const objetivos = definirEntidad({
+  nombre: "fin_goals",
+  tabla: finGoals,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({
+    scope: ambito,
+    name: texto(80),
+    targetCents: importe.refine((n) => n > 0, "La meta debe ser mayor que cero."),
+    targetDate: fechaOpc,
+    icon: texto(40),
+    color: texto(16),
+    linkedAccountId: z.uuid().nullish(),
+    status: z.enum(["active", "achieved", "archived"]),
+    achievedAt: z.iso.datetime().nullish(),
+  }),
+  aColumnas: (d) => ({
+    name: d.name, targetCents: d.targetCents, targetDate: nulo(d.targetDate), icon: d.icon, color: d.color, linkedAccountId: nulo(d.linkedAccountId),
+    status: d.status, achievedAt: d.achievedAt ? new Date(d.achievedAt) : null,
+  }),
+  aDatos: (f) => ({
+    scope: ambitoDe(f["scope"]), name: String(f["name"]), targetCents: Number(f["targetCents"]), targetDate: nulo(f["targetDate"] as string | null), icon: String(f["icon"]),
+    color: String(f["color"]), linkedAccountId: nulo(f["linkedAccountId"] as string | null), status: f["status"] as "active" | "achieved" | "archived",
+    achievedAt: f["achievedAt"] ? (f["achievedAt"] as Date).toISOString() : null,
+  }),
+  descripcion: (d) => `el objetivo «${d.name}»`,
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finAccounts, v, d.linkedAccountId, d.scope);
+  },
+});
+
+export const aportacionesObjetivo = definirEntidad({
+  nombre: "fin_goal_contributions",
+  tabla: finGoalContributions,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({
+    scope: ambito,
+    goalId: z.uuid(),
+    amountCents: importeConSigno.refine((n) => n !== 0, "La aportación no puede ser cero."),
+    date: z.iso.date(),
+    transactionId: z.uuid().nullish(),
+  }),
+  aColumnas: (d) => ({ goalId: d.goalId, amountCents: d.amountCents, date: d.date, transactionId: nulo(d.transactionId) }),
+  aDatos: (f) => ({
+    scope: ambitoDe(f["scope"]), goalId: String(f["goalId"]), amountCents: Number(f["amountCents"]), date: String(f["date"]), transactionId: nulo(f["transactionId"] as string | null),
+  }),
+  descripcion: () => "una aportación",
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finGoals, v, d.goalId, d.scope);
+    await exigirMismoAmbito2(tx, finTransactions, v, d.transactionId, d.scope);
   },
 });

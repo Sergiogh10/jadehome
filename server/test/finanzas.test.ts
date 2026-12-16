@@ -130,3 +130,71 @@ describe("finanzas personales: validación", () => {
     expect((await push(sergio, [alta("fin_categories", uuidv7(), categoria({ name: "Mala", parentId: familiar }))])).statusCode).toBe(403);
   });
 });
+
+const regla = (accountId: string, extra: Record<string, unknown> = {}) => ({
+  scope: "personal", accountId, type: "expense", amountCents: 3990, categoryId: null, transferAccountId: null, description: "Gimnasio",
+  rrule: "FREQ=MONTHLY", nextDate: "2027-01-05", autoCreate: true, endDate: null, ...extra,
+});
+const presupuesto = (categoryId: string, extra: Record<string, unknown> = {}) => ({ scope: "personal", period: "monthly", categoryId, amountCents: 40000, startsOn: "2026-12-01", rollover: false, ...extra });
+const objetivo = (extra: Record<string, unknown> = {}) => ({
+  scope: "personal", name: "Bici de gravel", targetCents: 180000, targetDate: "2027-06-01", icon: "bicycle", color: "#CDEB9B", linkedAccountId: null, status: "active", achievedAt: null, ...extra,
+});
+
+describe("finanzas 4B: recurrentes, presupuestos y objetivos", () => {
+  it("son personales: Helena no los ve ni los toca", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const a = uuidv7(); const c = uuidv7(); const r = uuidv7(); const b = uuidv7(); const g = uuidv7(); const ap = uuidv7();
+    expect((await push(sergio, [
+      alta("fin_accounts", a, cuenta()), alta("fin_categories", c, categoria()), alta("fin_recurring_rules", r, regla(a)), alta("fin_budgets", b, presupuesto(c)),
+      alta("fin_goals", g, objetivo()), alta("fin_goal_contributions", ap, { scope: "personal", goalId: g, amountCents: 5000, date: "2026-12-16", transactionId: null }),
+    ])).statusCode).toBe(200);
+    expect((await pull(sergio)).changes).toHaveLength(6);
+    expect((await pull(helena)).changes).toHaveLength(0);
+    for (const [entity, id, data] of [["fin_recurring_rules", r, regla(a, { amountCents: 1 })], ["fin_budgets", b, presupuesto(c, { amountCents: 1 })], ["fin_goals", g, objetivo({ name: "Mía" })]] as const) {
+      expect((await push(helena, [{ entity, id, op: "upsert", baseVersion: 1, data }])).statusCode).toBe(403);
+    }
+    expect((await push(helena, [alta("fin_goal_contributions", uuidv7(), { scope: "personal", goalId: g, amountCents: 100, date: "2026-12-16", transactionId: null })])).statusCode).toBe(403);
+  });
+
+  it("no cuelgan de cuentas, categorías, objetivos o movimientos de otro ámbito o de otra persona", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const a = uuidv7(); const c = uuidv7(); const comun = uuidv7(); const g = uuidv7();
+    await push(sergio, [alta("fin_accounts", a, cuenta()), alta("fin_categories", c, categoria()), alta("fin_accounts", comun, cuenta({ scope: "family", name: "Común" })), alta("fin_goals", g, objetivo())]);
+    expect((await push(helena, [alta("fin_recurring_rules", uuidv7(), regla(a))])).statusCode).toBe(403);
+    expect((await push(helena, [alta("fin_budgets", uuidv7(), presupuesto(c))])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("fin_recurring_rules", uuidv7(), regla(comun))])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("fin_goals", uuidv7(), objetivo({ linkedAccountId: comun }))])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("fin_goals", uuidv7(), objetivo({ linkedAccountId: a }))])).statusCode).toBe(200);
+    expect((await push(sergio, [alta("fin_goal_contributions", uuidv7(), { scope: "family", goalId: g, amountCents: 100, date: "2026-12-16", transactionId: null })])).statusCode).toBe(403);
+  });
+
+  it("no dejan rastro en la actividad", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const a = uuidv7();
+    await push(sergio, [alta("fin_accounts", a, cuenta({ scope: "family" })), alta("fin_goals", uuidv7(), objetivo({ scope: "family" })), alta("fin_recurring_rules", uuidv7(), regla(a, { scope: "family" }))]);
+    expect((await pull(helena)).activity).toEqual([]);
+  });
+
+  it("valida recurrentes: importe, transferencia, fecha final y rrule", async () => {
+    const { sergio } = await e.crearPareja();
+    const a = uuidv7(); const b = uuidv7();
+    await push(sergio, [alta("fin_accounts", a, cuenta()), alta("fin_accounts", b, cuenta({ name: "B" }))]);
+    for (const extra of [{ amountCents: 0 }, { amountCents: -5 }, { type: "transfer" }, { type: "transfer", transferAccountId: a }, { transferAccountId: b }, { endDate: "2026-01-01" }, { rrule: " " }, { type: "adjustment" }]) {
+      expect((await push(sergio, [alta("fin_recurring_rules", uuidv7(), regla(a, extra))])).statusCode).toBe(400);
+    }
+    expect((await push(sergio, [alta("fin_recurring_rules", uuidv7(), regla(a, { type: "transfer", transferAccountId: b }))])).statusCode).toBe(200);
+  });
+
+  it("valida presupuestos y objetivos", async () => {
+    const { sergio } = await e.crearPareja();
+    const c = uuidv7();
+    await push(sergio, [alta("fin_categories", c, categoria())]);
+    for (const extra of [{ period: "weekly" }, { amountCents: -1 }, { startsOn: "ayer" }]) expect((await push(sergio, [alta("fin_budgets", uuidv7(), presupuesto(c, extra))])).statusCode).toBe(400);
+    for (const extra of [{ targetCents: 0 }, { name: " " }, { status: "soñado" }, { targetDate: "pronto" }]) expect((await push(sergio, [alta("fin_goals", uuidv7(), objetivo(extra))])).statusCode).toBe(400);
+    const g = uuidv7();
+    await push(sergio, [alta("fin_goals", g, objetivo())]);
+    expect((await push(sergio, [alta("fin_goal_contributions", uuidv7(), { scope: "personal", goalId: g, amountCents: 0, date: "2026-12-16", transactionId: null })])).statusCode).toBe(400);
+    expect((await push(sergio, [alta("fin_goal_contributions", uuidv7(), { scope: "personal", goalId: g, amountCents: -2500, date: "2026-12-16", transactionId: null })])).statusCode).toBe(200); // retirada
+    expect((await push(sergio, [alta("fin_goal_contributions", uuidv7(), { scope: "personal", goalId: uuidv7(), amountCents: 100, date: "2026-12-16", transactionId: null })])).statusCode).toBe(403);
+  });
+});
