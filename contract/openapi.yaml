@@ -243,6 +243,57 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /commands/cook_meal:
+    post:
+      operationId: cookMeal
+      summary: Marca una comida como cocinada y descuenta de la despensa lo confirmado
+      description: >
+        Atómico e idempotente por comida. La app propone las cantidades (ingredientes × comensales frente a la despensa), la persona
+        las corrige y este comando solo aplica lo que recibe. En seguimiento exacto `amount` nunca deja la existencia por debajo de cero;
+        en seguimiento simple se indica el `level` en que queda. Genera movimientos `cooked` y, si algo queda agotado, la reposición
+        automática. Todo o nada: un producto de otra familia o repetido anula el comando.
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CookMealRequest" }
+      responses:
+        "200":
+          description: Comida cocinada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CookMealResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /commands/generate_shopping_from_plan:
+    post:
+      operationId: generateShoppingFromPlan
+      summary: Añade a la lista lo que falta para el menú de un rango de días
+      description: >
+        Atómico e idempotente. Suma los ingredientes de las comidas sin cocinar del rango (escalados a sus comensales), resta lo que hay
+        en la despensa cuando se puede comparar (misma unidad o nivel) y deja cada producto en la lista en lo que falta, sin duplicar ni
+        bajar un artículo que ya pedía más. Los ingredientes sin producto enlazado se saltan y se cuentan en `skipped`. Rango máximo de 31 días.
+      security:
+        - clientKey: []
+          bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateShoppingRequest" }
+      responses:
+        "200":
+          description: Lista actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerateShoppingResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /sync/pull:
     get:
       operationId: syncPull
@@ -432,6 +483,43 @@ components:
         totalCents: { type: integer, format: int64 }
         itemCount: { type: integer }
         alreadyConfirmed: { type: boolean }
+    CookMealRequest:
+      type: object
+      required: [entryId, consumption]
+      properties:
+        entryId: { type: string, format: uuid, description: Comida del menú (`meal_plan_entries`). }
+        consumption:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [pantryItemId]
+            properties:
+              pantryItemId: { type: string, format: uuid }
+              amount: { type: [number, "null"], minimum: 0, description: Seguimiento exacto; ya corregido por la persona. }
+              level: { type: [string, "null"], enum: [available, low, out, null], description: Seguimiento simple; cómo queda. }
+    CookMealResponse:
+      type: object
+      required: [entryId, alreadyCooked, movements]
+      properties:
+        entryId: { type: string, format: uuid }
+        alreadyCooked: { type: boolean }
+        movements: { type: integer }
+    GenerateShoppingRequest:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        listId: { type: [string, "null"], format: uuid, description: Por defecto, la lista activa más antigua. }
+    GenerateShoppingResponse:
+      type: object
+      required: [listId, added, updated, skipped]
+      properties:
+        listId: { type: string, format: uuid }
+        added: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer, description: Ingredientes sin producto enlazado. }
     PantryLocationData:
       type: object
       required: [name, icon, position]

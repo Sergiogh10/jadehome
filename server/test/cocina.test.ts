@@ -64,12 +64,13 @@ describe("recetario", () => {
     const suya = uuidv7(), prod = uuidv7();
     await push(ajena, [
       alta("recipes", suya, receta()),
-      alta("products", prod, { name: "Suyo", category: null, defaultUnit: null, barcode: null, usualPriceCents: null, isStaple: false, autoRestock: false, minQuantity: null, tracking: "simple" }),
+      alta("products", prod, { name: "Suyo", brand: null, barcode: null, category: null, defaultUnit: null, tracking: "simple", minQuantity: null, usualPriceCents: null, defaultLocationId: null, autoRestock: false }),
     ]);
     expect((await push(sergio, [alta("recipe_ingredients", uuidv7(), ingrediente(suya))])).statusCode).toBe(403);
     expect((await push(sergio, [alta("recipe_steps", uuidv7(), { recipeId: suya, position: 0, text: "x", timerSeconds: null })])).statusCode).toBe(403);
     const mia = uuidv7();
     await push(sergio, [alta("recipes", mia, receta())]);
+    expect((await push(ajena, [alta("recipe_ingredients", uuidv7(), ingrediente(suya, { productId: prod }))])).statusCode).toBe(200); // el producto existe y es de su familia
     expect((await push(sergio, [alta("recipe_ingredients", uuidv7(), ingrediente(mia, { productId: prod }))])).statusCode).toBe(403);
   });
 
