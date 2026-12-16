@@ -275,3 +275,68 @@ export const purchases = mysqlTable(
   },
   (t) => [index("purchases_family_seq").on(t.familyId, t.serverSeq)],
 );
+
+// Casa y tareas (docs/DATA_MODEL.md §7).
+export const rooms = mysqlTable(
+  "rooms",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 60 }).notNull(),
+    type: mysqlEnum("type", ["living", "kitchen", "bedroom", "bathroom", "terrace", "office", "garage", "storage", "general", "custom"]).notNull(),
+  },
+  (t) => [index("rooms_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const taskLists = mysqlTable(
+  "task_lists",
+  {
+    ...sincronizable(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    name: varchar("name", { length: 80 }).notNull(),
+    icon: varchar("icon", { length: 40 }).notNull(),
+  },
+  (t) => [index("task_lists_family_seq").on(t.familyId, t.serverSeq), index("task_lists_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const tasks = mysqlTable(
+  "tasks",
+  {
+    ...sincronizable(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    listId: uuid("list_id"),
+    parentId: uuid("parent_id"),
+    title: varchar("title", { length: 160 }).notNull(),
+    notes: varchar("notes", { length: 1000 }),
+    assignment: mysqlEnum("assignment", ["unassigned", "assigned", "shared", "rotating"]).notNull().default("unassigned"),
+    assigneeId: uuid("assignee_id"),
+    /** Orden de turnos: ids de integrantes. */
+    rotation: json("rotation").$type<string[]>(),
+    priority: mysqlEnum("priority", ["none", "low", "medium", "high"]).notNull().default("none"),
+    dueDate: date("due_date", { mode: "string" }),
+    dueTime: varchar("due_time", { length: 5 }),
+    rrule: varchar("rrule", { length: 200 }),
+    roomId: uuid("room_id"),
+    completedAt: fecha("completed_at"),
+    completedBy: uuid("completed_by"),
+  },
+  (t) => [
+    index("tasks_family_seq").on(t.familyId, t.serverSeq),
+    index("tasks_owner_scope").on(t.ownerId, t.scope),
+    index("tasks_due").on(t.familyId, t.dueDate),
+  ],
+);
+
+/** Historial de tareas recurrentes (y de las hechas una vez). Solo se añade. Hereda el ámbito de su tarea. */
+export const taskCompletions = mysqlTable(
+  "task_completions",
+  {
+    ...sincronizable(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    taskId: uuid("task_id").notNull(),
+    taskTitle: varchar("task_title", { length: 160 }).notNull(),
+    completedBy: uuid("completed_by").notNull(),
+    completedAt: fecha("completed_at").notNull(),
+  },
+  (t) => [index("task_completions_family_seq").on(t.familyId, t.serverSeq), index("task_completions_task").on(t.taskId)],
+);

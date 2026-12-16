@@ -111,7 +111,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
           applied.push({ entity: ent.nombre, id: c.id, version: 1, serverSeq: seq });
           await ent.despuesDeGuardar?.(tx, viewer, c.id, data);
           if (scope === "family" && ent.actividad !== "nunca") {
-            await evento(ent, "created", `ha creado ${ent.descripcion(data)}`, c.id);
+            await evento(ent, "created", `${ent.verboAlta} ${ent.descripcion(data)}`, c.id);
           }
           continue;
         }
@@ -161,7 +161,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
           }
         } else if (scope === "family" && ent.actividad === "siempre") {
           const nuevo = f.scope === "personal";
-          await evento(ent, nuevo ? "created" : "updated", `${nuevo ? "ha creado" : "ha editado"} ${ent.descripcion(data)}`, f.id);
+          await evento(ent, nuevo ? "created" : "updated", `${nuevo ? ent.verboAlta : "ha editado"} ${ent.descripcion(data)}`, f.id);
         }
       }
       return { applied, conflicts };

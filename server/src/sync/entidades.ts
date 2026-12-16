@@ -59,6 +59,8 @@ export interface EntidadSync {
   parsear(data: unknown): Json;
   /** Texto para la actividad: «la etiqueta «Casa»». Nunca incluye datos personales. */
   descripcion(data: Json): string;
+  /** Verbo del evento de alta en la actividad («ha creado», «ha completado»…). */
+  verboAlta: string;
   leerParaEscribir(tx: Ejecutor, familyId: string, id: string): Promise<FilaEntidad | undefined>;
   insertar(tx: Ejecutor, comunes: ComunesInsert, data: Json): Promise<void>;
   actualizar(tx: Ejecutor, id: string, comunes: ComunesUpdate, data?: Json): Promise<void>;
@@ -102,6 +104,7 @@ interface Definicion<T extends TablaSync, D extends Json> {
   /** `data` a partir de la fila (sin las comunes). */
   aDatos(fila: Record<string, unknown>): D;
   descripcion(d: D): string;
+  verboAlta?: string;
   validarRelaciones?(tx: Ejecutor, viewer: Viewer, d: D): Promise<void>;
   soloServidor?: boolean;
   despuesDeGuardar?(tx: Ejecutor, viewer: Viewer, id: string, d: D): Promise<void>;
@@ -130,6 +133,7 @@ export function definirEntidad<T extends TablaSync, D extends Json>(c: Definicio
     actividad: c.actividad ?? "siempre",
     parsear: (data) => c.schema.parse(data),
     descripcion: (data) => c.descripcion(data as D),
+    verboAlta: c.verboAlta ?? "ha creado",
 
     async leerParaEscribir(tx, familyId, id) {
       const [f] = await tx

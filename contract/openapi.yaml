@@ -470,6 +470,51 @@ components:
         totalCents: { type: integer, format: int64 }
         itemCount: { type: integer }
         scope: { $ref: "#/components/schemas/Scope" }
+    RoomData:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        type: { type: string, enum: [living, kitchen, bedroom, bathroom, terrace, office, garage, storage, general, custom] }
+    TaskListData:
+      type: object
+      required: [name, icon, scope]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        icon: { type: string, minLength: 1, maxLength: 40 }
+        scope: { $ref: "#/components/schemas/Scope" }
+    TaskData:
+      type: object
+      description: >
+        Una tarea personal no se asigna a nadie. Un turno alterno (`rotating`) lleva dos integrantes en `rotation`.
+        Una tarea familiar no puede colgar de una lista o tarea personal.
+      required: [scope, title, assignment, priority]
+      properties:
+        scope: { $ref: "#/components/schemas/Scope" }
+        listId: { type: [string, "null"], format: uuid }
+        parentId: { type: [string, "null"], format: uuid, description: Subtarea de. }
+        title: { type: string, minLength: 1, maxLength: 160 }
+        notes: { type: [string, "null"], maxLength: 1000 }
+        assignment: { type: string, enum: [unassigned, assigned, shared, rotating] }
+        assigneeId: { type: [string, "null"], format: uuid }
+        rotation: { type: [array, "null"], maxItems: 2, items: { type: string, format: uuid } }
+        priority: { type: string, enum: [none, low, medium, high] }
+        dueDate: { type: [string, "null"], format: date }
+        dueTime: { type: [string, "null"], pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+        rrule: { type: [string, "null"], maxLength: 200, description: Subconjunto de iCalendar RRULE. }
+        roomId: { type: [string, "null"], format: uuid }
+        completedAt: { type: [string, "null"], format: date-time }
+        completedBy: { type: [string, "null"], format: uuid }
+    TaskCompletionData:
+      type: object
+      description: Historial. Hereda el ámbito de su tarea (si no coincide, 403).
+      required: [scope, taskId, taskTitle, completedBy, completedAt]
+      properties:
+        scope: { $ref: "#/components/schemas/Scope" }
+        taskId: { type: string, format: uuid }
+        taskTitle: { type: string, minLength: 1, maxLength: 160 }
+        completedBy: { type: string, format: uuid }
+        completedAt: { type: string, format: date-time }
     SyncEntity:
       type: string
       maxLength: 40
@@ -477,7 +522,8 @@ components:
         Tipo de registro. El servidor rechaza con 400 los que no conoce. Cada tipo tiene su esquema de `data`:
         `tags` → `TagData`; `stores` → `StoreData`; `products` → `ProductData`; `shopping_lists` → `ShoppingListData`;
         `shopping_items` → `ShoppingItemData`; `pantry_locations` → `PantryLocationData`; `pantry_items` → `PantryItemData`;
-        `pantry_movements` → `PantryMovementData`; `purchases` → `PurchaseData` (solo lectura). (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `pantry_movements` → `PantryMovementData`; `purchases` → `PurchaseData` (solo lectura); `rooms` → `RoomData`;
+        `task_lists` → `TaskListData`; `tasks` → `TaskData`; `task_completions` → `TaskCompletionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:
