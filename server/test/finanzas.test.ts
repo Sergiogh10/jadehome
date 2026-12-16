@@ -198,3 +198,34 @@ describe("finanzas 4B: recurrentes, presupuestos y objetivos", () => {
     expect((await push(sergio, [alta("fin_goal_contributions", uuidv7(), { scope: "personal", goalId: uuidv7(), amountCents: 100, date: "2026-12-16", transactionId: null })])).statusCode).toBe(403);
   });
 });
+
+describe("finanzas 4C: valoraciones y suscripciones", () => {
+  const sub = (extra: Record<string, unknown> = {}) => ({
+    scope: "personal", name: "Netflix", amountCents: 1299, billingCycle: "monthly", nextRenewal: "2027-01-10", paymentAccountId: null, paymentMethodLabel: null,
+    categoryId: null, status: "active", trialEndsOn: null, manageUrl: null, remindDaysBefore: 3, notes: null, ...extra,
+  });
+
+  it("personales: Helena no las ve ni las toca; no cuelgan de lo ajeno ni de otro ámbito", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const a = uuidv7(); const v = uuidv7(); const s = uuidv7(); const h = uuidv7(); const comun = uuidv7();
+    expect((await push(sergio, [
+      alta("fin_accounts", a, cuenta({ type: "investment" })), alta("fin_accounts", comun, cuenta({ scope: "family", name: "Común" })),
+      alta("fin_valuations", v, { scope: "personal", accountId: a, date: "2026-12-01", valueCents: 500000 }),
+      alta("subscriptions", s, sub()), alta("subscription_price_history", h, { scope: "personal", subscriptionId: s, amountCents: 999, effectiveFrom: "2026-01-01" }),
+    ])).statusCode).toBe(200);
+    expect((await pull(helena)).changes.map((c: { entity: string }) => c.entity)).toEqual(["fin_accounts"]); // solo la cuenta familiar
+    expect((await push(helena, [{ entity: "subscriptions", id: s, op: "upsert", baseVersion: 1, data: sub({ name: "Mía" }) }])).statusCode).toBe(403);
+    expect((await push(helena, [alta("fin_valuations", uuidv7(), { scope: "personal", accountId: a, date: "2026-12-02", valueCents: 1 })])).statusCode).toBe(403);
+    expect((await push(helena, [alta("subscription_price_history", uuidv7(), { scope: "personal", subscriptionId: s, amountCents: 1, effectiveFrom: "2026-12-02" })])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("subscriptions", uuidv7(), sub({ paymentAccountId: comun }))])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("subscriptions", uuidv7(), sub({ billingCycle: "cada luna" }))])).statusCode).toBe(400);
+  });
+
+  it("una suscripción familiar la ven los dos y no genera actividad", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    expect((await push(sergio, [alta("subscriptions", uuidv7(), sub({ scope: "family", name: "Disney+" }))])).statusCode).toBe(200);
+    expect((await pull(helena)).changes).toHaveLength(1);
+    const entidades = (await pull(helena)).changes.map((c: { entity: string }) => c.entity);
+    expect(entidades).not.toContain("activity_events");
+  });
+});

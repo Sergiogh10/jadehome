@@ -596,3 +596,49 @@ export const finGoalContributions = mysqlTable(
   },
   (t) => [index("fin_goal_contrib_family_seq").on(t.familyId, t.serverSeq), index("fin_goal_contrib_owner_scope").on(t.ownerId, t.scope)],
 );
+
+// Fase 4C — valoraciones de inversiones y suscripciones.
+export const finValuations = mysqlTable(
+  "fin_valuations",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    accountId: uuid("account_id").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    valueCents: centimos("value_cents").notNull(),
+  },
+  (t) => [index("fin_valuations_family_seq").on(t.familyId, t.serverSeq), index("fin_valuations_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const subscriptions = mysqlTable(
+  "subscriptions",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    name: varchar("name", { length: 80 }).notNull(),
+    amountCents: centimos("amount_cents").notNull(),
+    billingCycle: mysqlEnum("billing_cycle", ["weekly", "monthly", "quarterly", "yearly"]).notNull(),
+    nextRenewal: date("next_renewal", { mode: "string" }).notNull(),
+    paymentAccountId: uuid("payment_account_id"),
+    paymentMethodLabel: varchar("payment_method_label", { length: 80 }),
+    categoryId: uuid("category_id"),
+    status: mysqlEnum("status", ["active", "trial", "paused", "cancelled"]).notNull(),
+    trialEndsOn: date("trial_ends_on", { mode: "string" }),
+    manageUrl: varchar("manage_url", { length: 300 }),
+    remindDaysBefore: int("remind_days_before").notNull().default(3),
+    notes: varchar("notes", { length: 500 }),
+  },
+  (t) => [index("subscriptions_family_seq").on(t.familyId, t.serverSeq), index("subscriptions_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const subscriptionPriceHistory = mysqlTable(
+  "subscription_price_history",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    subscriptionId: uuid("subscription_id").notNull(),
+    amountCents: centimos("amount_cents").notNull(),
+    effectiveFrom: date("effective_from", { mode: "string" }).notNull(),
+  },
+  (t) => [index("sub_price_family_seq").on(t.familyId, t.serverSeq), index("sub_price_owner_scope").on(t.ownerId, t.scope)],
+);

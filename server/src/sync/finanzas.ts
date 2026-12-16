@@ -1,6 +1,6 @@
 import { and, eq, or } from "drizzle-orm";
 import { z } from "zod";
-import { finAccounts, finBudgets, finCategories, finGoalContributions, finGoals, finRecurringRules, finTransactions } from "../db/schema.js";
+import { finAccounts, finBudgets, finCategories, finGoalContributions, finGoals, finRecurringRules, finTransactions, finValuations, subscriptionPriceHistory, subscriptions } from "../db/schema.js";
 import type { Ejecutor, Viewer } from "../db/types.js";
 import { prohibido } from "../lib/errors.js";
 import { definirEntidad } from "./entidades.js";
@@ -146,7 +146,7 @@ export const movimientosFin = definirEntidad({
 // Fase 4B — recurrentes, presupuestos, objetivos y aportaciones a objetivos.
 // ---------------------------------------------------------------------------------------------
 
-type TablaFin2 = TablaFin | typeof finRecurringRules | typeof finBudgets | typeof finGoals | typeof finGoalContributions;
+type TablaFin2 = TablaFin | typeof finRecurringRules | typeof finBudgets | typeof finGoals | typeof finGoalContributions | typeof finValuations | typeof subscriptions | typeof subscriptionPriceHistory;
 
 async function exigirMismoAmbito2(tx: Ejecutor, tabla: TablaFin2, viewer: Viewer, id: string | null | undefined, ambitoPropio: Scope): Promise<void> {
   if (!id) return;
@@ -276,5 +276,75 @@ export const aportacionesObjetivo = definirEntidad({
   async validarRelaciones(tx, v, d) {
     await exigirMismoAmbito2(tx, finGoals, v, d.goalId, d.scope);
     await exigirMismoAmbito2(tx, finTransactions, v, d.transactionId, d.scope);
+  },
+});
+
+// ---------------------------------------------------------------------------------------------
+// Fase 4C — valoraciones y suscripciones (personales o familiares).
+// ---------------------------------------------------------------------------------------------
+
+export const valoraciones = definirEntidad({
+  nombre: "fin_valuations",
+  tabla: finValuations,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({ scope: ambito, accountId: z.uuid(), date: z.iso.date(), valueCents: importe }),
+  aColumnas: (d) => ({ accountId: d.accountId, date: d.date, valueCents: d.valueCents }),
+  aDatos: (f) => ({ scope: ambitoDe(f["scope"]), accountId: String(f["accountId"]), date: String(f["date"]), valueCents: Number(f["valueCents"]) }),
+  descripcion: () => "una valoración",
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finAccounts, v, d.accountId, d.scope);
+  },
+});
+
+export const suscripciones = definirEntidad({
+  nombre: "subscriptions",
+  tabla: subscriptions,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({
+    scope: ambito,
+    name: texto(80),
+    amountCents: importe,
+    billingCycle: z.enum(["weekly", "monthly", "quarterly", "yearly"]),
+    nextRenewal: z.iso.date(),
+    paymentAccountId: z.uuid().nullish(),
+    paymentMethodLabel: opc(80),
+    categoryId: z.uuid().nullish(),
+    status: z.enum(["active", "trial", "paused", "cancelled"]),
+    trialEndsOn: fechaOpc,
+    manageUrl: z.url().max(300).nullish(),
+    remindDaysBefore: z.number().int().min(0).max(60),
+    notes: opc(500),
+  }),
+  aColumnas: (d) => ({
+    name: d.name, amountCents: d.amountCents, billingCycle: d.billingCycle, nextRenewal: d.nextRenewal, paymentAccountId: nulo(d.paymentAccountId),
+    paymentMethodLabel: vacioANulo(d.paymentMethodLabel), categoryId: nulo(d.categoryId), status: d.status, trialEndsOn: nulo(d.trialEndsOn),
+    manageUrl: nulo(d.manageUrl), remindDaysBefore: d.remindDaysBefore, notes: vacioANulo(d.notes),
+  }),
+  aDatos: (f) => ({
+    scope: ambitoDe(f["scope"]), name: String(f["name"]), amountCents: Number(f["amountCents"]), billingCycle: f["billingCycle"] as "weekly" | "monthly" | "quarterly" | "yearly",
+    nextRenewal: String(f["nextRenewal"]), paymentAccountId: nulo(f["paymentAccountId"] as string | null), paymentMethodLabel: nulo(f["paymentMethodLabel"] as string | null),
+    categoryId: nulo(f["categoryId"] as string | null), status: f["status"] as "active" | "trial" | "paused" | "cancelled", trialEndsOn: nulo(f["trialEndsOn"] as string | null),
+    manageUrl: nulo(f["manageUrl"] as string | null), remindDaysBefore: Number(f["remindDaysBefore"]), notes: nulo(f["notes"] as string | null),
+  }),
+  descripcion: (d) => `la suscripción «${d.name}»`,
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, finAccounts, v, d.paymentAccountId, d.scope);
+    await exigirMismoAmbito2(tx, finCategories, v, d.categoryId, d.scope);
+  },
+});
+
+export const historialPrecios = definirEntidad({
+  nombre: "subscription_price_history",
+  tabla: subscriptionPriceHistory,
+  scopeFijo: null,
+  actividad: "nunca",
+  schema: z.object({ scope: ambito, subscriptionId: z.uuid(), amountCents: importe, effectiveFrom: z.iso.date() }),
+  aColumnas: (d) => ({ subscriptionId: d.subscriptionId, amountCents: d.amountCents, effectiveFrom: d.effectiveFrom }),
+  aDatos: (f) => ({ scope: ambitoDe(f["scope"]), subscriptionId: String(f["subscriptionId"]), amountCents: Number(f["amountCents"]), effectiveFrom: String(f["effectiveFrom"]) }),
+  descripcion: () => "un cambio de precio",
+  async validarRelaciones(tx, v, d) {
+    await exigirMismoAmbito2(tx, subscriptions, v, d.subscriptionId, d.scope);
   },
 });

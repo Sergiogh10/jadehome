@@ -780,6 +780,39 @@ components:
         linkedAccountId: { type: [string, "null"], format: uuid }
         status: { type: string, enum: [active, achieved, archived] }
         achievedAt: { type: [string, "null"], format: date-time }
+    FinValuationData:
+      type: object
+      required: [scope, accountId, date, valueCents]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        accountId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        valueCents: { type: integer, format: int64, minimum: 0 }
+    SubscriptionData:
+      type: object
+      required: [scope, name, amountCents, billingCycle, nextRenewal, status, remindDaysBefore]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        name: { type: string, maxLength: 80 }
+        amountCents: { type: integer, format: int64, minimum: 0 }
+        billingCycle: { type: string, enum: [weekly, monthly, quarterly, yearly] }
+        nextRenewal: { type: string, format: date }
+        paymentAccountId: { type: [string, "null"], format: uuid }
+        paymentMethodLabel: { type: [string, "null"], maxLength: 80 }
+        categoryId: { type: [string, "null"], format: uuid }
+        status: { type: string, enum: [active, trial, paused, cancelled] }
+        trialEndsOn: { type: [string, "null"], format: date }
+        manageUrl: { type: [string, "null"], format: uri, maxLength: 300 }
+        remindDaysBefore: { type: integer, minimum: 0, maximum: 60 }
+        notes: { type: [string, "null"], maxLength: 500 }
+    SubscriptionPriceHistoryData:
+      type: object
+      required: [scope, subscriptionId, amountCents, effectiveFrom]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        subscriptionId: { type: string, format: uuid }
+        amountCents: { type: integer, format: int64, minimum: 0 }
+        effectiveFrom: { type: string, format: date }
     FinGoalContributionData:
       type: object
       required: [scope, goalId, amountCents, date]
