@@ -43,6 +43,7 @@
 		6C77A93A9989A264984A55BB /* PlanSecciones.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBBAA3C001CBBF45F1E0CA25 /* PlanSecciones.swift */; };
 		6DF09E2DE541728E0F9F748B /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415790F0F172175D49636143 /* SessionManager.swift */; };
 		72177731BFD0C296C8728BE9 /* TareaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C235739582DBAA89C40AE1C1 /* TareaSheet.swift */; };
+		7E40A289301D2D23ADD54A61 /* FinanzasExtra.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644A41A1F0B89F9F13F6D6AB /* FinanzasExtra.swift */; };
 		816AEEC57E18109752E503F2 /* CrearRapidoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D843099E2FF15A95DA424E0F /* CrearRapidoSheet.swift */; };
 		81940A43B9A3C7216331F4A4 /* JadeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4171B93797D8A0F1802A6533 /* JadeUI */; };
 		86CFACCBD405BCAC6E50038F /* HealthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7540F24DDF70294A914A3AFE /* HealthClient.swift */; };
@@ -89,6 +90,7 @@
 		5BB6F451F127738CA84235DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5F9628576D88A47048E7416C /* CookTimers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookTimers.swift; sourceTree = "<group>"; };
 		62C5CBCA9FCA4FCD5595AE49 /* ShoppingSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingSupport.swift; sourceTree = "<group>"; };
+		644A41A1F0B89F9F13F6D6AB /* FinanzasExtra.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanzasExtra.swift; sourceTree = "<group>"; };
 		6BBD7E10EB7046E060390212 /* JadeHome.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JadeHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6DB222A4B2D29B79C0177687 /* BricolageGrotesque.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BricolageGrotesque.ttf; sourceTree = "<group>"; };
 		6E12B86FA9CEE02F5817E8C9 /* CookModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookModeView.swift; sourceTree = "<group>"; };
@@ -271,6 +273,7 @@
 			children = (
 				99F310BBA79810948D4F50D0 /* CuentaSheet.swift */,
 				ACF19B55885BF38D5D3D07A5 /* FinanceSupport.swift */,
+				644A41A1F0B89F9F13F6D6AB /* FinanzasExtra.swift */,
 				AD1BD64C6C0D8C3B5045BEC9 /* MovimientoSheet.swift */,
 				A157FB5AE83F0E9E8D6D9CA1 /* PersonalView.swift */,
 				F10A900C40409924EDAD1B1F /* PlanFinanzasSheets.swift */,
@@ -485,6 +488,7 @@
 				EE74643A5B72BA26248CAD87 /* DescontarSheet.swift in Sources */,
 				A57158F0DBDA1475CB0B83CD /* FamiliaView.swift in Sources */,
 				1453F4DDB7F1C655F674C3FA /* FinanceSupport.swift in Sources */,
+				7E40A289301D2D23ADD54A61 /* FinanzasExtra.swift in Sources */,
 				86CFACCBD405BCAC6E50038F /* HealthClient.swift in Sources */,
 				1037397C900ECEA6B8C0B257 /* HolaJadeModel.swift in Sources */,
 				323C1104D55FF050ECD5193A /* HolaJadeView.swift in Sources */,

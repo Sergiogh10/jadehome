@@ -10,6 +10,7 @@ struct PersonalView: View {
     @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }, sort: \FinAccount.createdAt) private var todasCuentas: [FinAccount]
     @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }, sort: \FinCategory.createdAt) private var categorias: [FinCategory]
     @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }, sort: \FinTransaction.date, order: .reverse) private var movimientos: [FinTransaction]
+    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valoraciones: [FinValuation]
     @State private var cargado = false
     @State private var nuevaCuenta = false
     @State private var anotando = false
@@ -18,7 +19,7 @@ struct PersonalView: View {
     private var cuentas: [FinAccount] { todasCuentas.filter { !$0.archived } }
     private var mes: String { Finanzas.mes(.now) }
     private var resumen: Finanzas.Resumen { Finanzas.resumen(movimientos: movimientos, mes: mes) }
-    private var patrimonio: Money { Finanzas.patrimonio(cuentas: cuentas, movimientos: movimientos) }
+    private var patrimonio: Money { Finanzas.patrimonio(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones, hasta: DiaCalendario.texto(.now)) }
     private var gastos: [Finanzas.GastoCategoria] { Finanzas.gastoPorCategoria(movimientos: movimientos, categorias: categorias, mes: mes) }
 
     var body: some View {
@@ -35,6 +36,7 @@ struct PersonalView: View {
                     if !gastos.isEmpty { enQueSeVa }
                     seccionCuentas
                     PlanSecciones(categorias: categorias, movimientos: movimientos)
+                    GraficosFinanzas(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones)
                     JadeButton("Anotar movimiento") { anotando = true }
                     ultimos
                 }
@@ -156,7 +158,7 @@ struct PersonalView: View {
     }
 
     private func tarjetaCuenta(_ c: FinAccount) -> some View {
-        let saldo = Finanzas.saldo(de: c, movimientos: movimientos)
+        let saldo = Finanzas.valor(de: c, movimientos: movimientos, valoraciones: valoraciones, hasta: DiaCalendario.texto(.now))
         return VStack(alignment: .leading) {
             Text(verbatim: c.type.etiqueta).font(.jade(.label))
             Spacer(minLength: 0)
@@ -239,12 +241,15 @@ struct CuentaView: View {
     @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }, sort: \FinTransaction.date, order: .reverse) private var todos: [FinTransaction]
     @State private var editando: FinTransaction?
     @State private var anotando = false
+    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valoraciones: [FinValuation]
     @State private var ajustando = false
+    @State private var valorando = false
     @State private var editandoCuenta = false
     @State private var confirmandoBorrado = false
 
     private var propios: [FinTransaction] { todos.filter { $0.accountId == cuenta.id || $0.transferAccountId == cuenta.id } }
-    private var saldo: Money { Finanzas.saldo(de: cuenta, movimientos: todos) }
+    private var saldo: Money { Finanzas.valor(de: cuenta, movimientos: todos, valoraciones: valoraciones, hasta: DiaCalendario.texto(.now)) }
+    private var valorable: Bool { [.investment, .fund, .other_asset].contains(cuenta.type) }
 
     var body: some View {
         ScrollView {
@@ -270,6 +275,7 @@ struct CuentaView: View {
                         }
                     }
                 }
+                if valorable { JadeButton("Actualizar valor", variant: .secondary) { valorando = true } }
                 JadeButton("Ajustar saldo", variant: .secondary) { ajustando = true }
                 JadeButton("Editar cuenta", variant: .secondary) { editandoCuenta = true }
                 JadeButton(cuenta.archived ? "Reactivar cuenta" : "Archivar cuenta", variant: .secondary) { archivar() }
@@ -281,6 +287,7 @@ struct CuentaView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editando) { m in MovimientoSheet(cuentas: cuentas, categorias: categorias, movimiento: m) }
         .sheet(isPresented: $anotando) { MovimientoSheet(cuentas: cuentas, categorias: categorias, cuentaInicial: cuenta) }
+        .sheet(isPresented: $valorando) { ValoracionSheet(cuenta: cuenta, valorActual: saldo) }
         .sheet(isPresented: $ajustando) { AjusteSaldoSheet(cuenta: cuenta, saldoActual: saldo) }
         .sheet(isPresented: $editandoCuenta) { CuentaSheet(cuenta: cuenta) }
         .confirmationDialog("¿Borrar «\(cuenta.name)» y todos sus movimientos?", isPresented: $confirmandoBorrado, titleVisibility: .visible) {

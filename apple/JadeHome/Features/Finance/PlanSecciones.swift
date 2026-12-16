@@ -24,6 +24,20 @@ struct PlanSecciones: View {
         VStack(alignment: .leading, spacing: JadeSpacing.md) {
             seccionPresupuestos
             seccionObjetivos
+            NavigationLink { SuscripcionesView() } label: {
+                JadeCard {
+                    HStack {
+                        Image(systemName: "arrow.triangle.2.circlepath").font(.jade(.title3)).foregroundStyle(JadeColor.text)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Suscripciones").font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text)
+                            Text("Renovaciones, pruebas y precios").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(JadeColor.textSecondary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
             NavigationLink { RecurrentesView() } label: {
                 JadeCard {
                     HStack {
