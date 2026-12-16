@@ -236,7 +236,7 @@ Más adelante se puede publicar una fuente privada de SideStore para actualizaci
 
 | Tema | Opciones | Cuándo decidir |
 |---|---|---|
-| Cifrado de extremo a extremo del espacio personal | Sí (máxima privacidad, cálculos solo en el iPhone) / No (cifrado de campos en servidor) | Antes de la fase 4 (finanzas) |
+| Cifrado de extremo a extremo del espacio personal | **Decidido el 2026-12-16: No** (cifrado de campos en servidor; ver PRIVACY §9) | ~~Antes de la fase 4~~ |
 | Widgets y Share Extension | Según el resultado de la fase 0 (ver más abajo) | Fin de la fase 0 |
 | Cuenta de desarrollador de pago | Solo si las limitaciones de la cuenta gratuita molestan | Cuando haga falta |
 

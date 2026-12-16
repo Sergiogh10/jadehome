@@ -122,9 +122,9 @@ La sección privada «Regalos pendientes de entregar» lista las reservas del us
 
 La clave de cifrado se guarda también fuera de Hostinger (en el gestor de contraseñas de Sergio). Sin ella, las copias de seguridad no sirven.
 
-## 9. Opción futura: cifrado de extremo a extremo del espacio personal
+## 9. Cifrado de extremo a extremo del espacio personal: descartado (2026-12-16)
 
-Pendiente de decidir antes de la fase 4. Si se activa:
+**Decisión de Sergio antes de la fase 4: NO se activa.** Las finanzas personales usan HTTPS, el filtro de ámbito en los repositorios y cifrado de campos en servidor (`_enc`, AES-256-GCM) para lo más sensible (IBAN). Motivos: el servidor puede calcular (presupuestos, patrimonio, recurrencias), la cuenta se puede recuperar si se pierde un móvil y no hay riesgo de perder datos por perder una clave. Se puede reabrir más adelante: el modelo ya lo permite. Si se activara:
 - Cada usuario genera en su iPhone una clave que no sale del dispositivo (con copia en el Llavero y una frase de recuperación).
 - Los registros `personal` se envían como `payload_enc` opaco; el servidor solo ve `id`, `owner_id`, `scope`, `version`, `server_seq` y fechas técnicas.
 - Los cálculos de finanzas personales se hacen solo en el iPhone.
