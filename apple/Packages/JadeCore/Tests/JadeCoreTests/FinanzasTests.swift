@@ -16,7 +16,7 @@ private func dia(_ s: String) -> Date { DiaCalendario.fecha(s)! }
 struct FinanzasSaldoTests {
     @Test("el saldo es saldo inicial + movimientos; transferencias mueven sin crear dinero")
     func saldos() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let nomina = try repo.crearCuenta(nombre: "Nómina", tipo: .checking, saldoInicial: Money(cents: 100_000))
         let ahorro = try repo.crearCuenta(nombre: "Ahorro", tipo: .savings, saldoInicial: Money(cents: 50_000))
         try repo.anotar(.income, importe: Money(cents: 200_000), en: nomina, fecha: dia("2026-12-01"))
@@ -31,7 +31,7 @@ struct FinanzasSaldoTests {
 
     @Test("las deudas se guardan en negativo y restan del patrimonio")
     func deudas() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let cuenta = try repo.crearCuenta(nombre: "Cuenta", tipo: .checking, saldoInicial: Money(cents: 500_000))
         let prestamo = try repo.crearCuenta(nombre: "Préstamo coche", tipo: .loan, saldoInicial: Money(cents: 100_000)) // el usuario escribe «1.000»
         #expect(prestamo.openingBalanceCents == -100_000)
@@ -45,7 +45,7 @@ struct FinanzasSaldoTests {
 
     @Test("un ajuste cuadra el saldo con la realidad, hacia arriba o hacia abajo, y no hace nada si ya cuadra")
     func ajustes() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let cuenta = try repo.crearCuenta(nombre: "Cartera", tipo: .cash, saldoInicial: Money(cents: 12_000))
         let sube = try repo.ajustarSaldo(de: cuenta, a: Money(cents: 15_000))
         #expect(sube?.adjustmentSign == "plus")
@@ -57,7 +57,7 @@ struct FinanzasSaldoTests {
 
     @Test("pendientes no cuentan; cuentas archivadas no suman ni admiten movimientos; el saldo a una fecha ignora lo posterior")
     func pendientesArchivadasYFechas() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let a = try repo.crearCuenta(nombre: "A", tipo: .checking, saldoInicial: Money(cents: 1_000))
         try repo.anotar(.expense, importe: Money(cents: 300), en: a, fecha: dia("2026-12-10"), pendiente: true)
         try repo.anotar(.income, importe: Money(cents: 500), en: a, fecha: dia("2026-12-20"))
@@ -71,7 +71,7 @@ struct FinanzasSaldoTests {
 
     @Test("validaciones: importe cero, misma cuenta, ámbitos distintos")
     func validaciones() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let a = try repo.crearCuenta(nombre: "A", tipo: .checking)
         let b = try repo.crearCuenta(nombre: "B", tipo: .checking)
         let comun = try repo.crearCuenta(nombre: "Común", tipo: .checking, ambito: .family)
@@ -84,7 +84,7 @@ struct FinanzasSaldoTests {
 
     @Test("los movimientos de una cuenta incluyen las transferencias recibidas; borrar la cuenta borra los dos lados")
     func movimientosYBorrado() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let a = try repo.crearCuenta(nombre: "A", tipo: .checking, saldoInicial: Money(cents: 10_000))
         let b = try repo.crearCuenta(nombre: "B", tipo: .savings)
         try repo.transferir(Money(cents: 1_000), de: a, a: b)
@@ -100,7 +100,7 @@ struct FinanzasSaldoTests {
 struct FinanzasResumenTests {
     @Test("el resumen del mes separa ingresos, gastos y aportaciones, y ignora transferencias y ajustes")
     func resumen() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let a = try repo.crearCuenta(nombre: "A", tipo: .checking, saldoInicial: Money(cents: 1_000_000))
         let b = try repo.crearCuenta(nombre: "B", tipo: .savings)
         try repo.anotar(.income, importe: Money(cents: 318_000), en: a, fecha: dia("2026-12-01"))
@@ -116,7 +116,7 @@ struct FinanzasResumenTests {
 
     @Test("categorías de partida una sola vez; el gasto por categoría suma las subcategorías en su padre")
     func categorias() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         try repo.prepararCategorias()
         try repo.prepararCategorias()
         let todas = try repo.categorias()
@@ -135,7 +135,7 @@ struct FinanzasResumenTests {
 
     @Test("borrar una categoría deja sus movimientos sin categoría y sube sus subcategorías")
     func borrarCategoria() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let padre = try repo.crearCategoria(nombre: "Padre", tipo: .expense)
         let hija = try repo.crearCategoria(nombre: "Hija", tipo: .expense, padre: padre)
         let a = try repo.crearCuenta(nombre: "A", tipo: .checking)
@@ -148,7 +148,7 @@ struct FinanzasResumenTests {
 
     @Test("sync: cuenta, categoría y movimiento viajan completos en su payload")
     func payload() throws {
-        let (repo, c, _) = try entorno(); _ = c
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }; let repo = ent.repo
         let a = try repo.crearCuenta(nombre: "Nómina", tipo: .checking, saldoInicial: Money(cents: 411_015), entidad: "Mi banco")
         let cat = try repo.crearCategoria(nombre: "Café", tipo: .expense)
         let m = try repo.anotar(.expense, importe: Money(cents: 250), en: a, categoria: cat, descripcion: "Café")
