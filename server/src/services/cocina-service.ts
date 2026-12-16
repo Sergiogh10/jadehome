@@ -42,6 +42,7 @@ export interface ResultadoGenerarCompra {
 }
 
 const DIAS_MAXIMOS = 31;
+const MAXIMO_COMPRA = 1_000_000;
 const norm = (u: string | null | undefined): string => (u ?? "").trim().toLowerCase();
 const redondear = (n: number): number => Math.round(n * 1000) / 1000;
 
@@ -164,7 +165,7 @@ export function crearServicioCocina({ db, ahora = () => new Date() }: { db: Db; 
         } else if (propios.some((d) => d.level === "available")) {
           falta = 0;
         }
-        falta = redondear(falta);
+        falta = Math.min(redondear(falta), MAXIMO_COMPRA); // tope por si alguien manda datos absurdos
         if (falta <= 0) continue;
 
         const abierto = abiertos.find((a) => a.productId === n.productId);

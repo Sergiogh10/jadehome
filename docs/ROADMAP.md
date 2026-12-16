@@ -104,11 +104,27 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 
 ## Fase 3 — Cocina
 
-- [ ] Recetario con ingredientes enlazados a productos, ajuste de comensales, fotos.
-- [ ] Menú semanal (lunes a domingo) con momentos configurables y disponibilidad de ingredientes según la despensa.
-- [ ] Comandos `generate_shopping_from_plan` y `cook_meal` (corrección de cantidades antes de descontar).
-- [ ] Modo cocina paso a paso con botones grandes, temporizadores y pantalla siempre encendida.
-- [ ] Bloque «Menú del día» en Inicio.
+Decisiones y plan en `docs/PHASE3_PLAN.md`.
+
+- [x] Recetario con ingredientes enlazados a productos, ajuste de comensales. *(2026-12-16)*
+  - *Hecho:* `recipes`, `recipe_ingredients` y `recipe_steps` (siempre familiares). Lista con búsqueda por nombre, categoría o ingrediente (sin tildes ni mayúsculas) y favoritas; ficha del lienzo `RecipeMobile` con valoración, tiempos, dificultad, comensales (escala las cantidades) y disponibilidad de cada ingrediente según la despensa (hay / queda poco / falta / sin comprobar); editor con ingredientes y pasos con temporizador opcional. Cada ingrediente se enlaza por nombre con el catálogo de productos y, si no existe, lo crea. «Añadir los N que faltan a la compra» resta lo que hay en casa (misma unidad) y no duplica.
+  - *Pendiente:* **fotos** (`cover_attachment_id`, `recipe_images`): dependen del módulo de archivos (`/files` sigue siendo un esqueleto); la ficha usa un icono. Reordenar ingredientes y pasos arrastrando; importar recetas (regla 7: no hay servicios externos).
+- [x] Menú semanal (lunes a domingo) con momentos configurables y disponibilidad de ingredientes según la despensa. *(2026-12-16)*
+  - *Hecho:* `meal_slots` y `meal_plan_entries`. Semana de lunes a domingo con navegación, momentos activables y propios (Desayuno apagado, Comida y Cena por defecto), receta o texto libre («Cena fuera»), comensales por comida, etiqueta «Faltan N» / «✓ En casa» / «Cocinada».
+  - *Pendiente:* arrastrar entre días (en móvil se elige el día desde el hueco, como indica el lienzo), vista de escritorio del lienzo `MealPlanDesktop` (Fase 9), borrar o reordenar momentos, enlazar «Cena fuera» con un plan en pareja (Fase 6). El servidor no impide dos comidas en el mismo hueco si dos iPhone lo crean a la vez; la app enseña la primera.
+- [x] Comandos `generate_shopping_from_plan` y `cook_meal` (corrección de cantidades antes de descontar). *(2026-12-16)*
+  - *Hecho:* ambos atómicos y con la familia bloqueada. `cook_meal` recibe las cantidades **ya corregidas** (la app propone ingredientes × comensales frente a la despensa y la persona ajusta), nunca deja la existencia por debajo de cero, es idempotente por comida, deja movimientos `cooked` con referencia a la comida, repone si algo queda agotado y escribe «ha cocinado…» en la actividad. `generate_shopping_from_plan` suma las comidas sin cocinar del rango (máximo 31 días), resta la despensa cuando puede comparar (misma unidad o nivel), salta los ingredientes sin producto enlazado y es idempotente (sube un artículo abierto a lo que falta, nunca lo baja ni lo duplica). 21 tests nuevos, incluidos los de otra familia y todo-o-nada.
+  - *Pendiente:* conversión entre unidades (g↔kg, ml↔l): hoy, con unidades distintas, no se descuenta ni se compra «a ojo».
+- [x] Modo cocina paso a paso con botones grandes, temporizadores y pantalla siempre encendida. *(2026-12-16)*
+  - *Hecho:* pantalla del lienzo `CookMode` (comensales, progreso, paso gigante, ingredientes del paso con cantidades escaladas, temporizador de un toque, «¡Listo! Descontar»). `isIdleTimerDisabled` mientras está abierto. Los temporizadores guardan la hora de fin (siguen bien con la pantalla apagada) y programan un aviso local genérico («Temporizador de cocina»), que no revela nada en la pantalla bloqueada. «Cocinar ahora» desde una receta la apunta en el hueco libre de hoy para poder descontar; si hoy no queda hueco, no pisa lo planificado.
+  - *Pendiente:* probar los avisos y la pantalla encendida en un iPhone real (el simulador no apaga la pantalla). Los ingredientes de cada paso salen de coincidir palabras del texto con los nombres (sin IA): un paso que no nombra ningún ingrediente no muestra chips.
+- [x] Bloque «Menú del día» en Inicio. *(Comida y Cena de hoy con su estado, «Añadir lo que falta a la compra» y enlace al menú; respeta el módulo «Despensa y recetas» y se puede ocultar y reordenar.)*
+
+**Estado de la fase 3 (2026-12-16):** todo funciona de extremo a extremo en local (servidor + simulador): receta → menú → «Faltan 2» → cocinar paso a paso con temporizador → corregir cantidades → despensa descontada y comida marcada. Tests: servidor 125 (13 archivos), JadeCore 81. **No está desplegado**: los commits de la fase siguen solo en local a la espera de aprobar el push. La migración `0005_fase3_cocina` se aplica sola al arrancar la API.
+
+**Revisión de seguridad de la fase 3 (manual, comandos atómicos y privacidad):**
+- Correcto: todo es familiar y toda consulta de los comandos filtra por `family_id`; `owner_id` y `family_id` salen del token; relaciones (receta, producto, momento) comprobadas dentro de la familia al sincronizar; los comandos bloquean la fila de la familia, son todo o nada y rechazan ids de otra familia con 403 sin revelar si existen; entradas validadas con Zod (cantidades acotadas, máximo 100 líneas, rango de 31 días); la compra generada se acota a un máximo por artículo; la actividad solo lleva el nombre de la receta y quién cocinó. No se toca ningún dato personal ni `gift_reservations`.
+- Aceptado (confianza entre los dos integrantes): cualquiera de los dos puede marcar una comida como cocinada o editarla por sync sin pasar por el comando (en ese caso no descuenta despensa).
 
 ## Fase 4 — Finanzas personales
 

@@ -681,7 +681,7 @@ components:
         enabled: { type: boolean }
     MealPlanEntryData:
       type: object
-      description: Lleva `recipeId` o `freeText` (al menos uno). `cookedAt` lo fija el comando `cook_meal`.
+      description: Lleva `recipeId` o `freeText` (al menos uno). `cookedAt` lo fija normalmente el comando `cook_meal`, que además descuenta de la despensa.
       required: [date, slotId, servings]
       properties:
         date: { type: string, format: date }
