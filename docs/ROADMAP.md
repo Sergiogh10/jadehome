@@ -76,6 +76,8 @@ Hecho además en el repositorio: monorepo con la estructura de `CLAUDE.md`, `doc
 ## Fase 2 — Lo de cada día
 
 - [ ] Lista de la compra: varias listas, supermercados, categorías, modo supermercado a una mano, marcar con un toque, quién añadió y quién compró, productos habituales, historial.
+  - *Hecho (2026-12-16):* sync por entidades, tablas `stores/products/shopping_lists/shopping_items`, listas, supermercado con orden de pasillos, categorías, marcar con un toque con quién lo cogió, habituales, modo supermercado (lienzo `ShopMobile`), probado de extremo a extremo en el simulador.
+  - *Pendiente:* pantalla de historial (el repositorio ya lo da), editor del orden de pasillos de un supermercado, edición de cantidad/precio de un artículo.
 - [ ] Despensa: ubicaciones, seguimiento exacto y simple, controles rápidos, caducidades, agotados, regla de reposición, escáner de código de barras (catálogo propio).
 - [ ] Comando `confirm_purchase` (despensa + gasto familiar básico, aunque las finanzas completas lleguen en la fase 5).
 - [ ] Tareas del hogar: asignación, turnos alternos, recurrencias, subtareas, vistas Hoy / Semana / Por persona / Por estancia.

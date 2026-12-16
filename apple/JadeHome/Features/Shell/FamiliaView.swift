@@ -1,0 +1,42 @@
+import JadeUI
+import SwiftUI
+
+/// Área Familia: lo que se comparte a diario. Cada módulo se añade aquí según su fase.
+struct FamiliaView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: JadeSpacing.md) {
+                HStack {
+                    Text("Familia").font(.custom(JadeFontFamily.bricolage, size: 34, relativeTo: .largeTitle).weight(.heavy)).foregroundStyle(JadeColor.text)
+                    Spacer()
+                    ScopeBadge(.family)
+                }
+                enlace("Compra", detalle: "Listas, supermercados y modo supermercado", simbolo: "cart.fill", color: JadeColor.lime) { ShoppingView() }
+            }
+            .padding(.horizontal, JadeSpacing.screenMargin)
+            .padding(.top, JadeSpacing.xl)
+            .padding(.bottom, 110)
+        }
+        .background(JadeColor.bg)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func enlace<D: View>(_ titulo: LocalizedStringKey, detalle: LocalizedStringKey, simbolo: String, color: Color, @ViewBuilder destino: () -> D) -> some View {
+        NavigationLink(destination: destino) {
+            JadeCard {
+                HStack(spacing: JadeSpacing.sm) {
+                    Image(systemName: simbolo).font(.system(size: 22, weight: .bold)).foregroundStyle(JadeColor.ink)
+                        .frame(width: 52, height: 52).background(color, in: RoundedRectangle(cornerRadius: JadeMetrics.radiusButton))
+                        .overlay { RoundedRectangle(cornerRadius: JadeMetrics.radiusButton).strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(titulo).font(.jade(.title3)).foregroundStyle(JadeColor.text)
+                        Text(detalle).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(JadeColor.textSecondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}

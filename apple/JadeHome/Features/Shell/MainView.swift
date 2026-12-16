@@ -48,7 +48,7 @@ struct MainView: View {
         switch a {
         case .inicio: HomeView()
         case .personal: AreaVaciaView(titulo: "Personal", simbolo: "lock.fill", mensaje: "Aquí vivirán tus cuentas, notas y regalos. Solo tú los verás.", ambito: .personal)
-        case .familia: AreaVaciaView(titulo: "Familia", simbolo: "person.2.fill", mensaje: "Aquí vivirán la compra, las tareas y los gastos comunes. Los veréis los dos.", ambito: .family)
+        case .familia: FamiliaView()
         case .hogar: AreaVaciaView(titulo: "Hogar", simbolo: "wrench.and.screwdriver.fill", mensaje: "Aquí vivirán la casa, el mantenimiento y Jade.", ambito: .family)
         case .viajes: AreaVaciaView(titulo: "Viajes", simbolo: "airplane", mensaje: "Aquí vivirán vuestros viajes, los parches y el mapa.", ambito: .family)
         }
