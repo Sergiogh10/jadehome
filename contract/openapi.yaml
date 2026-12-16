@@ -690,6 +690,54 @@ components:
         freeText: { type: [string, "null"], maxLength: 160 }
         servings: { type: integer, minimum: 1, maximum: 100 }
         cookedAt: { type: [string, "null"], format: date-time }
+    FinAccountData:
+      type: object
+      description: Personal o familiar. El saldo NO se guarda; se calcula en la app (saldo inicial + movimientos).
+      required: [scope, name, type, openingBalanceCents, isLiability, includeInNetWorth, archived, color, icon]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        type: { type: string, enum: [checking, cash, savings, investment, fund, deposit, loan, debt, other_asset] }
+        institution: { type: [string, "null"], maxLength: 80 }
+        openingBalanceCents: { type: integer, format: int64, description: Céntimos; puede ser negativo en una deuda. }
+        isLiability: { type: boolean }
+        includeInNetWorth: { type: boolean }
+        archived: { type: boolean }
+        color: { type: string, maxLength: 16 }
+        icon: { type: string, maxLength: 40 }
+    FinCategoryData:
+      type: object
+      description: Las categorías de cada ámbito son independientes; el padre debe tener el mismo ámbito.
+      required: [scope, name, kind, color, icon, isSystem]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        parentId: { type: [string, "null"], format: uuid }
+        kind: { type: string, enum: [income, expense] }
+        color: { type: string, maxLength: 16 }
+        icon: { type: string, maxLength: 40 }
+        isSystem: { type: boolean }
+    FinTransactionData:
+      type: object
+      description: |
+        `amountCents` es siempre positivo; el signo lo da `type` (y `adjustmentSign` en un ajuste). Una transferencia lleva
+        `transferAccountId` distinto de `accountId`; transferencias y ajustes no llevan categoría. Cuenta, destino y categoría
+        deben tener el mismo ámbito que el movimiento (403 si no). `family_contribution` solo en ámbito personal.
+      required: [scope, accountId, type, amountCents, date, isPending]
+      properties:
+        scope: { type: string, enum: [personal, family] }
+        accountId: { type: string, format: uuid }
+        type: { type: string, enum: [income, expense, transfer, adjustment, family_contribution] }
+        amountCents: { type: integer, format: int64, minimum: 0 }
+        adjustmentSign: { type: [string, "null"], enum: [plus, minus, null] }
+        date: { type: string, format: date }
+        categoryId: { type: [string, "null"], format: uuid }
+        description: { type: [string, "null"], maxLength: 160 }
+        notes: { type: [string, "null"], maxLength: 1000 }
+        transferAccountId: { type: [string, "null"], format: uuid }
+        recurringRuleId: { type: [string, "null"], format: uuid }
+        familyContributionId: { type: [string, "null"], format: uuid }
+        isPending: { type: boolean }
     SyncEntity:
       type: string
       maxLength: 40
@@ -701,7 +749,8 @@ components:
         `task_lists` → `TaskListData`; `tasks` → `TaskData`; `task_completions` → `TaskCompletionData`;
         `pets` → `PetData`; `pet_events` → `PetEventData`; `pet_schedules` → `PetScheduleData`;
         `recipes` → `RecipeData`; `recipe_ingredients` → `RecipeIngredientData`; `recipe_steps` → `RecipeStepData`;
-        `meal_slots` → `MealSlotData`; `meal_plan_entries` → `MealPlanEntryData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `meal_slots` → `MealSlotData`; `meal_plan_entries` → `MealPlanEntryData`;
+        `fin_accounts` → `FinAccountData`; `fin_categories` → `FinCategoryData`; `fin_transactions` → `FinTransactionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:

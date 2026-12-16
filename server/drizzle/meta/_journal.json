@@ -43,6 +43,13 @@
       "when": 1797405629316,
       "tag": "0005_fase3_cocina",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1797407167850,
+      "tag": "0006_fase4_finanzas",
+      "breakpoints": true
     }
   ]
 }

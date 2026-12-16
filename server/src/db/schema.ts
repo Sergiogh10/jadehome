@@ -465,3 +465,69 @@ export const mealPlanEntries = mysqlTable(
   },
   (t) => [index("meal_plan_family_seq").on(t.familyId, t.serverSeq), index("meal_plan_date").on(t.familyId, t.date)],
 );
+
+// ---------------------------------------------------------------------------------------------
+// Fase 4A — Finanzas (docs/DATA_MODEL.md §3, docs/PHASE4_PLAN.md). `scope` lo elige cada registro;
+// en la fase 4 la app solo crea personales. El saldo NO se guarda: se calcula en el cliente.
+// ---------------------------------------------------------------------------------------------
+const ambitoElegible = () => mysqlEnum("scope", ["personal", "family"]).notNull();
+const centimos = (nombre: string) => bigint(nombre, { mode: "number" });
+
+export const finAccounts = mysqlTable(
+  "fin_accounts",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    name: varchar("name", { length: 80 }).notNull(),
+    type: mysqlEnum("type", ["checking", "cash", "savings", "investment", "fund", "deposit", "loan", "debt", "other_asset"]).notNull(),
+    institution: varchar("institution", { length: 80 }),
+    openingBalanceCents: centimos("opening_balance_cents").notNull(),
+    isLiability: boolean("is_liability").notNull().default(false),
+    includeInNetWorth: boolean("include_in_net_worth").notNull().default(true),
+    archived: boolean("archived").notNull().default(false),
+    color: varchar("color", { length: 16 }).notNull(),
+    icon: varchar("icon", { length: 40 }).notNull(),
+  },
+  (t) => [index("fin_accounts_family_seq").on(t.familyId, t.serverSeq), index("fin_accounts_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const finCategories = mysqlTable(
+  "fin_categories",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    name: varchar("name", { length: 60 }).notNull(),
+    parentId: uuid("parent_id"),
+    kind: mysqlEnum("kind", ["income", "expense"]).notNull(),
+    color: varchar("color", { length: 16 }).notNull(),
+    icon: varchar("icon", { length: 40 }).notNull(),
+    isSystem: boolean("is_system").notNull().default(false),
+  },
+  (t) => [index("fin_categories_family_seq").on(t.familyId, t.serverSeq), index("fin_categories_owner_scope").on(t.ownerId, t.scope)],
+);
+
+export const finTransactions = mysqlTable(
+  "fin_transactions",
+  {
+    ...sincronizable(),
+    scope: ambitoElegible(),
+    accountId: uuid("account_id").notNull(),
+    type: mysqlEnum("type", ["income", "expense", "transfer", "adjustment", "family_contribution"]).notNull(),
+    /** Siempre positivo; el signo lo da `type` (en un ajuste, `adjustmentSign`). */
+    amountCents: centimos("amount_cents").notNull(),
+    adjustmentSign: mysqlEnum("adjustment_sign", ["plus", "minus"]),
+    date: date("date", { mode: "string" }).notNull(),
+    categoryId: uuid("category_id"),
+    description: varchar("description", { length: 160 }),
+    notes: varchar("notes", { length: 1000 }),
+    transferAccountId: uuid("transfer_account_id"),
+    recurringRuleId: uuid("recurring_rule_id"),
+    familyContributionId: uuid("family_contribution_id"),
+    isPending: boolean("is_pending").notNull().default(false),
+  },
+  (t) => [
+    index("fin_tx_family_seq").on(t.familyId, t.serverSeq),
+    index("fin_tx_owner_scope").on(t.ownerId, t.scope),
+    index("fin_tx_account_date").on(t.accountId, t.date),
+  ],
+);
