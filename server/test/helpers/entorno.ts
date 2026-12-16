@@ -12,7 +12,7 @@ export const CABECERA = { "x-jh-client": CLIENT_KEY };
 export const CLAVE = "una-contraseña-larga-123";
 
 const TABLAS = [
-  "activity_events", "sync_revocations", "sync_sequence", "tags",
+  "activity_events", "sync_revocations", "sync_sequence", "tags", "stores", "products", "shopping_lists", "shopping_items",
   "refresh_tokens", "invitations", "family_members", "families", "users",
 ];
 
@@ -65,7 +65,20 @@ export function crearEntorno(opciones: { limiteAuth?: number } = {}) {
     return { sergio, helena, recoveryHelena, recoverySergio };
   }
 
-  return { app, db, pool, servicio, limpiar, login, crearPareja, cerrar: async () => { await app.close(); await close(); } };
+  /** Una familia ajena (una sola persona) para probar el aislamiento entre familias. */
+  async function crearOtraFamilia(): Promise<Usuario> {
+    const { hashClave } = await import("../../src/auth/password.js");
+    const { uuidv7 } = await import("../../src/lib/uuid.js");
+    const userId = uuidv7();
+    const familyId = uuidv7();
+    const hash = await hashClave(CLAVE, COSTE);
+    await pool.query("INSERT INTO users (id, email, password_hash, display_name, created_at) VALUES (?, 'intrusa@example.com', ?, 'Intrusa', UTC_TIMESTAMP(3))", [userId, hash]);
+    await pool.query("INSERT INTO families (id, name, created_by, created_at) VALUES (?, 'Otra casa', ?, UTC_TIMESTAMP(3))", [familyId, userId]);
+    await pool.query("INSERT INTO family_members (family_id, user_id, role, color, joined_at) VALUES (?, ?, 'owner', '#000', UTC_TIMESTAMP(3))", [familyId, userId]);
+    return login("intrusa@example.com");
+  }
+
+  return { app, db, pool, servicio, limpiar, login, crearPareja, crearOtraFamilia, cerrar: async () => { await app.close(); await close(); } };
 }
 
 export type Entorno = ReturnType<typeof crearEntorno>;

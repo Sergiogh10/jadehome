@@ -1,11 +1,14 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   char,
   date,
   datetime,
+  decimal,
   index,
   int,
+  json,
   mysqlEnum,
   mysqlTable,
   primaryKey,
@@ -135,4 +138,75 @@ export const activityEvents = mysqlTable(
     createdAt: fecha("created_at").notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (t) => [index("activity_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+// ---------------------------------------------------------------------------------------------
+// Fase 2 — Lo de cada día. Compra y despensa son SIEMPRE familiares (docs/DATA_MODEL.md §6): la columna
+// `scope` existe para que el filtro de ámbito sea el mismo en todas las tablas, pero su valor es fijo.
+// ---------------------------------------------------------------------------------------------
+const ambitoFamiliar = () => mysqlEnum("scope", ["personal", "family"]).notNull().default("family");
+
+export const stores = mysqlTable(
+  "stores",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 80 }).notNull(),
+    color: varchar("color", { length: 16 }).notNull(),
+    /** Orden de categorías = orden de pasillos de ese supermercado. */
+    categoryOrder: json("category_order").$type<string[]>().notNull(),
+  },
+  (t) => [index("stores_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const products = mysqlTable(
+  "products",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 120 }).notNull(),
+    brand: varchar("brand", { length: 80 }),
+    barcode: varchar("barcode", { length: 32 }),
+    category: varchar("category", { length: 40 }),
+    defaultUnit: varchar("default_unit", { length: 16 }),
+    tracking: mysqlEnum("tracking", ["exact", "simple"]).notNull().default("simple"),
+    minQuantity: decimal("min_quantity", { precision: 12, scale: 3, mode: "number" }),
+    usualPriceCents: bigint("usual_price_cents", { mode: "number" }),
+    defaultLocationId: uuid("default_location_id"),
+    autoRestock: boolean("auto_restock").notNull().default(false),
+  },
+  (t) => [index("products_family_seq").on(t.familyId, t.serverSeq), index("products_barcode").on(t.familyId, t.barcode)],
+);
+
+export const shoppingLists = mysqlTable(
+  "shopping_lists",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    name: varchar("name", { length: 80 }).notNull(),
+    storeId: uuid("store_id"),
+    status: mysqlEnum("status", ["active", "archived"]).notNull().default("active"),
+    archivedAt: fecha("archived_at"),
+  },
+  (t) => [index("shopping_lists_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const shoppingItems = mysqlTable(
+  "shopping_items",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    listId: uuid("list_id").notNull(),
+    productId: uuid("product_id"),
+    name: varchar("name", { length: 120 }).notNull(),
+    quantity: decimal("quantity", { precision: 12, scale: 3, mode: "number" }),
+    unit: varchar("unit", { length: 16 }),
+    category: varchar("category", { length: 40 }),
+    notes: varchar("notes", { length: 255 }),
+    priceCents: bigint("price_cents", { mode: "number" }),
+    checkedBy: uuid("checked_by"),
+    checkedAt: fecha("checked_at"),
+    position: int("position").notNull().default(0),
+  },
+  (t) => [index("shopping_items_family_seq").on(t.familyId, t.serverSeq), index("shopping_items_list").on(t.listId)],
 );

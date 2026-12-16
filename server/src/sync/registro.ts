@@ -2,6 +2,7 @@ import { z } from "zod";
 import { tags } from "../db/schema.js";
 import { definirEntidad } from "./entidades.js";
 import type { EntidadSync } from "./entidades.js";
+import { articulos, listas, productos, tiendas } from "./compra.js";
 
 // Registro de entidades que viajan por /sync. Para añadir una entidad nueva: tabla en db/schema.ts,
 // una entrada aquí y su esquema en contract/openapi.yaml.
@@ -22,7 +23,7 @@ const etiquetas = definirEntidad({
   descripcion: (d) => `la etiqueta «${d.name}»`,
 });
 
-export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([[etiquetas.nombre, etiquetas]]);
+export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([etiquetas, tiendas, productos, listas, articulos].map((e) => [e.nombre, e] as const));
 
 export function entidadPorNombre(nombre: string): EntidadSync | undefined {
   return ENTIDADES.get(nombre);

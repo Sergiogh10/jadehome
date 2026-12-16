@@ -393,13 +393,60 @@ components:
       maxLength: 40
       description: |
         Tipo de registro. El servidor rechaza con 400 los que no conoce. Cada tipo tiene su esquema de `data`:
-        `tags` → `TagData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `tags` → `TagData`; `stores` → `StoreData`; `products` → `ProductData`; `shopping_lists` → `ShoppingListData`;
+        `shopping_items` → `ShoppingItemData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
+        Quién añadió un artículo es el `ownerId` del registro.
     SyncData:
       type: object
       additionalProperties: true
       description: |
         Contenido del registro; su forma depende de `entity` y el servidor la valida con el esquema de ese tipo.
         Los esquemas `*Data` de este documento son la referencia de cada tipo.
+    StoreData:
+      type: object
+      required: [name, color, categoryOrder]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        color: { type: string, maxLength: 16 }
+        categoryOrder: { type: array, maxItems: 60, items: { type: string, maxLength: 40 }, description: Orden de pasillos. }
+    ProductData:
+      type: object
+      required: [name, tracking, autoRestock]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        brand: { type: [string, "null"], maxLength: 80 }
+        barcode: { type: [string, "null"], maxLength: 32, description: Catálogo propio; sin APIs externas. }
+        category: { type: [string, "null"], maxLength: 40 }
+        defaultUnit: { type: [string, "null"], maxLength: 16 }
+        tracking: { type: string, enum: [exact, simple] }
+        minQuantity: { type: [number, "null"], minimum: 0 }
+        usualPriceCents: { type: [integer, "null"], format: int64, minimum: 0 }
+        defaultLocationId: { type: [string, "null"], format: uuid }
+        autoRestock: { type: boolean }
+    ShoppingListData:
+      type: object
+      required: [name, status]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        storeId: { type: [string, "null"], format: uuid }
+        status: { type: string, enum: [active, archived] }
+        archivedAt: { type: [string, "null"], format: date-time }
+    ShoppingItemData:
+      type: object
+      required: [listId, name, position]
+      properties:
+        listId: { type: string, format: uuid }
+        productId: { type: [string, "null"], format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        quantity: { type: [number, "null"], minimum: 0 }
+        unit: { type: [string, "null"], maxLength: 16 }
+        category: { type: [string, "null"], maxLength: 40 }
+        notes: { type: [string, "null"], maxLength: 255 }
+        priceCents: { type: [integer, "null"], format: int64, minimum: 0 }
+        checkedBy: { type: [string, "null"], format: uuid, description: Quién lo compró; debe ser de la familia. }
+        checkedAt: { type: [string, "null"], format: date-time }
+        position: { type: integer, minimum: 0 }
     TagData:
       type: object
       required: [name, color, scope]
