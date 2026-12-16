@@ -114,6 +114,14 @@ describe("sync: lo básico", () => {
     expect((await push(sergio, [crear("no-uuid", "x", "family")])).statusCode).toBe(400);
     expect((await push(sergio, [crear(uuidv7(), "", "family")])).statusCode).toBe(400);
   });
+
+  it("un tipo de registro desconocido da 400 y no escribe nada del resto del lote", async () => {
+    const { sergio } = await e.crearPareja();
+    const id = uuidv7();
+    const res = await push(sergio, [crear(id, "Valida", "family"), { entity: "inventada", id: uuidv7(), op: "upsert", baseVersion: 0, data: { a: 1 } }]);
+    expect(res.statusCode).toBe(400);
+    expect((await pull(sergio)).changes).toHaveLength(0);
+  });
 });
 
 describe("privacidad (docs/PRIVACY.md §3): tags", () => {

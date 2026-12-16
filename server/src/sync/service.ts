@@ -3,23 +3,19 @@ import { peticionNoValida, prohibido } from "../lib/errors.js";
 import { uuidv7 } from "../lib/uuid.js";
 import * as auth from "../repos/auth-repo.js";
 import * as repo from "../repos/sync-repo.js";
+import type { EntidadSync, FilaEntidad, Json, Scope } from "./entidades.js";
+import { ENTIDADES } from "./registro.js";
 
-export type Scope = "personal" | "family";
-export interface TagData {
-  name: string;
-  color: string;
-  scope: Scope;
-}
 export interface Cambio {
-  entity: "tags";
+  entity: string;
   id: string;
   op: "upsert" | "delete";
   baseVersion: number;
-  data?: TagData | undefined;
+  data?: unknown;
 }
 
 export interface Registro {
-  entity: "tags";
+  entity: string;
   id: string;
   version: number;
   serverSeq: number;
@@ -27,12 +23,12 @@ export interface Registro {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
-  data: TagData;
+  data: Json;
 }
 
-export function aRegistro(f: repo.TagFila): Registro {
+export function aRegistro(entity: string, f: FilaEntidad): Registro {
   return {
-    entity: "tags",
+    entity,
     id: f.id,
     version: f.version,
     serverSeq: f.serverSeq,
@@ -40,7 +36,7 @@ export function aRegistro(f: repo.TagFila): Registro {
     createdAt: f.createdAt.toISOString(),
     updatedAt: f.updatedAt.toISOString(),
     deletedAt: f.deletedAt ? f.deletedAt.toISOString() : null,
-    data: { name: f.name, color: f.color, scope: f.scope },
+    data: f.data,
   };
 }
 
@@ -48,6 +44,18 @@ export function aRegistro(f: repo.TagFila): Registro {
 function esDuplicado(e: unknown): boolean {
   const err = e as { errno?: number; cause?: { errno?: number } } | null;
   return err?.errno === 1062 || err?.cause?.errno === 1062;
+}
+
+function entidad(nombre: string): EntidadSync {
+  const e = ENTIDADES.get(nombre);
+  if (!e) throw peticionNoValida(`Tipo de registro desconocido: ${nombre.slice(0, 40)}.`);
+  return e;
+}
+
+/** Ámbito de un registro nuevo o editado: fijo para la entidad, o el que pida el cliente. */
+function ambitoDe(ent: EntidadSync, data: Json): Scope {
+  if (ent.scopeFijo) return ent.scopeFijo;
+  return data["scope"] === "family" ? "family" : "personal";
 }
 
 export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ahora?: () => Date }) {
@@ -60,16 +68,16 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
       if (!actor) throw prohibido();
       const miembros = await auth.miembrosDeFamilia(tx, viewer.familyId);
       const otros = miembros.filter((m) => m.userId !== viewer.userId);
-      const applied: Array<{ entity: "tags"; id: string; version: number; serverSeq: number }> = [];
-      const conflicts: Array<{ entity: "tags"; id: string; server: Registro }> = [];
+      const applied: Array<{ entity: string; id: string; version: number; serverSeq: number }> = [];
+      const conflicts: Array<{ entity: string; id: string; server: Registro }> = [];
 
-      const evento = async (accion: string, texto: string, entityId: string) => {
+      const evento = async (ent: EntidadSync, accion: string, texto: string, entityId: string) => {
         await repo.insertarActividad(tx, {
           id: uuidv7(),
           familyId: viewer.familyId,
           actorId: viewer.userId,
           action: accion,
-          entity: "tags",
+          entity: ent.nombre,
           entityId,
           summary: `${actor.displayName} ${texto}`.slice(0, 255),
           serverSeq: await repo.siguienteSeq(tx),
@@ -77,34 +85,32 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
       };
 
       for (const c of cambios) {
-        if (c.op === "upsert" && !c.data) throw peticionNoValida("Falta `data` en un cambio de tipo upsert.");
+        const ent = entidad(c.entity);
+        if (c.op === "upsert" && c.data === undefined) throw peticionNoValida("Falta `data` en un cambio de tipo upsert.");
         const t = ahora();
-        const f = await repo.tagParaEscribir(tx, viewer.familyId, c.id);
+        const f = await ent.leerParaEscribir(tx, viewer.familyId, c.id);
 
         if (!f) {
           if (c.op === "delete") continue; // nada que borrar
-          const data = c.data as TagData;
+          const data = ent.parsear(c.data);
+          const scope = ambitoDe(ent, data);
+          await ent.validarRelaciones?.(tx, viewer, data);
           const seq = await repo.siguienteSeq(tx);
           try {
             // `owner_id` y `family_id` salen siempre del token; nunca del cliente.
-            await repo.insertarTag(tx, {
-              id: c.id,
-              familyId: viewer.familyId,
-              ownerId: viewer.userId,
-              scope: data.scope,
-              name: data.name,
-              color: data.color,
-              version: 1,
-              serverSeq: seq,
-              createdAt: t,
-              updatedAt: t,
-            });
+            await ent.insertar(
+              tx,
+              { id: c.id, familyId: viewer.familyId, ownerId: viewer.userId, scope, version: 1, serverSeq: seq, createdAt: t, updatedAt: t },
+              data,
+            );
           } catch (e) {
             if (esDuplicado(e)) throw prohibido(); // el id existe en otra familia
             throw e;
           }
-          applied.push({ entity: "tags", id: c.id, version: 1, serverSeq: seq });
-          if (data.scope === "family") await evento("created", `ha creado la etiqueta «${data.name}»`, c.id);
+          applied.push({ entity: ent.nombre, id: c.id, version: 1, serverSeq: seq });
+          if (scope === "family" && ent.actividad !== "nunca") {
+            await evento(ent, "created", `ha creado ${ent.descripcion(data)}`, c.id);
+          }
           continue;
         }
 
@@ -112,50 +118,47 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
         if (f.scope === "personal" && f.ownerId !== viewer.userId) throw prohibido();
 
         if (f.deletedAt) {
-          if (c.op === "delete") applied.push({ entity: "tags", id: f.id, version: f.version, serverSeq: f.serverSeq });
-          else conflicts.push({ entity: "tags", id: f.id, server: aRegistro(f) });
+          if (c.op === "delete") applied.push({ entity: ent.nombre, id: f.id, version: f.version, serverSeq: f.serverSeq });
+          else conflicts.push({ entity: ent.nombre, id: f.id, server: aRegistro(ent.nombre, f) });
           continue;
         }
         if (c.baseVersion !== f.version) {
-          conflicts.push({ entity: "tags", id: f.id, server: aRegistro(f) });
+          conflicts.push({ entity: ent.nombre, id: f.id, server: aRegistro(ent.nombre, f) });
           continue;
         }
 
         const seq = await repo.siguienteSeq(tx);
         if (c.op === "delete") {
-          await repo.actualizarTag(tx, f.id, { deletedAt: t, updatedAt: t, version: f.version + 1, serverSeq: seq });
-          applied.push({ entity: "tags", id: f.id, version: f.version + 1, serverSeq: seq });
-          if (f.scope === "family") await evento("deleted", `ha borrado la etiqueta «${f.name}»`, f.id);
+          await ent.actualizar(tx, f.id, { deletedAt: t, updatedAt: t, version: f.version + 1, serverSeq: seq });
+          applied.push({ entity: ent.nombre, id: f.id, version: f.version + 1, serverSeq: seq });
+          if (f.scope === "family" && ent.actividad === "siempre") {
+            await evento(ent, "deleted", `ha borrado ${ent.descripcion(f.data)}`, f.id);
+          }
           continue;
         }
 
-        const data = c.data as TagData;
-        if (data.scope !== f.scope && f.ownerId !== viewer.userId) throw prohibido(); // solo el dueño cambia el ámbito
-        await repo.actualizarTag(tx, f.id, {
-          name: data.name,
-          color: data.color,
-          scope: data.scope,
-          updatedAt: t,
-          version: f.version + 1,
-          serverSeq: seq,
-        });
-        applied.push({ entity: "tags", id: f.id, version: f.version + 1, serverSeq: seq });
+        const data = ent.parsear(c.data);
+        const scope = ambitoDe(ent, data);
+        if (scope !== f.scope && f.ownerId !== viewer.userId) throw prohibido(); // solo el dueño cambia el ámbito
+        await ent.validarRelaciones?.(tx, viewer, data);
+        await ent.actualizar(tx, f.id, { scope, updatedAt: t, version: f.version + 1, serverSeq: seq }, data);
+        applied.push({ entity: ent.nombre, id: f.id, version: f.version + 1, serverSeq: seq });
 
-        if (f.scope === "family" && data.scope === "personal") {
+        if (f.scope === "family" && scope === "personal") {
           // El otro integrante deja de poder ver el registro: se le avisa en el siguiente pull.
           for (const o of otros) {
             await repo.insertarRevocacion(tx, {
               id: uuidv7(),
               familyId: viewer.familyId,
               userId: o.userId,
-              entity: "tags",
+              entity: ent.nombre,
               entityId: f.id,
               serverSeq: await repo.siguienteSeq(tx),
             });
           }
-        } else if (data.scope === "family") {
+        } else if (scope === "family" && ent.actividad === "siempre") {
           const nuevo = f.scope === "personal";
-          await evento(nuevo ? "created" : "updated", `${nuevo ? "ha creado" : "ha editado"} la etiqueta «${data.name}»`, f.id);
+          await evento(ent, nuevo ? "created" : "updated", `${nuevo ? "ha creado" : "ha editado"} ${ent.descripcion(data)}`, f.id);
         }
       }
       return { applied, conflicts };
@@ -163,18 +166,18 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
   }
 
   async function pull(viewer: Viewer, since: number, limit: number) {
-    const [t, r, a] = await Promise.all([
-      repo.tagsDesde(db, viewer, since, limit + 1),
+    const [porEntidad, r, a] = await Promise.all([
+      Promise.all([...ENTIDADES.values()].map(async (e) => (await e.desde(db, viewer, since, limit + 1)).map((f) => aRegistro(e.nombre, f)))),
       repo.revocacionesDesde(db, viewer, since, limit + 1),
       repo.actividadDesde(db, viewer, since, limit + 1),
     ]);
     type Item =
       | { seq: number; tipo: "c"; v: Registro }
-      | { seq: number; tipo: "r"; v: { entity: "tags"; id: string } }
+      | { seq: number; tipo: "r"; v: { entity: string; id: string } }
       | { seq: number; tipo: "a"; v: repo.EventoFila };
     const todos: Item[] = [
-      ...t.map((f): Item => ({ seq: f.serverSeq, tipo: "c", v: aRegistro(f) })),
-      ...r.map((f): Item => ({ seq: f.serverSeq, tipo: "r", v: { entity: "tags", id: f.entityId } })),
+      ...porEntidad.flat().map((v): Item => ({ seq: v.serverSeq, tipo: "c", v })),
+      ...r.map((f): Item => ({ seq: f.serverSeq, tipo: "r", v: { entity: f.entity, id: f.entityId } })),
       ...a.map((f): Item => ({ seq: f.serverSeq, tipo: "a", v: f })),
     ].sort((x, y) => x.seq - y.seq);
     const pagina = todos.slice(0, limit);

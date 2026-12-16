@@ -388,6 +388,18 @@ components:
     Scope:
       type: string
       enum: [personal, family]
+    SyncEntity:
+      type: string
+      maxLength: 40
+      description: |
+        Tipo de registro. El servidor rechaza con 400 los que no conoce. Cada tipo tiene su esquema de `data`:
+        `tags` → `TagData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+    SyncData:
+      type: object
+      additionalProperties: true
+      description: |
+        Contenido del registro; su forma depende de `entity` y el servidor la valida con el esquema de ese tipo.
+        Los esquemas `*Data` de este documento son la referencia de cada tipo.
     TagData:
       type: object
       required: [name, color, scope]
@@ -397,10 +409,10 @@ components:
         scope: { $ref: "#/components/schemas/Scope" }
     SyncRecord:
       type: object
-      description: Registro sincronizable. `entity` indica el tipo; hoy solo `tags`.
+      description: Registro sincronizable. `entity` indica el tipo y fija la forma de `data` (ver `SyncEntity`).
       required: [entity, id, version, serverSeq, ownerId, createdAt, updatedAt, data]
       properties:
-        entity: { type: string, enum: [tags] }
+        entity: { $ref: "#/components/schemas/SyncEntity" }
         id: { type: string, format: uuid }
         version: { type: integer }
         serverSeq: { type: integer, format: int64 }
@@ -408,19 +420,19 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         deletedAt: { type: [string, "null"], format: date-time }
-        data: { $ref: "#/components/schemas/TagData" }
+        data: { $ref: "#/components/schemas/SyncData" }
     SyncChange:
       type: object
       required: [entity, id, op]
       properties:
-        entity: { type: string, enum: [tags] }
+        entity: { $ref: "#/components/schemas/SyncEntity" }
         id: { type: string, format: uuid }
         op: { type: string, enum: [upsert, delete] }
         baseVersion:
           type: integer
           minimum: 0
           description: Versión sobre la que se editó (0 si es nuevo). Obligatoria en upsert y delete.
-        data: { $ref: "#/components/schemas/TagData" }
+        data: { $ref: "#/components/schemas/SyncData" }
     PushRequest:
       type: object
       required: [changes]
@@ -433,7 +445,7 @@ components:
       type: object
       required: [entity, id, version, serverSeq]
       properties:
-        entity: { type: string, enum: [tags] }
+        entity: { $ref: "#/components/schemas/SyncEntity" }
         id: { type: string, format: uuid }
         version: { type: integer }
         serverSeq: { type: integer, format: int64 }
@@ -441,7 +453,7 @@ components:
       type: object
       required: [entity, id, server]
       properties:
-        entity: { type: string, enum: [tags] }
+        entity: { $ref: "#/components/schemas/SyncEntity" }
         id: { type: string, format: uuid }
         server: { $ref: "#/components/schemas/SyncRecord" }
     PushResponse:
@@ -458,7 +470,7 @@ components:
       type: object
       required: [entity, id]
       properties:
-        entity: { type: string, enum: [tags] }
+        entity: { $ref: "#/components/schemas/SyncEntity" }
         id: { type: string, format: uuid }
     ActivityEvent:
       type: object

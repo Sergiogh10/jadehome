@@ -29,21 +29,16 @@ export const actualizarMeSchema = z.object({ displayName: z.string().trim().min(
 
 export const idParamSchema = z.object({ id: z.uuid() });
 
-export const tagDataSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  color: z.string().trim().min(1).max(16),
-  scope: z.enum(["personal", "family"]),
-});
-
 export const pushSchema = z.object({
   changes: z
     .array(
       z.object({
-        entity: z.enum(["tags"]),
+        entity: z.string().min(1).max(40),
         id: z.uuid(),
         op: z.enum(["upsert", "delete"]),
         baseVersion: z.number().int().min(0),
-        data: tagDataSchema.optional(),
+        // El `data` de cada entidad se valida en el servicio con su propio esquema (sync/registro.ts).
+        data: z.unknown().optional(),
       }),
     )
     .max(200),

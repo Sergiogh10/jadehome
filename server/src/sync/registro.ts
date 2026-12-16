@@ -1,0 +1,29 @@
+import { z } from "zod";
+import { tags } from "../db/schema.js";
+import { definirEntidad } from "./entidades.js";
+import type { EntidadSync } from "./entidades.js";
+
+// Registro de entidades que viajan por /sync. Para añadir una entidad nueva: tabla en db/schema.ts,
+// una entrada aquí y su esquema en contract/openapi.yaml.
+
+const tagData = z.object({
+  name: z.string().trim().min(1).max(80),
+  color: z.string().trim().min(1).max(16),
+  scope: z.enum(["personal", "family"]),
+});
+
+const etiquetas = definirEntidad({
+  nombre: "tags",
+  tabla: tags,
+  scopeFijo: null,
+  schema: tagData,
+  aColumnas: (d) => ({ name: d.name, color: d.color }),
+  aDatos: (f) => ({ name: String(f["name"]), color: String(f["color"]), scope: f["scope"] === "family" ? ("family" as const) : ("personal" as const) }),
+  descripcion: (d) => `la etiqueta «${d.name}»`,
+});
+
+export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([[etiquetas.nombre, etiquetas]]);
+
+export function entidadPorNombre(nombre: string): EntidadSync | undefined {
+  return ENTIDADES.get(nombre);
+}
