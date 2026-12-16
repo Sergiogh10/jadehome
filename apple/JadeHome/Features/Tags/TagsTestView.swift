@@ -64,7 +64,7 @@ struct TagsTestView: View {
             if tag.hasConflict, let servidor = tag.conflictServerCopy {
                 ConflictBanner(
                     title: "La otra persona también cambió «\(tag.name)»",
-                    mine: tag.name, theirs: servidor.data.name,
+                    mine: tag.name, theirs: servidor.data["name"]?.stringValue ?? "",
                     keepMine: { Task { await model.resolverConflicto(tag.id, conservarMia: true) } },
                     useTheirs: { Task { await model.resolverConflicto(tag.id, conservarMia: false) } }
                 )

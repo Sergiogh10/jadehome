@@ -38,9 +38,21 @@ public final class Tag {
         get { ScopeKind(rawValue: scopeRaw) ?? .personal }
         set { scopeRaw = newValue.rawValue }
     }
-    public var hasConflict: Bool { conflictData != nil }
-    public var conflictServerCopy: SyncRecordDTO? {
-        conflictData.flatMap { try? SyncCoding.decoder.decode(SyncRecordDTO.self, from: $0) }
+}
+
+extension Tag: SyncableRecord {
+    public static var entityName: String { "tags" }
+    public static func predicate(id: UUID) -> Predicate<Tag> { #Predicate<Tag> { $0.id == id } }
+    public static func blank(id: UUID, ownerId: UUID, createdAt: Date) -> Tag {
+        Tag(id: id, ownerId: ownerId, scope: .personal, name: "", color: "", now: createdAt)
+    }
+    public func syncPayload() -> JSONObject {
+        ["name": .string(name), "color": .string(color), "scope": .string(scopeRaw)]
+    }
+    public func applyPayload(_ data: JSONObject) {
+        name = data["name"]?.stringValue ?? name
+        color = data["color"]?.stringValue ?? color
+        scopeRaw = data["scope"]?.stringValue ?? scopeRaw
     }
 }
 

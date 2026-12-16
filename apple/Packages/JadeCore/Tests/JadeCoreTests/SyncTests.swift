@@ -9,7 +9,7 @@ private final class ServidorFalso: SyncTransport, @unchecked Sendable {
     var registros: [UUID: SyncRecordDTO] = [:]
     var seq: Int64 = 0
     var pendientesParaPull: [SyncRecordDTO] = []
-    var revocados: [UUID] = []
+    var revocados: [RevokedDTO] = []
     var fallo: SyncError?
     var pushes: [[SyncChangeDTO]] = []
     let yo: UUID
@@ -25,7 +25,7 @@ private final class ServidorFalso: SyncTransport, @unchecked Sendable {
                 let actual = registros[c.id]
                 if (actual?.version ?? 0) != c.baseVersion { conflicts.append(actual!); continue }
                 seq += 1
-                var r = actual ?? SyncRecordDTO(id: c.id, version: 0, serverSeq: 0, ownerId: yo, createdAt: .now, updatedAt: .now, data: c.data ?? TagPayload(name: "", color: "", scope: .personal))
+                var r = actual ?? SyncRecordDTO(id: c.id, version: 0, serverSeq: 0, ownerId: yo, createdAt: .now, updatedAt: .now, data: c.data ?? [:])
                 r.version += 1; r.serverSeq = seq; r.updatedAt = .now
                 if c.op == .delete { r.deletedAt = .now } else if let d = c.data { r.data = d }
                 registros[c.id] = r
@@ -63,7 +63,7 @@ private struct Entorno {
     }
 
     func ajeno(_ nombre: String, version: Int = 1, seq: Int64, scope: ScopeKind = .family, id: UUID = .v7(), dueño: UUID = .v7()) -> SyncRecordDTO {
-        SyncRecordDTO(id: id, version: version, serverSeq: seq, ownerId: dueño, createdAt: .now, updatedAt: .now, data: TagPayload(name: nombre, color: "#fff", scope: scope))
+        SyncRecordDTO(id: id, version: version, serverSeq: seq, ownerId: dueño, createdAt: .now, updatedAt: .now, data: ["name": .string(nombre), "color": .string("#fff"), "scope": .string(scope.rawValue)])
     }
     /// El contexto principal recibe lo guardado por el motor (otro contexto) un instante después.
     func sincronizar() async throws -> SyncReport {
@@ -98,7 +98,7 @@ struct SyncTests {
         #expect(try e.repo.pendingCount() == 0)
         let guardada = try e.etiquetas()[0]
         #expect(guardada.version == 1 && !guardada.pendingSync && guardada.serverSeq == 1)
-        #expect(e.servidor.registros[tag.id]?.data.name == "Cocina")
+        #expect(e.servidor.registros[tag.id]?.data["name"]?.stringValue == "Cocina")
     }
 
     @Test("Varias ediciones antes de enviar se convierten en un solo cambio")
@@ -109,7 +109,7 @@ struct SyncTests {
         try e.repo.update(tag, name: "C", color: "#000", scope: .personal)
         _ = try await e.sincronizar()
         #expect(e.servidor.pushes.count == 1 && e.servidor.pushes[0].count == 1)
-        #expect(e.servidor.registros[tag.id]?.data.name == "C")
+        #expect(e.servidor.registros[tag.id]?.data["name"]?.stringValue == "C")
     }
 
     @Test("Borrar algo que nunca se envió no deja rastro; borrar algo enviado envía una baja")
@@ -177,7 +177,7 @@ struct SyncTests {
         e.servidor.pendientesParaPull = [e.ajeno("Compartida", seq: 1, id: id)]
         _ = try await e.sincronizar()
         #expect(try e.etiquetas().count == 1)
-        e.servidor.revocados = [id]
+        e.servidor.revocados = [RevokedDTO(id: id)]
         e.servidor.pendientesParaPull = [e.ajeno("otra", seq: 2)]
         let informe = try await e.sincronizar()
         #expect(informe.revoked == 1)
@@ -198,7 +198,7 @@ struct SyncTests {
         let tras = try e.fresca(tag.id)
         #expect(tras.name == "Mía")
         #expect(tras.hasConflict)
-        #expect(tras.conflictServerCopy?.data.name == "Suya")
+        #expect(tras.conflictServerCopy?.data["name"]?.stringValue == "Suya")
     }
 
     @Test("Resolver «La suya» descarta mi cambio; «La mía» lo reenvía sobre la versión del servidor")
@@ -217,7 +217,7 @@ struct SyncTests {
         #expect(try !e.fresca(id).hasConflict)
         #expect(try e.fresca(id).version == 2)
         _ = try await e.sincronizar()
-        #expect(e.servidor.registros[id]?.data.name == "Mía")
+        #expect(e.servidor.registros[id]?.data["name"]?.stringValue == "Mía")
         #expect(e.servidor.registros[id]?.version == 3)
 
         // Segunda vuelta: ahora elegimos la suya.

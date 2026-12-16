@@ -162,15 +162,15 @@ struct APIGateway: SyncTransport {
         do {
             let cambios: [Components.Schemas.SyncChange] = changes.map { c in
                 .init(
-                    entity: .tags, id: c.id.uuidString.lowercased(), op: c.op == .upsert ? .upsert : .delete, baseVersion: c.baseVersion,
-                    data: c.data.map { .init(name: $0.name, color: $0.color, scope: $0.scope == .personal ? .personal : .family) }
+                    entity: c.entity, id: c.id.uuidString.lowercased(), op: c.op == .upsert ? .upsert : .delete, baseVersion: c.baseVersion,
+                    data: c.data.flatMap(Self.aContenedor)
                 )
             }
             switch try await client.syncPush(.init(body: .json(.init(changes: cambios)))) {
             case .ok(let ok):
                 let r = try ok.body.json
                 return PushResultDTO(
-                    applied: r.applied.compactMap { a in UUID(uuidString: a.id).map { AppliedDTO(id: $0, version: a.version, serverSeq: a.serverSeq) } },
+                    applied: r.applied.compactMap { a in UUID(uuidString: a.id).map { AppliedDTO(entity: a.entity, id: $0, version: a.version, serverSeq: a.serverSeq) } },
                     conflicts: r.conflicts.compactMap { Self.registro($0.server) }
                 )
             case .forbidden: throw SyncError.forbidden
@@ -188,7 +188,7 @@ struct APIGateway: SyncTransport {
                 return PullResultDTO(
                     changes: r.changes.compactMap(Self.registro),
                     activity: r.activity.compactMap { a in UUID(uuidString: a.id).map { ActivityDTO(id: $0, summary: a.summary, createdAt: a.createdAt) } },
-                    revoked: r.revoked.compactMap { UUID(uuidString: $0.id) },
+                    revoked: r.revoked.compactMap { rv in UUID(uuidString: rv.id).map { RevokedDTO(entity: rv.entity, id: $0) } },
                     next: r.next,
                     hasMore: r.hasMore
                 )
@@ -199,11 +199,22 @@ struct APIGateway: SyncTransport {
     }
 
     private static func registro(_ r: Components.Schemas.SyncRecord) -> SyncRecordDTO? {
-        guard let id = UUID(uuidString: r.id), let dueño = UUID(uuidString: r.ownerId) else { return nil }
+        guard let id = UUID(uuidString: r.id), let dueño = UUID(uuidString: r.ownerId), let data = deContenedor(r.data) else { return nil }
         return SyncRecordDTO(
-            id: id, version: r.version, serverSeq: r.serverSeq, ownerId: dueño, createdAt: r.createdAt, updatedAt: r.updatedAt,
-            deletedAt: r.deletedAt, data: TagPayload(name: r.data.name, color: r.data.color, scope: r.data.scope == .personal ? .personal : .family)
+            entity: r.entity, id: id, version: r.version, serverSeq: r.serverSeq, ownerId: dueño, createdAt: r.createdAt, updatedAt: r.updatedAt,
+            deletedAt: r.deletedAt, data: data
         )
+    }
+
+    /// El `data` genérico del contrato (objeto libre) ↔ `JSONObject` de JadeCore, pasando por JSON.
+    private static func aContenedor(_ o: JSONObject) -> Components.Schemas.SyncData? {
+        guard let datos = try? JSONEncoder().encode(o) else { return nil }
+        return try? JSONDecoder().decode(Components.Schemas.SyncData.self, from: datos)
+    }
+
+    private static func deContenedor(_ c: Components.Schemas.SyncData) -> JSONObject? {
+        guard let datos = try? JSONEncoder().encode(c) else { return nil }
+        return try? JSONDecoder().decode(JSONObject.self, from: datos)
     }
 
     private static func errorDeSync(_ error: any Error) -> SyncError {
