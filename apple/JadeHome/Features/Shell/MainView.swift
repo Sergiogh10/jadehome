@@ -27,19 +27,18 @@ struct MainView: View {
     private var items: [JadeTabItem<Area>] { Area.allCases.map { JadeTabItem(id: $0, symbol: $0.simbolo, label: $0.titulo) } }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            ForEach(Area.allCases) { a in
-                NavigationStack { contenido(a).destinosFinanzas() }
-                    .opacity(a == area ? 1 : 0)
-                    .allowsHitTesting(a == area)
-                    .accessibilityHidden(a != area)
-            }
-            VStack(spacing: 0) {
-                if model.sinConexion { OfflineBanner(pendingChanges: model.pendientes).transition(.move(edge: .top)) }
-                Spacer()
+        // El aviso va encima y empuja las pantallas hacia abajo: nunca tapa la cabecera.
+        VStack(spacing: 0) {
+            if model.sinConexion { OfflineBanner(pendingChanges: model.pendientes).transition(.move(edge: .top)) }
+            ZStack(alignment: .bottom) {
+                ForEach(Area.allCases) { a in
+                    NavigationStack { contenido(a).destinosFinanzas() }
+                        .opacity(a == area ? 1 : 0)
+                        .allowsHitTesting(a == area)
+                        .accessibilityHidden(a != area)
+                }
                 JadeTabBar(items: items, selection: $area)
             }
-            .allowsHitTesting(true)
         }
         .animation(.easeOut(duration: 0.2), value: model.sinConexion)
     }
