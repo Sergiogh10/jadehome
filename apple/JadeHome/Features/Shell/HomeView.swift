@@ -96,7 +96,7 @@ struct HomeView: View {
         let patrimonio = Finanzas.patrimonio(cuentas: activas, movimientos: movsFin, valoraciones: valsFin, hasta: DiaCalendario.texto(.now))
         let resumen = Finanzas.resumen(movimientos: movsFin, mes: Finanzas.mes(.now))
         let proxima = Suscripciones.proximas(subsFin, limite: 1).first
-        return NavigationLink { PersonalView() } label: {
+        return NavigationLink(value: RutaFinanzas.personal) {
             JadeCard(fill: JadeColor.dataPanel) {
                 VStack(alignment: .leading, spacing: JadeSpacing.xs) {
                     HStack { Text("Mis finanzas").font(.jade(.label)); Spacer(); ScopeBadge(.personal) }

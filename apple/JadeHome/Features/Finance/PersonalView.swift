@@ -161,7 +161,7 @@ struct PersonalView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: JadeSpacing.sm) {
                     ForEach(cuentas) { c in
-                        NavigationLink { CuentaView(cuenta: c) } label: { tarjetaCuenta(c) }.buttonStyle(.plain)
+                        NavigationLink(value: RutaFinanzas.cuenta(c)) { tarjetaCuenta(c) }.buttonStyle(.plain)
                     }
                 }
                 .padding(.bottom, 8)
@@ -189,7 +189,7 @@ struct PersonalView: View {
             HStack {
                 Text("Últimos movimientos").font(.jade(.title2)).foregroundStyle(JadeColor.text)
                 Spacer()
-                if movimientos.count > 8 { NavigationLink("Ver todos") { MovimientosView(cuenta: nil) }.font(.jade(.label)).foregroundStyle(JadeColor.jadeDeep) }
+                if movimientos.count > 8 { NavigationLink("Ver todos", value: RutaFinanzas.movimientos(.personal)).font(.jade(.label)).foregroundStyle(JadeColor.jadeDeep) }
             }
             if movimientos.isEmpty {
                 Text("Todavía no has anotado ningún gasto ni ingreso.").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary)

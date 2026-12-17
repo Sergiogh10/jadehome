@@ -11,7 +11,8 @@ struct FamiliaView: View {
                     Spacer()
                     ScopeBadge(.family)
                 }
-                enlace("Dinero común", detalle: "Aportaciones, fijos de la casa y objetivos", simbolo: "eurosign.circle.fill", color: JadeColor.petrol) { DineroComunView() }
+                NavigationLink(value: RutaFinanzas.dineroComun) { ficha("Dinero común", detalle: "Aportaciones, fijos de la casa y objetivos", simbolo: "eurosign.circle.fill", color: JadeColor.petrol) }
+                    .buttonStyle(.plain)
                 enlace("Deseos", detalle: "Lo que os apetece tener y vivir", simbolo: "gift.fill", color: JadeColor.rose) { DeseosView() }
                 enlace("Planes", detalle: "Ideas para los dos y «¿Qué hacemos hoy?»", simbolo: "dice.fill", color: JadeColor.sun) { PlanesView() }
                 enlace("Compra", detalle: "Listas, supermercados y modo supermercado", simbolo: "cart.fill", color: JadeColor.lime) { ShoppingView() }
@@ -30,21 +31,23 @@ struct FamiliaView: View {
     }
 
     private func enlace<D: View>(_ titulo: LocalizedStringKey, detalle: LocalizedStringKey, simbolo: String, color: Color, @ViewBuilder destino: () -> D) -> some View {
-        NavigationLink(destination: destino) {
-            JadeCard {
-                HStack(spacing: JadeSpacing.sm) {
-                    Image(systemName: simbolo).font(.system(size: 22, weight: .bold)).foregroundStyle(JadeColor.ink)
-                        .frame(width: 52, height: 52).background(color, in: RoundedRectangle(cornerRadius: JadeMetrics.radiusButton))
-                        .overlay { RoundedRectangle(cornerRadius: JadeMetrics.radiusButton).strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(titulo).font(.jade(.title3)).foregroundStyle(JadeColor.text)
-                        Text(detalle).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(JadeColor.textSecondary)
+        NavigationLink(destination: destino) { ficha(titulo, detalle: detalle, simbolo: simbolo, color: color) }
+        .buttonStyle(.plain)
+    }
+
+    private func ficha(_ titulo: LocalizedStringKey, detalle: LocalizedStringKey, simbolo: String, color: Color) -> some View {
+        JadeCard {
+            HStack(spacing: JadeSpacing.sm) {
+                Image(systemName: simbolo).font(.system(size: 22, weight: .bold)).foregroundStyle(JadeColor.ink)
+                    .frame(width: 52, height: 52).background(color, in: RoundedRectangle(cornerRadius: JadeMetrics.radiusButton))
+                    .overlay { RoundedRectangle(cornerRadius: JadeMetrics.radiusButton).strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titulo).font(.jade(.title3)).foregroundStyle(JadeColor.text)
+                    Text(detalle).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
                 }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(JadeColor.textSecondary)
             }
         }
-        .buttonStyle(.plain)
     }
 }

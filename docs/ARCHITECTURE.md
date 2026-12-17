@@ -63,6 +63,7 @@ Las pantallas viven en el target de la app, agrupadas por área: `Features/Home`
 
 - Barra inferior flotante propia (no `TabView` estándar) con cinco destinos: **Inicio, Personal, Familia, Hogar, Viajes**.
 - Un `NavigationStack` por pestaña. Hojas (`sheet`) para creación rápida y formularios.
+- Las pantallas de dinero se navegan **por valor** (`RutaFinanzas` + `destinosFinanzas()` en la raíz de cada pestaña). Con `NavigationLink { Pantalla() }` desde una pantalla ya apilada, «Dinero común» entraba en un bucle de `body` y la app se congelaba. No mezclar ambos estilos en la misma cadena: la pantalla siguiente se apila por debajo.
 - Botón global de creación rápida (gasto, producto, tarea, deseo, plan, documento, recordatorio).
 - Accesos globales en la cabecera: buscador, recordatorios, perfil/ajustes.
 - Enlaces internos con el esquema `jadehome://` para saltar entre módulos relacionados y desde notificaciones.

@@ -140,7 +140,7 @@ struct DineroComunView: View {
             JadeCard {
                 VStack(spacing: 0) {
                     ForEach(cuentas) { c in
-                        NavigationLink { CuentaView(cuenta: c) } label: { fila(c.name, detalle: String(localized: c.type.esDeuda ? "Se debe" : "Saldo"), importe: saldo(c), simbolo: c.icon) }.buttonStyle(.plain)
+                        NavigationLink(value: RutaFinanzas.cuenta(c)) { fila(c.name, detalle: String(localized: c.type.esDeuda ? "Se debe" : "Saldo"), importe: saldo(c), simbolo: c.icon) }.buttonStyle(.plain)
                     }
                 }
             }
@@ -218,7 +218,7 @@ struct DineroComunView: View {
             HStack {
                 Text("Últimos movimientos").font(.jade(.title2)).foregroundStyle(JadeColor.text)
                 Spacer()
-                if movimientos.count > 8 { NavigationLink("Ver todos") { MovimientosView(cuenta: nil, ambito: .family) }.font(.jade(.label)).foregroundStyle(JadeColor.jadeDeep) }
+                if movimientos.count > 8 { NavigationLink("Ver todos", value: RutaFinanzas.movimientos(.family)).font(.jade(.label)).foregroundStyle(JadeColor.jadeDeep) }
             }
             if movimientos.isEmpty {
                 Text("Todavía no hay gastos comunes anotados.").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary)

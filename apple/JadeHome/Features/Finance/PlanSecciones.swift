@@ -27,7 +27,7 @@ struct PlanSecciones: View {
         VStack(alignment: .leading, spacing: JadeSpacing.md) {
             seccionPresupuestos
             seccionObjetivos
-            NavigationLink { SuscripcionesView(ambito: ambito) } label: {
+            NavigationLink(value: RutaFinanzas.suscripciones(ambito)) {
                 JadeCard {
                     HStack {
                         Image(systemName: "arrow.triangle.2.circlepath").font(.jade(.title3)).foregroundStyle(JadeColor.text)
@@ -41,7 +41,7 @@ struct PlanSecciones: View {
                 }
             }
             .buttonStyle(.plain)
-            NavigationLink { RecurrentesView(ambito: ambito) } label: {
+            NavigationLink(value: RutaFinanzas.recurrentes(ambito)) {
                 JadeCard {
                     HStack {
                         Image(systemName: "repeat").font(.jade(.title3)).foregroundStyle(JadeColor.text)

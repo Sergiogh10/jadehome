@@ -29,7 +29,7 @@ struct MainView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             ForEach(Area.allCases) { a in
-                NavigationStack { contenido(a) }
+                NavigationStack { contenido(a).destinosFinanzas() }
                     .opacity(a == area ? 1 : 0)
                     .allowsHitTesting(a == area)
                     .accessibilityHidden(a != area)
