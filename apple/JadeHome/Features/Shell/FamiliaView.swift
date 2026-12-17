@@ -12,6 +12,8 @@ struct FamiliaView: View {
                     ScopeBadge(.family)
                 }
                 enlace("Dinero común", detalle: "Aportaciones, fijos de la casa y objetivos", simbolo: "eurosign.circle.fill", color: JadeColor.petrol) { DineroComunView() }
+                enlace("Deseos", detalle: "Lo que os apetece tener y vivir", simbolo: "gift.fill", color: JadeColor.rose) { DeseosView() }
+                enlace("Planes", detalle: "Ideas para los dos y «¿Qué hacemos hoy?»", simbolo: "dice.fill", color: JadeColor.sun) { PlanesView() }
                 enlace("Compra", detalle: "Listas, supermercados y modo supermercado", simbolo: "cart.fill", color: JadeColor.lime) { ShoppingView() }
                 enlace("Despensa", detalle: "Qué hay en casa, caducidades y agotados", simbolo: "cabinet.fill", color: JadeColor.sand) { PantryView() }
                 enlace("Recetas", detalle: "Tu recetario con ingredientes y pasos", simbolo: "fork.knife", color: JadeColor.terracotta) { RecipesView() }

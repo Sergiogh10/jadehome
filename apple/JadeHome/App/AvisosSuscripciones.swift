@@ -3,12 +3,12 @@ import JadeCore
 import SwiftData
 import UserNotifications
 
-/// Puente con las notificaciones de iOS. Solo ve (y solo quita) los avisos de suscripciones:
+/// Puente con las notificaciones de iOS. Solo ve (y solo quita) los avisos de suscripciones y de regalos:
 /// los temporizadores de cocina y lo demás no se tocan.
 struct CentroAvisosSuscripciones: LocalNotificationScheduling {
     func pendingIdentifiers() async -> Set<String> {
         let pendientes = await UNUserNotificationCenter.current().pendingNotificationRequests()
-        return Set(pendientes.map(\.identifier).filter { $0.hasPrefix(Suscripciones.prefijoAviso) })
+        return Set(pendientes.map(\.identifier).filter { $0.hasPrefix(Suscripciones.prefijoAviso) || $0.hasPrefix(Regalos.prefijoAviso) })
     }
 
     func schedule(_ item: ReminderItem) async throws {
@@ -26,12 +26,15 @@ struct CentroAvisosSuscripciones: LocalNotificationScheduling {
 }
 
 extension AppModel {
-    /// Deja programados los avisos de renovación según lo que hay en este iPhone. No pide permiso: eso se hace al crear una suscripción.
+    /// Deja programados los avisos de renovación y de entrega de regalos según lo que hay en este iPhone. No pide permiso: eso se hace al crear una suscripción.
     func reprogramarAvisos() async {
         let subs = (try? container.mainContext.fetch(FetchDescriptor<Subscription>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []
         // Texto genérico a propósito: en la pantalla bloqueada no sale ni el nombre ni el importe (docs/PRIVACY.md).
         let avisos = Suscripciones.recordatorios(subs, titulo: String(localized: "JadeHome"), cuerpo: String(localized: "Tienes una renovación próxima. Ábrela para verla."))
-        try? await ReminderScheduler(center: CentroAvisosSuscripciones()).reconcile(avisos)
+        let reservas = (try? container.mainContext.fetch(FetchDescriptor<GiftReservation>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []
+        // El de un regalo no dice siquiera que es un regalo.
+        let regalos = Regalos.recordatorios(reservas, titulo: String(localized: "JadeHome"), cuerpo: String(localized: "Tienes un recordatorio para mañana. Ábrela para verlo."))
+        try? await ReminderScheduler(center: CentroAvisosSuscripciones()).reconcile(avisos + regalos)
     }
 
     func quitarAvisos() async {

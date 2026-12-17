@@ -10,6 +10,8 @@ struct CrearRapidoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var eleccion: Eleccion?
     @State private var producto = false
+    @State private var deseo = false
+    @State private var plan = false
     @State private var gasto = false
     @State private var importe = ""
     @State private var cuentaGasto: FinAccount?
@@ -34,11 +36,15 @@ struct CrearRapidoSheet: View {
                 if model.ajustes.activeModules.contains(.finanzas) {
                     opcion("Gasto", "Apúntalo en tus finanzas", "eurosign.circle", JadeColor.sand) { prepararGasto() }
                 }
+                opcion("Deseo", "Algo que te apetece tener o vivir", "gift", JadeColor.rose) { deseo = true }
+                opcion("Plan", "Una idea para hacer juntos", "dice", JadeColor.sun) { plan = true }
                 opcion("Tarea", "Tuya o de la casa, con fecha y repetición", "checklist", JadeColor.petrol) { eleccion = .tarea; dismiss() }
             }
             Spacer()
         }
-        .padding(JadeSpacing.screenMargin).background(JadeColor.bg).presentationDetents(gasto ? [.large] : [.medium])
+        .padding(JadeSpacing.screenMargin).background(JadeColor.bg).presentationDetents(gasto || !producto ? [.large] : [.medium])
+        .sheet(isPresented: $deseo, onDismiss: { dismiss() }) { DeseoSheet() }
+        .sheet(isPresented: $plan, onDismiss: { dismiss() }) { PlanSheet() }
     }
 
     private func opcion(_ t: LocalizedStringKey, _ d: LocalizedStringKey, _ simbolo: String, _ color: Color, _ accion: @escaping () -> Void) -> some View {

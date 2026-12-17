@@ -162,11 +162,20 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
 
 ## Fase 6 — Deseos, regalos y planes
 
-- [ ] Lista de deseos de cada uno (productos y experiencias) en cuadrícula, lista y detalle.
-- [ ] Regalos secretos completos con todos los tests de `docs/PRIVACY.md` §4.
-- [ ] Sección privada «Regalos pendientes de entregar».
-- [ ] Planes en pareja con favoritos, coincidencias, colecciones, filtros y «¿Qué hacemos hoy?» con la animación del dado.
-- [ ] Creación rápida de deseo y plan.
+- [x] Lista de deseos de cada uno (productos y experiencias) en cuadrícula, lista y detalle. *(2026-12-17)*
+  - *Pendiente:* fotos (necesitan `/files`, que aún no existe); las tarjetas llevan un símbolo por tipo.
+- [x] Regalos secretos completos con todos los tests de `docs/PRIVACY.md` §4. *(2026-12-17)*
+  - *Pendiente:* apuntar el precio real como gasto desde el regalo (hoy se guarda solo en la reserva, así que no puede acabar en las finanzas comunes).
+- [x] Sección privada «Regalos pendientes de entregar». *(2026-12-17; aparece solo junto a la lista de la otra persona. Aviso local la víspera a las 20:00, con texto que no menciona regalos.)*
+- [x] Planes en pareja con favoritos, coincidencias, colecciones, filtros y «¿Qué hacemos hoy?» con la animación del dado. *(2026-12-17)*
+  - *Pendiente:* enlazar «Cena fuera» del menú con un plan; enlace web en el formulario del plan.
+- [x] Creación rápida de deseo y plan. *(2026-12-17, desde el «+» de Inicio.)*
+
+**Estado de la fase 6 (2026-12-17):** probado en el simulador contra la API local: ver el deseo de la otra persona, reservarlo en secreto, verlo en pendientes, lista de planes y dado. **No probado a mano:** formularios de deseo y plan (el simulador no escribe texto), seguimiento del regalo, colecciones y entrega de avisos. **No desplegado:** la migración `0010_fase6_deseos` se aplica al arrancar la API; el servidor debe desplegarse antes de instalar la app nueva.
+
+**Revisión de seguridad de la fase 6 (manual, privacidad de regalos):**
+- Correcto: `gift_reservations` tiene ámbito personal fijado por el servidor y sin actividad; el destinatario no la recibe por sync, no puede leerla, editarla ni borrarla (403), y reservar no cambia el deseo (ni su versión). No se puede reservar un deseo propio ni de otra familia. Solo la persona dueña edita su deseo y su favorito. Los enlaces solo admiten `http`/`https`. Los avisos usan texto genérico y se borran al cerrar sesión, junto con los datos locales.
+- A tener en cuenta: la protección de la reserva en el iPhone de quien regala es la de la app (Face ID); quien use ese iPhone desbloqueado la ve.
 
 ## Fase 7 — Viajes y pasaporte
 
