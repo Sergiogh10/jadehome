@@ -218,6 +218,38 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /files/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: uploadFile
+      summary: Sube una foto familiar. Repetir la subida del mismo id es inocuo.
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+      responses:
+        "204": { description: Guardada }
+        "400": { description: No es un JPEG }
+        "401": { description: Sin sesión }
+        "403": { description: El id es de otra persona }
+        "413": { description: Más de 8 MB }
+        "503": { description: El servidor no tiene carpeta de archivos }
+    get:
+      operationId: downloadFile
+      responses:
+        "200":
+          description: La foto
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "401": { description: Sin sesión }
+        "404": { description: No existe o no la puedes ver }
+
   /commands/confirm_purchase:
     post:
       operationId: confirmPurchase
@@ -848,6 +880,14 @@ components:
         description: { type: [string, "null"], maxLength: 1000 }
         addedOn: { type: string, format: date }
         obtained: { type: boolean, description: Ya lo tiene. }
+    WishImageData:
+      type: object
+      description: Foto de un deseo. Siempre familiar. Solo la persona dueña del deseo puede ponerla o quitarla.
+      required: [wishId, attachmentId, position]
+      properties:
+        wishId: { type: string, format: uuid }
+        attachmentId: { type: string, format: uuid, description: "Id usado en PUT /files/{id}." }
+        position: { type: integer, minimum: 0, maximum: 20 }
     GiftReservationData:
       type: object
       description: |

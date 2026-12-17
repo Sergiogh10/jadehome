@@ -777,3 +777,25 @@ export const planCollectionItems = mysqlTable(
   { ...sincronizable(), scope: ambitoFamiliar(), collectionId: uuid("collection_id").notNull(), planId: uuid("plan_id").notNull() },
   (t) => [index("plan_coll_items_family_seq").on(t.familyId, t.serverSeq)],
 );
+
+/** Fotos (docs/DATA_MODEL.md §2). No viaja por sync: la app solo conoce el id a través del registro que la usa. */
+export const attachments = mysqlTable(
+  "attachments",
+  {
+    id: uuid("id").primaryKey(),
+    familyId: uuid("family_id").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull(),
+    mime: varchar("mime", { length: 60 }).notNull(),
+    sizeBytes: int("size_bytes").notNull(),
+    storageKey: varchar("storage_key", { length: 120 }).notNull(),
+    createdAt: datetime("created_at", { fsp: 3 }).notNull(),
+  },
+  (t) => [index("attachments_family").on(t.familyId)],
+);
+
+export const wishImages = mysqlTable(
+  "wish_images",
+  { ...sincronizable(), scope: ambitoFamiliar(), wishId: uuid("wish_id").notNull(), attachmentId: uuid("attachment_id").notNull(), position: int("position").notNull() },
+  (t) => [index("wish_images_family_seq").on(t.familyId, t.serverSeq)],
+);

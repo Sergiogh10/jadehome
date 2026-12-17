@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { giftReservations, planCollectionItems, planCollections, planFavorites, plans, wishes } from "../db/schema.js";
+import { attachments, giftReservations, planCollectionItems, planCollections, planFavorites, plans, wishImages, wishes } from "../db/schema.js";
 import type { Ejecutor, Viewer } from "../db/types.js";
 import { prohibido } from "../lib/errors.js";
 import { exigirEnFamilia } from "./compra.js";
@@ -84,6 +84,25 @@ export const reservas = definirEntidad({
   descripcion: () => "un regalo",
   async validarRelaciones(tx, v, d) {
     await exigirDeseoAjeno(tx, v, d.wishId);
+  },
+});
+
+export const fotosDeseo = definirEntidad({
+  nombre: "wish_images",
+  tabla: wishImages,
+  scopeFijo: "family",
+  actividad: "nunca",
+  soloDuenoEdita: true,
+  schema: z.object({ wishId: z.uuid(), attachmentId: z.uuid(), position: z.number().int().min(0).max(20) }),
+  aColumnas: (d) => ({ wishId: d.wishId, attachmentId: d.attachmentId, position: d.position }),
+  aDatos: (f) => ({ wishId: String(f["wishId"]), attachmentId: String(f["attachmentId"]), position: Number(f["position"]) }),
+  descripcion: () => "una foto",
+  async validarRelaciones(tx, v, d) {
+    // Solo se ponen fotos en deseos propios, y solo fotos subidas por una misma (o aún sin subir).
+    const [w] = await tx.select({ ownerId: wishes.ownerId }).from(wishes).where(and(eq(wishes.id, d.wishId), eq(wishes.familyId, v.familyId))).limit(1);
+    if (!w || w.ownerId !== v.userId) throw prohibido();
+    const [a] = await tx.select({ ownerId: attachments.ownerId, familyId: attachments.familyId }).from(attachments).where(eq(attachments.id, d.attachmentId)).limit(1);
+    if (a && (a.familyId !== v.familyId || a.ownerId !== v.userId)) throw prohibido();
   },
 });
 

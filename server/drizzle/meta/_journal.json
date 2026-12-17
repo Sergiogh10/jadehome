@@ -78,6 +78,13 @@
       "when": 1797520798937,
       "tag": "0010_fase6_deseos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1797521456588,
+      "tag": "0011_fase6_fotos",
+      "breakpoints": true
     }
   ]
 }

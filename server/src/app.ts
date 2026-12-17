@@ -5,6 +5,8 @@ import rateLimit from "@fastify/rate-limit";
 import { ZodError } from "zod";
 import type { Db } from "./db/types.js";
 import { ErrorApi } from "./lib/errors.js";
+import { crearServicioArchivos } from "./files/files-service.js";
+import { registrarArchivos } from "./routes/files.js";
 import type { Env } from "./lib/env.js";
 import { registrarAuth } from "./routes/auth.js";
 import { registrarComandos } from "./routes/commands.js";
@@ -87,6 +89,8 @@ export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 
   const sync = crearServicioSync({ db });
   const compra = crearServicioCompra({ db });
   const cocina = crearServicioCocina({ db });
+  // En local, si no se dice otra cosa, las fotos van a `server/.files`. En producción hace falta FILES_DIR.
+  const archivos = crearServicioArchivos({ db, directorio: env.FILES_DIR ?? (env.NODE_ENV === "production" ? undefined : ".files") });
   // El límite de peticiones se registra antes que las rutas que lo usan.
   void app.register(async (api) => {
     await api.register(rateLimit, {
@@ -97,6 +101,7 @@ export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 
     registrarMe(api, auth, env.JWT_SECRET);
     registrarSync(api, auth, sync, env.JWT_SECRET);
     registrarComandos(api, auth, compra, cocina, env.JWT_SECRET);
+    registrarArchivos(api, auth, archivos, env.JWT_SECRET);
   });
 
   app.setNotFoundHandler((_request, reply) => reply.code(404).send(NO_ENCONTRADO));

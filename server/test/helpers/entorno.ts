@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../../src/app.js";
 import { createDb } from "../../src/db/client.js";
@@ -12,7 +15,7 @@ export const CABECERA = { "x-jh-client": CLIENT_KEY };
 export const CLAVE = "una-contraseña-larga-123";
 
 const TABLAS = [
-  "activity_events", "sync_revocations", "sync_sequence", "tags", "stores", "products", "shopping_lists", "shopping_items", "pantry_locations", "pantry_items", "pantry_movements", "purchases", "rooms", "task_lists", "tasks", "task_completions", "pets", "pet_events", "pet_schedules", "recipes", "recipe_ingredients", "recipe_steps", "meal_slots", "meal_plan_entries", "fin_accounts", "fin_categories", "fin_transactions", "fin_recurring_rules", "fin_budgets", "fin_goals", "fin_goal_contributions", "fin_valuations", "subscriptions", "subscription_price_history", "fam_contributions", "fam_liabilities_meta", "fam_insurances", "fam_utilities", "wishes", "gift_reservations", "plans", "plan_favorites", "plan_collections", "plan_collection_items",
+  "activity_events", "sync_revocations", "sync_sequence", "tags", "stores", "products", "shopping_lists", "shopping_items", "pantry_locations", "pantry_items", "pantry_movements", "purchases", "rooms", "task_lists", "tasks", "task_completions", "pets", "pet_events", "pet_schedules", "recipes", "recipe_ingredients", "recipe_steps", "meal_slots", "meal_plan_entries", "fin_accounts", "fin_categories", "fin_transactions", "fin_recurring_rules", "fin_budgets", "fin_goals", "fin_goal_contributions", "fin_valuations", "subscriptions", "subscription_price_history", "fam_contributions", "fam_liabilities_meta", "fam_insurances", "fam_utilities", "wishes", "wish_images", "attachments", "gift_reservations", "plans", "plan_favorites", "plan_collections", "plan_collection_items",
   "refresh_tokens", "invitations", "family_members", "families", "users",
 ];
 
@@ -26,7 +29,7 @@ export interface Usuario {
 
 export function crearEntorno(opciones: { limiteAuth?: number } = {}) {
   const { db, pool, ping, close } = createDb(URL_PRUEBAS);
-  const env = parseEnv({ NODE_ENV: "test", DATABASE_URL: URL_PRUEBAS, CLIENT_KEY, JWT_SECRET });
+  const env = parseEnv({ NODE_ENV: "test", DATABASE_URL: URL_PRUEBAS, CLIENT_KEY, JWT_SECRET, FILES_DIR: mkdtempSync(join(tmpdir(), "jh-fotos-")) });
   const app: FastifyInstance = buildApp({ env, checkDb: ping, db, costeScrypt: COSTE, limiteAuthPorMinuto: opciones.limiteAuth ?? 100_000 });
   const servicio = crearServicioAuth({ db, jwtSecret: JWT_SECRET, costeScrypt: COSTE });
 
