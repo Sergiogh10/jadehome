@@ -700,3 +700,80 @@ export const famUtilities = mysqlTable(
   },
   (t) => [index("fam_utilities_family_seq").on(t.familyId, t.serverSeq)],
 );
+
+// Fase 6 — deseos, regalos y planes. Las fotos (wish_images, plan_images) llegan con el módulo de archivos.
+export const wishes = mysqlTable(
+  "wishes",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    type: mysqlEnum("type", ["product", "experience"]).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    url: varchar("url", { length: 500 }),
+    approxPriceCents: centimos("approx_price_cents"),
+    size: varchar("size", { length: 40 }),
+    color: varchar("color", { length: 40 }),
+    variant: varchar("variant", { length: 80 }),
+    category: varchar("category", { length: 40 }),
+    priority: mysqlEnum("priority", ["low", "medium", "high"]).notNull(),
+    description: varchar("description", { length: 1000 }),
+    addedOn: date("added_on", { mode: "string" }).notNull(),
+    obtained: boolean("obtained").notNull().default(false),
+  },
+  (t) => [index("wishes_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+/** Regalos secretos: SIEMPRE personales de quien regala (docs/PRIVACY.md §4). */
+export const giftReservations = mysqlTable(
+  "gift_reservations",
+  {
+    ...sincronizable(),
+    scope: mysqlEnum("scope", ["personal", "family"]).notNull().default("personal"),
+    wishId: uuid("wish_id").notNull(),
+    status: mysqlEnum("status", ["reserved", "bought", "wrapped", "delivered"]).notNull(),
+    realPriceCents: centimos("real_price_cents"),
+    boughtOn: date("bought_on", { mode: "string" }),
+    deliverOn: date("deliver_on", { mode: "string" }),
+    privateNotes: varchar("private_notes", { length: 1000 }),
+    occasion: mysqlEnum("occasion", ["birthday", "anniversary", "christmas", "just_because", "other"]).notNull(),
+  },
+  (t) => [index("gift_res_owner_seq").on(t.ownerId, t.serverSeq), index("gift_res_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const plans = mysqlTable(
+  "plans",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    title: varchar("title", { length: 120 }).notNull(),
+    category: mysqlEnum("category", ["restaurants", "food", "cinema", "series", "culture", "nature", "adventure", "sport", "diving", "getaway", "wellness", "experience", "at_home"]).notNull(),
+    description: varchar("description", { length: 1000 }),
+    locationName: varchar("location_name", { length: 120 }),
+    url: varchar("url", { length: 500 }),
+    budgetCents: centimos("budget_cents"),
+    durationMinutes: int("duration_minutes"),
+    seasons: json("seasons").$type<string[]>().notNull(),
+    status: mysqlEnum("status", ["pending", "done"]).notNull().default("pending"),
+    doneOn: date("done_on", { mode: "string" }),
+    rating: int("rating"),
+  },
+  (t) => [index("plans_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const planFavorites = mysqlTable(
+  "plan_favorites",
+  { ...sincronizable(), scope: ambitoFamiliar(), planId: uuid("plan_id").notNull() },
+  (t) => [index("plan_fav_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const planCollections = mysqlTable(
+  "plan_collections",
+  { ...sincronizable(), scope: ambitoFamiliar(), name: varchar("name", { length: 80 }).notNull(), icon: varchar("icon", { length: 40 }).notNull() },
+  (t) => [index("plan_coll_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const planCollectionItems = mysqlTable(
+  "plan_collection_items",
+  { ...sincronizable(), scope: ambitoFamiliar(), collectionId: uuid("collection_id").notNull(), planId: uuid("plan_id").notNull() },
+  (t) => [index("plan_coll_items_family_seq").on(t.familyId, t.serverSeq)],
+);
