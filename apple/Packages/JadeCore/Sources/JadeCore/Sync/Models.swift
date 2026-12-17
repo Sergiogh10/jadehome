@@ -79,6 +79,8 @@ public final class OutboxEntry {
 public final class SyncState {
     public var cursor: Int64
     public var lastSyncAt: Date?
+    /// Tipos de registro que entendía la versión de la app que avanzó el cursor.
+    public var tiposConocidos: String?
     public init(cursor: Int64 = 0) { self.cursor = cursor }
 }
 

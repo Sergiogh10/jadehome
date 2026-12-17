@@ -261,3 +261,25 @@ struct SyncTests {
         #expect(a.uuidString < b.uuidString)
     }
 }
+
+@MainActor
+@Suite("Sincronización: app actualizada")
+struct CursorTrasActualizarTests {
+    @Test("si la versión anterior no conocía algún tipo, se vuelve a traer desde cero una sola vez")
+    func repesca() async throws {
+        let e = try Entorno(); defer { withExtendedLifetime(e) {} }
+        let id = UUID.v7()
+        e.servidor.pendientesParaPull = [SyncRecordDTO(id: id, version: 1, serverSeq: 5, ownerId: e.yo, createdAt: .now, updatedAt: .now, data: ["name": .string("Hogar"), "color": .string("#fff"), "scope": .string("family")])]
+        // Estado que deja una versión antigua: cursor por delante del registro y sin lista de tipos.
+        let ctx = e.container.mainContext
+        ctx.insert(SyncState(cursor: 10)); try ctx.save()
+        _ = try await e.motor.sync(transport: e.servidor)
+        let tras = ModelContext(e.container)
+        #expect(try tras.fetchCount(FetchDescriptor<JadeCore.Tag>()) == 1)
+        let estado = try #require(try tras.fetch(FetchDescriptor<SyncState>()).first)
+        #expect(estado.cursor == 5 && estado.tiposConocidos?.contains("subscriptions") == true)
+        // La segunda vez ya no rebobina.
+        let informe = try await e.motor.sync(transport: e.servidor)
+        #expect(informe.pulled == 0)
+    }
+}

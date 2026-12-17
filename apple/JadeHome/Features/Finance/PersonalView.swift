@@ -1,3 +1,4 @@
+import Charts
 import JadeCore
 import JadeUI
 import SwiftData
@@ -26,7 +27,7 @@ struct PersonalView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
                 cabecera
-                if !cargado {
+                if !cargado && cuentas.isEmpty {
                     LoadingState(rows: 3)
                 } else if cuentas.isEmpty {
                     EmptyState(symbol: "building.columns.fill", title: "Aún no hay cuentas", message: "Añade tu cuenta del banco, la cartera o lo que quieras seguir. Solo tú lo verás.", actionTitle: "Añadir una cuenta") { nuevaCuenta = true }
@@ -114,6 +115,18 @@ struct PersonalView: View {
             Text("¿En qué se va?").font(.jade(.title2)).foregroundStyle(JadeColor.text)
             JadeCard {
                 VStack(alignment: .leading, spacing: JadeSpacing.sm) {
+                    Chart(gastos) { g in
+                        SectorMark(angle: .value("Importe", Double(g.total.cents) / 100), innerRadius: .ratio(0.62), angularInset: 1.5)
+                            .foregroundStyle(Color(hexString: g.color))
+                    }
+                    .frame(height: 180)
+                    .chartBackground { _ in
+                        VStack(spacing: 0) {
+                            Text("Este mes").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
+                            Text(verbatim: model.dinero(Money(cents: gastos.reduce(0) { $0 + $1.total.cents }))).font(.jade(.title3)).monospacedDigit().foregroundStyle(JadeColor.text)
+                        }
+                    }
+                    .accessibilityHidden(true)
                     ForEach(gastos.prefix(6)) { g in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {

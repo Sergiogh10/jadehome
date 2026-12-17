@@ -91,6 +91,13 @@ public actor SyncEngine {
 
     private func pull(_ transport: any SyncTransport, _ modelContext: ModelContext, _ report: inout SyncReport) async throws {
         let state = try syncState(modelContext)
+        // Una versión anterior de la app pudo pasar de largo tipos que no conocía (el cursor avanzó igual).
+        // Si ahora se conocen otros, se vuelve a traer todo desde el principio: lo que ya está se ignora por su versión.
+        let tipos = SyncRegistry.handlers.keys.sorted().joined(separator: ",")
+        if state.tiposConocidos != tipos {
+            state.cursor = 0
+            state.tiposConocidos = tipos
+        }
         while true {
             let respuesta = try await transport.pull(since: state.cursor, limit: Self.pullLimit)
             for registro in respuesta.changes {

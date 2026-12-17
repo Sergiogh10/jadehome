@@ -135,14 +135,16 @@ Decisión previa tomada: **sin cifrado de extremo a extremo**; cifrado de campos
 - [x] Movimientos recurrentes (la app los crea al abrir; id determinista por regla y fecha, sin duplicados entre iPhone; modo «solo avisar»).
 - [x] Presupuestos mensuales y anuales (con arrastre opcional).
 - [x] Objetivos de ahorro con aportaciones y celebración al cumplirlos.
-- [x] Patrimonio neto, valoraciones de inversiones, evolución (12 meses) e ingresos/gastos (6 meses) con Swift Charts. **Pendiente:** vista anual y donut del gasto.
-- [~] Suscripciones: renovaciones, pruebas, historial de precios y avisos dentro de la app. **Pendiente:** avisos como notificación local (genérica, sin importes) y suscripciones **familiares** (el servidor ya las admite; la app solo crea personales hasta la fase 5). El lienzo `SubsMobile` no se leyó: revisar el diseño.
+- [x] Patrimonio neto, valoraciones de inversiones, evolución mensual (12 meses) y por años, ingresos/gastos (6 meses) y donut del gasto con Swift Charts.
+- [~] Suscripciones: renovaciones, pruebas, historial de precios, avisos en la app y notificación local genérica (sin nombres ni importes), pantalla según `SubsMobile`. **Pendiente:** suscripciones **familiares** (el servidor ya las admite; la app solo crea personales hasta la fase 5) y ver la pantalla con datos en simulador o dispositivo.
 - [x] Bloque de resumen financiero en Inicio con ocultación de importes.
 - [~] Creación rápida de gasto desde «+». El selector Personal / Familia muestra «Familia: próximamente» hasta la fase 5.
 
 **Revisión de seguridad (manual, 4A–4D):** las 13 entidades financieras sincronizan con `actividad: "nunca"` (nada en el centro de actividad); toda relación (cuenta, categoría, regla, objetivo, suscripción…) exige el mismo ámbito y que sea visible para quien escribe (403 si no); Helena no ve nada personal de Sergio (tests de privacidad en `server/test/finanzas.test.ts`); no hay notificaciones ni logs con importes.
 
-**Diferido / a vigilar:** cifrado de IBAN (aún no hay utilidad de cifrado de campos), adjuntos, caso límite de categorías de partida duplicadas si dos iPhone arrancan sin conexión a la vez, notificaciones de renovaciones, pruebas de editores en dispositivo (el simulador no permite teclear). Nada de la fase 4 está desplegado todavía: la migración `0006`–`0008` se aplicará al arrancar la API tras el push.
+**Sync tras actualizar la app:** una versión antigua ignoraba los tipos que no conocía y avanzaba el cursor, así que no llegaban al actualizar. Ahora el cursor vuelve a 0 cuando cambia el conjunto de tipos conocidos.
+
+**Diferido / a vigilar:** cifrado de IBAN (aún no hay utilidad de cifrado de campos), adjuntos, caso límite de categorías de partida duplicadas si dos iPhone arrancan sin conexión a la vez, comprobar en el iPhone que las notificaciones de renovación llegan, pruebas de editores en dispositivo (el simulador no permite teclear). Nada de la fase 4 está desplegado todavía: la migración `0006`–`0008` se aplicará al arrancar la API tras el push.
 
 ## Fase 5 — Finanzas familiares
 

@@ -157,6 +157,7 @@ final class AppModel {
     }
 
     private func olvidarDatosLocales() async {
+        await quitarAvisos()
         try? await motor.wipe()
         ajustes.resetAccountScoped()
         perfil = nil
@@ -183,6 +184,7 @@ final class AppModel {
             if app == .offline { sinConexion = true } else { ultimoError = app }
         }
         actualizarPendientes()
+        await reprogramarAvisos()
     }
 
     /// `confirm_purchase`: el servidor decide con lo que ya tiene, así que primero se envía lo marcado en este iPhone.

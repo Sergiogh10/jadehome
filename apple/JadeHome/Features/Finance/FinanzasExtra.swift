@@ -10,11 +10,15 @@ struct GraficosFinanzas: View {
     let cuentas: [FinAccount]
     let movimientos: [FinTransaction]
     let valoraciones: [FinValuation]
+    @State private var porAños = false
 
-    private var puntos: [Finanzas.PuntoPatrimonio] { Finanzas.evolucionPatrimonio(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones, meses: 12, hoy: .now) }
+    private var puntos: [Finanzas.PuntoPatrimonio] {
+        porAños ? Finanzas.evolucionAnual(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones, hoy: .now)
+                : Finanzas.evolucionPatrimonio(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones, meses: 12, hoy: .now)
+    }
     private var meses: [Finanzas.IngresoGastoMes] { Finanzas.ingresosGastosPorMes(movimientos: movimientos, meses: 6, hoy: .now) }
     private func etiqueta(_ m: String) -> String {
-        guard let d = DiaCalendario.fecha(m + "-01") else { return m }
+        guard m.count > 4, let d = DiaCalendario.fecha(m + "-01") else { return m }
         return d.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "es_ES")))
     }
 
@@ -23,12 +27,17 @@ struct GraficosFinanzas: View {
             Text("Evolución").font(.jade(.title2)).foregroundStyle(JadeColor.text)
             JadeCard {
                 VStack(alignment: .leading, spacing: JadeSpacing.xs) {
-                    Text("Patrimonio, últimos 12 meses").font(.jade(.label)).foregroundStyle(JadeColor.textSecondary)
+                    Text("Patrimonio").font(.jade(.label)).foregroundStyle(JadeColor.textSecondary)
+                    HStack(spacing: JadeSpacing.xs) {
+                        Chip("12 meses", activo: !porAños) { porAños = false }
+                        Chip("Por años", activo: porAños) { porAños = true }
+                    }
                     Chart(puntos) { p in
                         AreaMark(x: .value("Mes", p.mes), y: .value("Patrimonio", Double(p.valor.cents) / 100)).foregroundStyle(JadeColor.lime.opacity(0.5))
+                        PointMark(x: .value("Mes", p.mes), y: .value("Patrimonio", Double(p.valor.cents) / 100)).foregroundStyle(JadeColor.jadeDeep).symbolSize(porAños ? 60 : 0)
                         LineMark(x: .value("Mes", p.mes), y: .value("Patrimonio", Double(p.valor.cents) / 100)).foregroundStyle(JadeColor.jadeDeep).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                     }
-                    .chartXAxis { AxisMarks(values: puntos.enumerated().filter { $0.offset % 3 == 0 }.map(\.element.mes)) { v in AxisValueLabel { if let m = v.as(String.self) { Text(verbatim: etiqueta(m)) } } } }
+                    .chartXAxis { AxisMarks(values: puntos.enumerated().filter { porAños || $0.offset % 3 == 0 }.map(\.element.mes)) { v in AxisValueLabel { if let m = v.as(String.self) { Text(verbatim: etiqueta(m)) } } } }
                     .chartYAxis(model.ajustes.hideAmounts ? .hidden : .automatic)
                     .frame(height: 160)
                     .accessibilityLabel("Gráfico de la evolución del patrimonio")
@@ -107,79 +116,6 @@ extension SubscriptionStatus {
     }
 }
 
-/// Suscripciones personales: renovaciones, pruebas, historial de precios y avisos.
-struct SuscripcionesView: View {
-    @Environment(AppModel.self) private var model
-    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil }, sort: \Subscription.nextRenewal) private var subs: [Subscription]
-    @Query(filter: #Predicate<SubscriptionPrice> { $0.deletedAt == nil }) private var precios: [SubscriptionPrice]
-    @State private var creando = false
-    @State private var detalle: Subscription?
-
-    private var vigentes: [Subscription] { subs.filter { $0.status != .cancelled } }
-    private var canceladas: [Subscription] { subs.filter { $0.status == .cancelled } }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                CabeceraModulo(titulo: "Suscripciones", ambito: .personal)
-                if subs.isEmpty {
-                    EmptyState(symbol: "arrow.triangle.2.circlepath", title: "Sin suscripciones", message: "Apunta lo que se renueva solo y te avisamos antes del cobro.", actionTitle: "Añadir suscripción") { creando = true }
-                } else {
-                    resumen
-                    let avisos = Suscripciones.avisos(subs, hoy: .now)
-                    if !avisos.isEmpty {
-                        ForEach(avisos) { s in
-                            JadeCard(fill: JadeColor.sun) {
-                                Text(verbatim: s.status == .trial ? String(localized: "La prueba de \(s.name) termina el \(diaCorto(s.trialEndsOn ?? s.nextRenewal))") : String(localized: "\(s.name) se renueva el \(diaCorto(s.nextRenewal)) · \(model.dinero(s.amount))"))
-                                    .font(.jade(.bodyStrong)).foregroundStyle(JadeColor.ink).frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                        }
-                    }
-                    JadeCard {
-                        VStack(spacing: 0) { ForEach(vigentes) { s in Button { detalle = s } label: { fila(s) }.buttonStyle(.plain) } }
-                    }
-                    if !canceladas.isEmpty {
-                        Text("Canceladas").font(.jade(.title2)).foregroundStyle(JadeColor.text)
-                        JadeCard { VStack(spacing: 0) { ForEach(canceladas) { s in Button { detalle = s } label: { fila(s) }.buttonStyle(.plain) } } }
-                    }
-                    JadeButton("Añadir suscripción") { creando = true }
-                }
-            }
-            .padding(.horizontal, JadeSpacing.screenMargin).padding(.top, JadeSpacing.xl).padding(.bottom, 110)
-        }
-        .background(JadeColor.bg)
-        .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $creando) { SuscripcionSheet() }
-        .sheet(item: $detalle) { s in SuscripcionDetalle(suscripcion: s, historial: precios.filter { $0.subscriptionId == s.id }) }
-    }
-
-    private var resumen: some View {
-        JadeCard(fill: JadeColor.dataPanel) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Cada mes").font(.jade(.label)).foregroundStyle(JadeColor.cream.opacity(0.8))
-                Text(verbatim: model.dinero(Suscripciones.totalMensual(subs))).font(.custom(JadeFontFamily.bricolage, size: 40, relativeTo: .largeTitle).weight(.heavy)).monospacedDigit().foregroundStyle(JadeColor.cream)
-                Text("\(model.dinero(Suscripciones.totalAnual(subs))) al año").font(.jade(.callout)).foregroundStyle(JadeColor.cream.opacity(0.8))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func fila(_ s: Subscription) -> some View {
-        let cambio = Suscripciones.ultimoCambio(precios.filter { $0.subscriptionId == s.id })
-        return HStack(spacing: JadeSpacing.sm) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: s.name).font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text).lineLimit(1)
-                Text(verbatim: "\(s.status.texto) · \(s.cycle.texto) · \(diaCorto(s.nextRenewal))").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
-                if let c = cambio, c.ahora > c.antes { Text("Ha subido de \(model.dinero(c.antes))").font(.jade(.footnote)).foregroundStyle(JadeColor.danger) }
-            }
-            Spacer()
-            Text(verbatim: model.dinero(s.amount)).font(.jade(.bodyStrong)).monospacedDigit().foregroundStyle(JadeColor.text)
-        }
-        .frame(minHeight: JadeMetrics.minTapTarget + 8)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 struct SuscripcionSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -189,6 +125,7 @@ struct SuscripcionSheet: View {
     @State private var renovacion = Date.now
     @State private var enPrueba = false
     @State private var finPrueba = Calendar.jade.date(byAdding: .day, value: 14, to: .now) ?? .now
+    @State private var medio = ""
     @State private var aviso: LocalizedStringKey?
 
     var body: some View {
@@ -201,10 +138,18 @@ struct SuscripcionSheet: View {
                 DatePicker("Próxima renovación", selection: $renovacion, displayedComponents: .date).environment(\.locale, Locale(identifier: "es_ES")).tint(JadeColor.jadeDeep)
                 Toggle("Es una prueba gratuita", isOn: $enPrueba).font(.jade(.body)).tint(JadeColor.jadeDeep).foregroundStyle(JadeColor.text)
                 if enPrueba { DatePicker("La prueba termina", selection: $finPrueba, displayedComponents: .date).environment(\.locale, Locale(identifier: "es_ES")).tint(JadeColor.jadeDeep) }
+                JadeTextField("Con qué se paga (opcional: Tarjeta ··4417)", text: $medio)
                 if let aviso { Text(aviso).font(.jade(.callout)).foregroundStyle(JadeColor.danger) }
                 JadeButton("Guardar") {
                     guard let m = Money.parse(importe) else { aviso = "No entiendo ese importe. Escríbelo así: 12,99"; return }
-                    do { try model.repoSuscripciones()?.crear(nombre: nombre, importe: m, ciclo: ciclo, proximaRenovacion: renovacion, prueba: enPrueba ? finPrueba : nil); model.actualizarPendientes(); model.pedirSync(); dismiss() }
+                    do {
+                        let repo = model.repoSuscripciones()
+                        if let nueva = try repo?.crear(nombre: nombre, importe: m, ciclo: ciclo, proximaRenovacion: renovacion, prueba: enPrueba ? finPrueba : nil), !medio.trimmingCharacters(in: .whitespaces).isEmpty {
+                            nueva.paymentMethodLabel = String(medio.trimmingCharacters(in: .whitespaces).prefix(80))
+                            try repo?.guardar(nueva)
+                        }
+                        model.actualizarPendientes(); model.pedirSync(); Task { await model.pedirPermisoAvisos() }; dismiss()
+                    }
                     catch { aviso = "Ponle un nombre y un importe válido." }
                 }
                 JadeButton("Cancelar", variant: .secondary) { dismiss() }
