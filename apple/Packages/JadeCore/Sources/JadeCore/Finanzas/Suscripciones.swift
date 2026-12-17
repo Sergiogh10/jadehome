@@ -193,9 +193,14 @@ public enum Suscripciones {
         subs.filter { $0.deletedAt == nil && $0.status != .cancelled && $0.status != .paused }.sorted { $0.nextRenewal < $1.nextRenewal }.prefix(limite).map { $0 }
     }
 
+    /// Del más antiguo al más reciente; dos cambios el mismo día se ordenan por cuándo se apuntaron.
+    public static func ordenado(_ historial: [SubscriptionPrice]) -> [SubscriptionPrice] {
+        historial.filter { $0.deletedAt == nil }.sorted { ($0.effectiveFrom, $0.createdAt) < ($1.effectiveFrom, $1.createdAt) }
+    }
+
     /// Variación del último cambio de precio respecto al anterior (para «Ha subido 2 €»).
     public static func ultimoCambio(_ historial: [SubscriptionPrice]) -> (antes: Money, ahora: Money)? {
-        let h = historial.filter { $0.deletedAt == nil }.sorted { $0.effectiveFrom < $1.effectiveFrom }
+        let h = ordenado(historial)
         guard h.count >= 2 else { return nil }
         return (h[h.count - 2].amount, h[h.count - 1].amount)
     }
@@ -320,5 +325,44 @@ public final class SuscripcionesRepository: SyncWriter {
     public func historial(de s: Subscription) throws -> [SubscriptionPrice] {
         let sid = s.id
         return try context.fetch(FetchDescriptor<SubscriptionPrice>(predicate: #Predicate { $0.subscriptionId == sid && $0.deletedAt == nil }, sortBy: [SortDescriptor(\.effectiveFrom)]))
+    }
+}
+
+extension Suscripciones {
+    public static let prefijoAviso = "sub."
+
+    /// Avisos locales de renovación (o fin de prueba): `remindDaysBefore` días antes, a las 10:00.
+    /// El texto lo pone quien llama y es genérico: en la pantalla bloqueada no sale ni el nombre ni el importe.
+    /// El id lleva la fecha, así que si la renovación cambia, el aviso antiguo se quita y se programa el nuevo.
+    public static func recordatorios(_ subs: [Subscription], titulo: String, cuerpo: String, calendario: Calendar = .jade) -> [ReminderItem] {
+        subs.compactMap { s in
+            guard s.deletedAt == nil, s.status == .active || s.status == .trial else { return nil }
+            let objetivo = s.status == .trial ? (s.trialEndsOn ?? s.nextRenewal) : s.nextRenewal
+            guard let dia = DiaCalendario.fecha(objetivo),
+                  let antes = calendario.date(byAdding: .day, value: -s.remindDaysBefore, to: dia),
+                  let hora = calendario.date(bySettingHour: 10, minute: 0, second: 0, of: antes) else { return nil }
+            return ReminderItem(id: "\(prefijoAviso)\(s.id.uuidString.lowercased()).\(objetivo).\(s.remindDaysBefore)", fireDate: hora, title: titulo, body: cuerpo)
+        }
+    }
+
+    /// Qué parte del gasto mensual se lleva cada suscripción, de mayor a menor (para la barra de reparto).
+    public static func reparto(_ subs: [Subscription]) -> [(suscripcion: Subscription, fraccion: Double)] {
+        let total = totalMensual(subs).cents
+        guard total > 0 else { return [] }
+        return subs.filter(cuentaParaTotal).map { ($0, Double(mensual($0).cents) / Double(total)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
+    }
+}
+
+extension Finanzas {
+    /// Patrimonio al cierre de cada año (el actual, hasta hoy), desde el primer año con datos y como mucho `maximo`.
+    public static func evolucionAnual(cuentas: [FinAccount], movimientos: [FinTransaction], valoraciones: [FinValuation], maximo: Int = 5, hoy: Date, calendario: Calendar = .jade) -> [PuntoPatrimonio] {
+        let actual = calendario.component(.year, from: hoy)
+        let fechas = movimientos.filter { $0.deletedAt == nil }.map(\.date) + valoraciones.filter { $0.deletedAt == nil }.map(\.date)
+        let primero = fechas.min().flatMap { Int($0.prefix(4)) } ?? actual
+        let desde = max(primero, actual - maximo + 1)
+        return (min(desde, actual)...actual).compactMap { año in
+            let corte = año == actual ? hoy : calendario.date(from: DateComponents(year: año, month: 12, day: 31, hour: 12)) ?? hoy
+            return PuntoPatrimonio(mes: String(año), fecha: corte, valor: patrimonio(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones, hasta: DiaCalendario.texto(corte)))
+        }
     }
 }

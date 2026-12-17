@@ -245,7 +245,7 @@ struct SuscripcionDetalle: View {
                     Text("Historial de precios").font(.jade(.title3)).foregroundStyle(JadeColor.text)
                     JadeCard {
                         VStack(spacing: 6) {
-                            ForEach(historial.sorted { $0.effectiveFrom > $1.effectiveFrom }) { p in
+                            ForEach(Suscripciones.ordenado(historial).reversed()) { p in
                                 HStack { Text(verbatim: diaCorto(p.effectiveFrom)).foregroundStyle(JadeColor.textSecondary); Spacer(); Text(verbatim: model.dinero(p.amount)).monospacedDigit().foregroundStyle(JadeColor.text) }.font(.jade(.body))
                             }
                         }

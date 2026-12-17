@@ -85,7 +85,7 @@ struct SuscripcionesTests {
         let s = try ent.sus.crear(nombre: "Spotify", importe: Money(cents: 1_099), ciclo: .monthly, proximaRenovacion: dia("2027-01-01"))
         try ent.sus.cambiarPrecio(s, a: Money(cents: 1_099))
         #expect(try ent.sus.historial(de: s).count == 1 && Suscripciones.ultimoCambio(try ent.sus.historial(de: s)) == nil)
-        try ent.sus.cambiarPrecio(s, a: Money(cents: 1_299), desde: dia("2026-12-16"))
+        try ent.sus.cambiarPrecio(s, a: Money(cents: 1_299)) // el mismo día del alta
         let h = try ent.sus.historial(de: s)
         let cambio = try #require(Suscripciones.ultimoCambio(h))
         #expect(h.count == 2 && cambio.antes.cents == 1_099 && cambio.ahora.cents == 1_299 && s.amountCents == 1_299)
@@ -110,5 +110,43 @@ struct SuscripcionesTests {
         let p = try #require(try ent.sus.historial(de: s).first)
         let cp = SubscriptionPrice.blank(id: p.id, ownerId: p.ownerId, createdAt: .now); cp.applyPayload(p.syncPayload())
         #expect(cp.amountCents == 899 && cp.subscriptionId == s.id)
+    }
+}
+
+@MainActor
+@Suite("Avisos de renovación, reparto y vista anual")
+struct AvisosSuscripcionTests {
+    @Test("aviso N días antes a las 10:00, texto genérico; pausadas fuera; el id cambia al renovar")
+    func recordatorios() throws {
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }
+        let s = try ent.sus.crear(nombre: "Netflix", importe: Money(cents: 1_299), ciclo: .monthly, proximaRenovacion: dia("2027-01-10"))
+        let p = try ent.sus.crear(nombre: "Otra", importe: Money(cents: 100), ciclo: .monthly, proximaRenovacion: dia("2027-01-10"))
+        try ent.sus.cambiarEstado(p, a: .paused)
+        let r = Suscripciones.recordatorios(try ent.sus.suscripciones(), titulo: "T", cuerpo: "C")
+        #expect(r.count == 1 && r[0].title == "T" && r[0].body == "C")
+        let c = Calendar.jade.dateComponents([.day, .month, .hour], from: r[0].fireDate)
+        #expect(c.day == 7 && c.month == 1 && c.hour == 10)
+        try ent.sus.renovar(s)
+        #expect(Suscripciones.recordatorios(try ent.sus.suscripciones(), titulo: "T", cuerpo: "C").first?.id != r[0].id)
+    }
+
+    @Test("el reparto ordena de mayor a menor y suma uno")
+    func reparto() throws {
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }
+        _ = try ent.sus.crear(nombre: "Poco", importe: Money(cents: 100), ciclo: .monthly, proximaRenovacion: dia("2027-01-10"))
+        _ = try ent.sus.crear(nombre: "Mucho", importe: Money(cents: 300), ciclo: .monthly, proximaRenovacion: dia("2027-01-10"))
+        let r = Suscripciones.reparto(try ent.sus.suscripciones())
+        #expect(r.map(\.suscripcion.name) == ["Mucho", "Poco"] && abs(r.map(\.fraccion).reduce(0, +) - 1) < 0.0001)
+        #expect(Suscripciones.reparto([]).isEmpty)
+    }
+
+    @Test("vista anual: desde el primer año con datos hasta hoy")
+    func anual() throws {
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }
+        let a = try ent.fin.crearCuenta(nombre: "A", tipo: .checking, saldoInicial: Money(cents: 1_000))
+        try ent.fin.anotar(.income, importe: Money(cents: 500), en: a, categoria: nil, fecha: dia("2025-03-01"))
+        try ent.fin.anotar(.income, importe: Money(cents: 200), en: a, categoria: nil, fecha: dia("2026-02-01"))
+        let p = Finanzas.evolucionAnual(cuentas: try ent.fin.cuentas(), movimientos: try ent.fin.movimientos(), valoraciones: [], hoy: dia("2026-12-17"))
+        #expect(p.map(\.mes) == ["2025", "2026"] && p.map(\.valor.cents) == [1_500, 1_700])
     }
 }
