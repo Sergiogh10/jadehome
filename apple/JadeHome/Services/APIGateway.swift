@@ -3,14 +3,14 @@ import JadeAPI
 import JadeCore
 import OpenAPIRuntime
 
-struct Miembro: Identifiable, Equatable, Sendable {
+struct Miembro: Identifiable, Equatable, Sendable, Codable {
     let id: String
     let nombre: String
     let esPropietario: Bool
     let color: String
 }
 
-struct Perfil: Equatable, Sendable {
+struct Perfil: Equatable, Sendable, Codable {
     let userId: String
     let email: String
     let nombre: String

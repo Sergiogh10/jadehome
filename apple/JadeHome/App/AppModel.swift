@@ -19,7 +19,13 @@ final class AppModel {
     }
 
     private(set) var fase: Fase = .arrancando
-    private(set) var perfil: Perfil?
+    /// Se guarda en el iPhone para saber quién es cada uno también al abrir sin conexión; se borra al cerrar sesión.
+    private(set) var perfil: Perfil? = (UserDefaults.standard.data(forKey: "jh.perfil")).flatMap { try? JSONDecoder().decode(Perfil.self, from: $0) } {
+        didSet {
+            if let perfil, let datos = try? JSONEncoder().encode(perfil) { UserDefaults.standard.set(datos, forKey: "jh.perfil") }
+            else { UserDefaults.standard.removeObject(forKey: "jh.perfil") }
+        }
+    }
     private(set) var sinConexion = false
     private(set) var sincronizando = false
     private(set) var pendientes = 0

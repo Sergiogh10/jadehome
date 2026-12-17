@@ -82,6 +82,7 @@ struct PasaporteView: View {
                     LoadingState(rows: 3)
                 } else {
                     seccionViajes
+                    mapa
                     continentes
                     HStack(spacing: JadeSpacing.xs) { ForEach(VistaColeccion.allCases, id: \.self) { v in Chip(v.titulo, activo: vista == v) { vista = v } } }
                     switch vista {
@@ -168,6 +169,22 @@ struct PasaporteView: View {
                 }
             }
         }
+    }
+
+    private var mapa: some View {
+        NavigationLink { MapaView() } label: {
+            JadeCard(fill: JadeColor.petrol) {
+                HStack {
+                    Image(systemName: "map.fill")
+                    Text("Nuestro mundo").font(.jade(.title3))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                }
+                .foregroundStyle(JadeColor.ink)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Viajes

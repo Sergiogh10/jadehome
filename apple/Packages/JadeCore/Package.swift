@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.iOS(.v26)],
     products: [.library(name: "JadeCore", targets: ["JadeCore"])],
     targets: [
-        .target(name: "JadeCore"),
+        .target(name: "JadeCore", resources: [.process("Resources")]),
         .testTarget(name: "JadeCoreTests", dependencies: ["JadeCore"]),
     ]
 )
