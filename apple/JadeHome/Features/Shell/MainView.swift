@@ -37,7 +37,7 @@ struct MainView: View {
             VStack(spacing: 0) {
                 if model.sinConexion { OfflineBanner(pendingChanges: model.pendientes).transition(.move(edge: .top)) }
                 Spacer()
-                JadeTabBar(items: items, selection: $area).padding(.bottom, JadeSpacing.xxs)
+                JadeTabBar(items: items, selection: $area)
             }
             .allowsHitTesting(true)
         }

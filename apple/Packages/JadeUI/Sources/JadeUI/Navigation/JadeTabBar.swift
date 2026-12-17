@@ -48,5 +48,23 @@ public struct JadeTabBar<ID: Hashable & Sendable>: View {
         .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }
         .sensoryFeedback(.selection, trigger: selection)
         .padding(.horizontal, JadeSpacing.screenMargin)
+        // El margen va por dentro para que el velo toque el área segura y pueda llegar hasta el borde.
+        .padding(.bottom, JadeSpacing.xxs)
+        .background { velo }
+    }
+
+    /// Lo que pasa por debajo de la barra se ve difuminado: empieza suave algo por encima y llega hasta el borde inferior.
+    private var velo: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .overlay(JadeColor.bg.opacity(0.6))
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.45)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .padding(.top, -JadeSpacing.xl)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

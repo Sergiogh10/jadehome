@@ -139,7 +139,7 @@ Escala de 4 pt: `4, 8, 12, 16, 20, 24, 28, 32, 40, 56, 72`. Margen lateral en iP
 | `JadeCard` | `surface` o bloque de color, contorno, sombra, pulsable opcional |
 | `JadeButton` | Variantes `primary` (lime), `dark` (ink + cream), `secondary` (surface) |
 | `ScopeToggle` | Control segmentado «Personal · privado» / «Familia · compartido», con candado y dos personas |
-| `JadeTabBar` | Barra flotante oscura (`ink`), 5 botones de 52 pt, activo en `lime` |
+| `JadeTabBar` | Barra flotante oscura (`ink`), 5 botones de 52 pt, activo en `lime`; por debajo, un velo difuminado hasta el borde de la pantalla |
 | `FigureView` | Cifra grande con decimales pequeños; respeta «ocultar importes» |
 | `DataPanel` | Panel oscuro con cifra en `lime`, línea y barras (Swift Charts) |
 | `GaugeView` | Medidor semicircular (presupuestos, reformas) |
