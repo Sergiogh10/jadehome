@@ -62,3 +62,20 @@ struct ViajesTests {
         #expect(quedan.isEmpty)
     }
 }
+
+@MainActor
+@Suite("Destinos soñados")
+struct DestinoTests {
+    @Test("los detalles se guardan ordenados y los vacíos quedan sin valor")
+    func detalles() throws {
+        let c = try JadeSchema.container(inMemory: true)
+        let repo = PasaporteRepository(context: c.mainContext, currentUserId: .v7())
+        let d = try repo.sonar("JP")
+        try repo.detallar(d, region: " Kioto ", prioridad: .high, estaciones: [.autumn, .spring], presupuesto: Money(cents: 300_000), notas: "  ")
+        #expect(d.region == "Kioto")
+        #expect(d.seasonsRaw == "spring,autumn")
+        #expect(d.budgetCents == 300_000)
+        #expect(d.notes == nil)
+        withExtendedLifetime(c) {}
+    }
+}

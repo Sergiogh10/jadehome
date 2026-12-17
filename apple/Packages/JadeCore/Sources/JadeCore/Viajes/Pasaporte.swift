@@ -138,6 +138,19 @@ public final class PasaporteRepository: SyncWriter {
         try context.save()
     }
 
+    /// Región, época, prioridad, presupuesto y notas de un destino soñado (son de los dos).
+    public func detallar(_ destino: DreamDestination, region: String, prioridad: DreamPriority, estaciones: Set<Estacion>, presupuesto: Money?, notas: String) throws {
+        let limpia = region.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nota = notas.trimmingCharacters(in: .whitespacesAndNewlines)
+        destino.region = limpia.isEmpty ? nil : String(limpia.prefix(120))
+        destino.priority = prioridad
+        destino.seasons = estaciones
+        destino.budgetCents = presupuesto?.cents
+        destino.notes = nota.isEmpty ? nil : String(nota.prefix(1000))
+        try tocar(destino)
+        try context.save()
+    }
+
     public func eliminar(_ destino: DreamDestination) throws {
         let id = destino.id; let yo = currentUserId
         for p in try context.fetch(FetchDescriptor<DreamPref>(predicate: #Predicate { $0.destinationId == id && $0.ownerId == yo && $0.deletedAt == nil })) { try borrar(p) }

@@ -66,6 +66,7 @@ struct ViajeView: View {
     @State private var nuevaReserva = false
     @State private var nuevaParada = false
     @State private var vinculando = false
+    @State private var desbloqueo: Desbloqueo?
     @State private var nuevaCosa = ""
     @State private var paraQuien: UUID?
     @State private var nuevaExperiencia = ""
@@ -102,6 +103,7 @@ struct ViajeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await model.sincronizar() }
         .onChange(of: viaje.deletedAt) { _, borrado in if borrado != nil { dismiss() } }
+        .fullScreenCover(item: $desbloqueo) { d in ParcheDesbloqueadoView(desbloqueo: d) }
         .sheet(isPresented: $editando) { ViajeSheet(viaje: viaje) }
         .sheet(isPresented: $nuevaReserva) { ReservaSheet(viaje: viaje, reserva: nil) }
         .sheet(item: $reserva) { r in ReservaSheet(viaje: viaje, reserva: r) }
@@ -149,11 +151,20 @@ struct ViajeView: View {
         FlowLayout(spacing: JadeSpacing.xs) {
             ForEach(TripStatus.allCases, id: \.self) { s in
                 Chip(LocalizedStringKey(s.texto), activo: viaje.status == s) {
-                    ejecutar { repo in
-                        if s == .done { try repo.terminar(viaje) } else { viaje.status = s; try repo.guardar(viaje) }
-                    }
+                    if s == .done { terminar() } else { ejecutar { repo in viaje.status = s; try repo.guardar(viaje) } }
                 }
             }
+        }
+    }
+
+    /// Si el viaje trae un país nuevo, se celebra su parche.
+    private func terminar() {
+        guard viaje.status != .done else { return }
+        let visitados = Set(((try? model.container.mainContext.fetch(FetchDescriptor<CountryVisit>(predicate: #Predicate { $0.deletedAt == nil }))) ?? []).map(\.countryCode))
+        let antes = model.logrosConseguidos()
+        ejecutar { try $0.terminar(viaje) }
+        if viaje.status == .done, let nuevo = viaje.countries.first(where: { !visitados.contains($0) }) {
+            desbloqueo = Desbloqueo(codigo: nuevo, logros: Logro.allCases.filter { model.logrosConseguidos().subtracting(antes).contains($0) })
         }
     }
 

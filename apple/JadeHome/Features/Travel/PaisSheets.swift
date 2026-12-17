@@ -61,6 +61,8 @@ struct PaisSheet: View {
     @State private var fecha = Date.now
     @State private var confirmandoBorrado = false
     @State private var aviso: LocalizedStringKey?
+    @State private var detallando: DreamDestination?
+    @State private var desbloqueo: Desbloqueo?
 
     private var pais: Pais? { Paises.buscar(codigo) }
     private var visita: PaisVisitado? { Pasaporte.visitados(visitas).first { $0.codigo == codigo } }
@@ -122,6 +124,8 @@ struct PaisSheet: View {
             quien = v.juntos ? .juntos : (v.personas.first == model.yoId ? .yo : .pareja)
             if let d = DiaCalendario.fecha(v.primeraVez) { conFecha = true; fecha = d }
         }
+        .sheet(item: $detallando) { d in DestinoSheet(destino: d) }
+        .fullScreenCover(item: $desbloqueo) { d in ParcheDesbloqueadoView(desbloqueo: d) }
         .confirmationDialog("¿Quitar la visita a este país?", isPresented: $confirmandoBorrado, titleVisibility: .visible) {
             Button("Quitar", role: .destructive) { ejecutar { try $0.quitarVisita(codigo) } }
             Button("Cancelar", role: .cancel) {}
@@ -142,10 +146,20 @@ struct PaisSheet: View {
                     }
                 }
                 if let pareja, let suyo { Text("\(pareja.nombre): \(Text(texto(suyo)))").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary) }
+                if let destino {
+                    if let resumen = resumen(destino) { Text(verbatim: resumen).font(.jade(.callout)).foregroundStyle(JadeColor.text) }
+                    JadeButton("Añadir detalles", variant: .secondary) { detallando = destino }
+                }
                 if let destino { JadeButton("Quitar de soñados", variant: .secondary) { ejecutar { try $0.eliminar(destino) } } }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func resumen(_ d: DreamDestination) -> String? {
+        let epocas = Estacion.allCases.filter(d.seasons.contains).map(\.nombre).joined(separator: ", ")
+        let partes = [d.region, epocas.isEmpty ? nil : epocas, d.budget.map { model.dinero($0) }, d.notes].compactMap { $0 }
+        return partes.isEmpty ? nil : partes.joined(separator: " · ")
     }
 
     private func texto(_ i: DreamInterest) -> LocalizedStringKey {
@@ -155,7 +169,12 @@ struct PaisSheet: View {
     private func guardar() {
         let yo = model.yoId
         let personas: [UUID?] = switch quien { case .juntos: [yo, parejaId]; case .yo: [yo]; case .pareja: [parejaId] }
+        let nuevo = visita == nil
+        let antes = model.logrosConseguidos()
         ejecutar { try $0.registrar(codigo, personas: personas.compactMap { $0 }, primeraVez: conFecha ? fecha : nil) }
+        if nuevo, aviso == nil {
+            desbloqueo = Desbloqueo(codigo: codigo, logros: Logro.allCases.filter { model.logrosConseguidos().subtracting(antes).contains($0) })
+        }
     }
 
     private func ejecutar(_ accion: (PasaporteRepository) throws -> Void) {

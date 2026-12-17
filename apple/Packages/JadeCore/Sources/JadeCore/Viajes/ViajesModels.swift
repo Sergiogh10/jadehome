@@ -13,6 +13,7 @@ private func texto(_ v: JSONValue?) -> String? { if case .array(let a)? = v { a.
 public enum VisitSource: String, Codable, Sendable { case trip, manual }
 public enum PatchPhysical: String, Codable, Sendable { case have, pending }
 public enum DreamPriority: String, Codable, Sendable, CaseIterable { case low, medium, high }
+public enum Estacion: String, Sendable, CaseIterable { case spring, summer, autumn, winter }
 public enum DreamInterest: String, Codable, Sendable, CaseIterable { case love, like, maybe }
 
 @Model
@@ -155,6 +156,10 @@ public final class DreamDestination {
     }
     public var priority: DreamPriority { get { DreamPriority(rawValue: priorityRaw) ?? .medium } set { priorityRaw = newValue.rawValue } }
     public var budget: Money? { budgetCents.map { Money(cents: $0) } }
+    public var seasons: Set<Estacion> {
+        get { Set(seasonsRaw.split(separator: ",").compactMap { Estacion(rawValue: String($0)) }) }
+        set { seasonsRaw = Estacion.allCases.filter(newValue.contains).map(\.rawValue).joined(separator: ",") }
+    }
 }
 
 extension DreamDestination: SyncableRecord {
