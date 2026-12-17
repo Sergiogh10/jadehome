@@ -155,7 +155,7 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
 - [x] Hipoteca y préstamos comunes, seguros y suministros, con el coste fijo al mes.
 - [x] Presupuestos, objetivos y recurrentes familiares.
 - [x] Ningún cálculo familiar lee datos personales (servidor: cuentas comunes obligatorias; app: cada pantalla filtra por ámbito). Tests en `server/test/comun.test.ts` y `ComunTests.swift`.
-- [ ] Pendiente: número de póliza y referencia de contrato (necesitan el cifrado de campos), suscripciones familiares, editar un préstamo ya creado (hoy se quita y se vuelve a crear).
+- [ ] Pendiente: número de póliza y referencia de contrato (necesitan el cifrado de campos), (las suscripciones familiares y la edición de préstamos ya están).
 - [ ] Pendiente: probar en los dos iPhone.
 
 **Revisión de seguridad (manual):** `fam_*` es siempre familiar; aportar o crear un préstamo sobre una cuenta personal devuelve 403; editar o borrar la aportación del otro devuelve 403; sin actividad ni notificaciones con importes. Desplegar el servidor **antes** de instalar la app nueva (uno antiguo rechaza los tipos `fam_*` y la sincronización se detiene). Las dos personas deben actualizar: una app antigua mezclaría las cuentas comunes en «Mis finanzas».

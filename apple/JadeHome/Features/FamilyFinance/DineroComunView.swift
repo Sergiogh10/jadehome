@@ -25,6 +25,7 @@ struct DineroComunView: View {
     @State private var suministro: FamUtility?
     @State private var borrandoAportacion: FamContribution?
     @State private var borrandoPrestamo: FamLiability?
+    @State private var editandoPrestamo: FamLiability?
 
     private var cuentas: [FinAccount] { todasCuentas.filter { !$0.archived } }
     /// Las cuentas con dinero; los préstamos se enseñan aparte.
@@ -74,6 +75,7 @@ struct DineroComunView: View {
         .sheet(isPresented: $anotando) { MovimientoSheet(cuentas: todasCuentas, categorias: categorias) }
         .sheet(item: $editando) { m in MovimientoSheet(cuentas: todasCuentas, categorias: categorias, movimiento: m) }
         .sheet(isPresented: $nuevoPrestamo) { PrestamoSheet() }
+        .sheet(item: $editandoPrestamo) { p in PrestamoSheet(prestamo: p) }
         .sheet(isPresented: $nuevoFijo) { FijoSheet() }
         .sheet(item: $seguro) { s in FijoSheet(seguro: s) }
         .sheet(item: $suministro) { u in FijoSheet(suministro: u) }
@@ -197,7 +199,11 @@ struct DineroComunView: View {
                     }
                 }
                 .frame(height: 14).accessibilityLabel("Amortizado")
-                Button("Quitar datos del préstamo") { borrandoPrestamo = p }.font(.jade(.footnote)).foregroundStyle(JadeColor.cream).frame(minHeight: JadeMetrics.minTapTarget)
+                HStack(spacing: JadeSpacing.lg) {
+                    Button("Editar condiciones") { editandoPrestamo = p }
+                    Button("Quitar datos del préstamo") { borrandoPrestamo = p }
+                }
+                .font(.jade(.footnote)).foregroundStyle(JadeColor.cream).frame(minHeight: JadeMetrics.minTapTarget)
             }
             .padding(JadeSpacing.lg).frame(maxWidth: .infinity, alignment: .leading)
             .background(JadeColor.dataPanel, in: RoundedRectangle(cornerRadius: JadeMetrics.radiusLarge))

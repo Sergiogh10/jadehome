@@ -90,6 +90,7 @@ public final class ComunRepository: SyncWriter {
         return p
     }
 
+    public func guardar(_ p: FamLiability) throws { try tocar(p); try context.save() }
     public func eliminar(_ p: FamLiability) throws { try borrar(p); try context.save() }
 
     @discardableResult

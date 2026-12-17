@@ -96,10 +96,12 @@ struct AportacionSheet: View {
     }
 }
 
-/// Alta de una hipoteca o préstamo común: crea su cuenta (lo que se debe) y sus condiciones.
+/// Alta de una hipoteca o préstamo común (crea su cuenta, lo que se debe) y edición de sus condiciones.
+/// El nombre y lo pendiente de un préstamo ya creado se cambian en su cuenta.
 struct PrestamoSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    var prestamo: FamLiability?
     @State private var nombre = ""
     @State private var entidad = ""
     @State private var principal = ""
@@ -113,11 +115,11 @@ struct PrestamoSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                Text("Nuevo préstamo").font(.jade(.title1)).foregroundStyle(JadeColor.text)
-                JadeTextField("Nombre (Hipoteca, Coche…)", text: $nombre, capitalization: .sentences)
+                Text(prestamo == nil ? "Nuevo préstamo" : "Editar préstamo").font(.jade(.title1)).foregroundStyle(JadeColor.text)
+                if prestamo == nil { JadeTextField("Nombre (Hipoteca, Coche…)", text: $nombre, capitalization: .sentences) }
                 JadeTextField("Entidad (opcional)", text: $entidad, capitalization: .sentences)
                 JadeTextField("Importe concedido (180.000)", text: $principal, keyboard: .decimalPad)
-                JadeTextField("Pendiente hoy (168.400)", text: $pendiente, keyboard: .decimalPad)
+                if prestamo == nil { JadeTextField("Pendiente hoy (168.400)", text: $pendiente, keyboard: .decimalPad) }
                 JadeTextField("Cuota mensual (720)", text: $cuota, keyboard: .decimalPad)
                 JadeTextField("Interés anual en % (2,5)", text: $interes, keyboard: .decimalPad)
                 JadeTextField("Plazo en años (30)", text: $anos, keyboard: .numberPad)
@@ -130,16 +132,31 @@ struct PrestamoSheet: View {
         }
         .background(JadeColor.bg)
         .presentationDetents([.large])
+        .onAppear {
+            guard let p = prestamo else { return }
+            entidad = p.lender ?? ""; principal = paraEditar(Money(cents: p.principalCents)); cuota = paraEditar(p.monthlyPayment)
+            interes = (Double(p.interestRateBp) / 100).formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "es_ES")))
+            anos = String(p.termMonths / 12); inicio = DiaCalendario.fecha(p.startDate) ?? .now
+        }
     }
 
     private func guardar() {
-        guard !nombre.trimmingCharacters(in: .whitespaces).isEmpty else { aviso = "Ponle un nombre al préstamo."; return }
-        guard let total = Money.parse(principal), total.cents > 0, let queda = Money.parse(pendiente), let mensual = Money.parse(cuota) else { aviso = "Revisa los importes. Escríbelos así: 1.234,50"; return }
+        guard prestamo != nil || !nombre.trimmingCharacters(in: .whitespaces).isEmpty else { aviso = "Ponle un nombre al préstamo."; return }
+        guard let total = Money.parse(principal), total.cents > 0, let queda = prestamo == nil ? Money.parse(pendiente) : .zero, let mensual = Money.parse(cuota) else { aviso = "Revisa los importes. Escríbelos así: 1.234,50"; return }
         let tasa = Double(interes.replacingOccurrences(of: ",", with: ".")) ?? (interes.isEmpty ? 0 : -1)
         guard tasa >= 0, tasa <= 100 else { aviso = "Revisa el interés."; return }
         guard let plazo = Int(anos), plazo > 0, plazo <= 60 else { aviso = "Escribe el plazo en años."; return }
         do {
-            try model.repoComun()?.crearPrestamo(nombre: nombre, principal: total, pendiente: queda, interesBp: Int((tasa * 100).rounded()), meses: plazo * 12, inicio: inicio, cuota: mensual, entidad: entidad)
+            if let p = prestamo {
+                let banco = entidad.trimmingCharacters(in: .whitespaces)
+                p.principalCents = total.cents; p.monthlyPaymentCents = mensual.cents; p.interestRateBp = Int((tasa * 100).rounded())
+                // Un plazo que no es de años enteros se conserva si no se ha tocado.
+                if plazo != p.termMonths / 12 { p.termMonths = plazo * 12 }
+                p.startDate = DiaCalendario.texto(inicio); p.lender = banco.isEmpty ? nil : String(banco.prefix(80))
+                try model.repoComun()?.guardar(p)
+            } else {
+                try model.repoComun()?.crearPrestamo(nombre: nombre, principal: total, pendiente: queda, interesBp: Int((tasa * 100).rounded()), meses: plazo * 12, inicio: inicio, cuota: mensual, entidad: entidad)
+            }
             model.actualizarPendientes(); model.pedirSync(); dismiss()
         } catch { aviso = "No se ha podido guardar." }
     }

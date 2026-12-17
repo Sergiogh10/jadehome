@@ -119,6 +119,7 @@ extension SubscriptionStatus {
 struct SuscripcionSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    var ambito: ScopeKind = .personal
     @State private var nombre = ""
     @State private var importe = ""
     @State private var ciclo: BillingCycle = .monthly
@@ -144,7 +145,7 @@ struct SuscripcionSheet: View {
                     guard let m = Money.parse(importe) else { aviso = "No entiendo ese importe. Escríbelo así: 12,99"; return }
                     do {
                         let repo = model.repoSuscripciones()
-                        if let nueva = try repo?.crear(nombre: nombre, importe: m, ciclo: ciclo, proximaRenovacion: renovacion, prueba: enPrueba ? finPrueba : nil), !medio.trimmingCharacters(in: .whitespaces).isEmpty {
+                        if let nueva = try repo?.crear(nombre: nombre, importe: m, ciclo: ciclo, proximaRenovacion: renovacion, ambito: ambito, prueba: enPrueba ? finPrueba : nil), !medio.trimmingCharacters(in: .whitespaces).isEmpty {
                             nueva.paymentMethodLabel = String(medio.trimmingCharacters(in: .whitespaces).prefix(80))
                             try repo?.guardar(nueva)
                         }

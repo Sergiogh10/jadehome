@@ -21,16 +21,18 @@ private enum PestanaSuscripciones: CaseIterable {
 /// Colores de las fichas y de la barra de reparto, siempre de los tokens.
 private let tonos: [Color] = [JadeColor.sun, JadeColor.lime, JadeColor.rose, JadeColor.petrol, JadeColor.sand, JadeColor.sage, JadeColor.terracotta]
 
-/// Suscripciones personales (lienzo `SubsMobile`): gasto al mes y su reparto, próxima renovación, pestañas por estado y una tarjeta por suscripción.
+/// Suscripciones de un ámbito (lienzo `SubsMobile`): gasto al mes y su reparto, próxima renovación, pestañas por estado y una tarjeta por suscripción.
 struct SuscripcionesView: View {
     @Environment(AppModel.self) private var model
-    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil && $0.scopeRaw == "personal" }, sort: \Subscription.nextRenewal) private var subs: [Subscription]
+    var ambito: ScopeKind = .personal
+    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil }, sort: \Subscription.nextRenewal) private var todas: [Subscription]
     @Query(filter: #Predicate<SubscriptionPrice> { $0.deletedAt == nil }) private var precios: [SubscriptionPrice]
     @State private var pestana: PestanaSuscripciones = .activas
     @State private var creando = false
     @State private var detalle: Subscription?
     @State private var avisando: Subscription?
 
+    private var subs: [Subscription] { todas.filter { $0.scopeRaw == ambito.rawValue } }
     private func historial(_ s: Subscription) -> [SubscriptionPrice] { precios.filter { $0.subscriptionId == s.id } }
     private func color(_ s: Subscription) -> Color {
         let orden = Suscripciones.reparto(subs).map(\.suscripcion.id)
@@ -40,7 +42,7 @@ struct SuscripcionesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                CabeceraModulo(titulo: "Suscripciones", ambito: .personal)
+                CabeceraModulo(titulo: "Suscripciones", ambito: ambito == .family ? .family : .personal)
                 if subs.isEmpty {
                     EmptyState(symbol: "arrow.triangle.2.circlepath", title: "Sin suscripciones", message: "Apunta lo que se renueva solo y te avisamos antes del cobro.", actionTitle: "Añadir suscripción") { creando = true }
                 } else {
@@ -60,7 +62,7 @@ struct SuscripcionesView: View {
         }
         .background(JadeColor.bg)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $creando) { SuscripcionSheet() }
+        .sheet(isPresented: $creando) { SuscripcionSheet(ambito: ambito) }
         .sheet(item: $detalle) { s in SuscripcionDetalle(suscripcion: s, historial: historial(s)) }
         .confirmationDialog("¿Cuándo te avisamos?", isPresented: Binding(get: { avisando != nil }, set: { if !$0 { avisando = nil } }), titleVisibility: .visible) {
             Button("El mismo día") { avisar(0) }
