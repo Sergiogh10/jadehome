@@ -92,6 +92,13 @@
       "when": 1797527652297,
       "tag": "0012_fase7_pasaporte",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1797528280785,
+      "tag": "0013_fase7_viajes",
+      "breakpoints": true
     }
   ]
 }

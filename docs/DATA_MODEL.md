@@ -185,11 +185,12 @@ La pantalla de Jade muestra la última acción de cada tipo con quién y cuándo
 ## 8. Viajes y pasaporte [siempre familiar, con preferencias por persona]
 
 **`trips`** — `title`, `status` (`idea`, `planning`, `booked`, `ongoing`, `done`), `start_date`, `end_date`, `cover_attachment_id`, `budget_cents`, `notes`.
-**`trip_participants`** — `trip_id`, `user_id`.
-**`trip_countries`** — `trip_id`, `country_code`, `regions JSON` (regiones o ciudades visitadas).
+Participantes y países van dentro de `trips` (`participant_ids JSON`, `country_codes JSON`), sin tablas puente: así un viaje se sincroniza de una pieza. Las regiones visitadas quedan pendientes.
 **`itinerary_items`** — `trip_id`, `date`, `time NULL`, `title`, `kind` (`activity`, `transfer`, `meal`, `free`), `location_name`, `lat`, `lng`, `notes`, `position`.
 **`bookings`** — `trip_id`, `type` (`flight`, `hotel`, `car`, `train`, `ferry`, `activity`, `insurance`, `transfer`), `provider`, `locator_enc`, `starts_at`, `ends_at`, `from_place`, `to_place`, `cost_cents`, `paid`, `attachment_id`, `notes`.
-**`packing_lists`** — `trip_id NULL` (plantillas si es nulo), `name`. **`packing_items`** — `list_id`, `name`, `owner_user_id NULL`, `packed`.
+**`packing_items`** — `trip_id`, `name`, `assignee_id NULL` (nulo = los dos), `packed`. Las plantillas (`packing_lists`) quedan pendientes.
+
+En `bookings` hay además `confirmed`, y `starts_at`/`ends_at` son la hora local del lugar (`AAAA-MM-DDTHH:mm`). Sin adjuntos ni portada todavía. `entity_links` solo admite hoy gastos comunes de un viaje (`fin_transactions` → `trips`, `expense_of`).
 **`trip_experiences`** — `trip_id`, `title`, `achievement_key NULL`, `done`.
 
 **`country_visits`** — `country_code`, `user_ids JSON` (quién lo visitó; dos ids = juntos), `first_visit_on`, `source` (`trip`, `manual`).

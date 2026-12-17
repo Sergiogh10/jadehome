@@ -56,3 +56,33 @@ describe("pasaporte", () => {
     expect((await push(intrusa, [alta("dream_destination_prefs", uuidv7(), { destinationId: d, interest: "like" })])).statusCode).toBe(403);
   });
 });
+
+describe("viajes", () => {
+  const viaje = (participantIds: string[]) => ({ title: "Japón", status: "planning", startDate: "2027-04-02", endDate: "2027-04-16", budgetCents: 420000, participantIds, countryCodes: ["JP"], notes: null });
+  const reservaVuelo = (tripId: string) => ({ tripId, type: "flight", provider: "Aerolínea", locator: "K7Q2XA", startsAt: "2027-04-02T12:30", endsAt: null, fromPlace: "MAD", toPlace: "HND", costCents: 142000, paid: true, confirmed: true, notes: null });
+
+  it("el localizador viaja en claro pero se guarda cifrado", async () => {
+    const { sergio, helena } = await e.crearPareja();
+    const t = uuidv7(); const b = uuidv7();
+    expect((await push(sergio, [alta("trips", t, viaje([sergio.userId, helena.userId])), alta("bookings", b, reservaVuelo(t))])).statusCode).toBe(200);
+    expect((await pull(helena)).changes.find((c) => c.id === b)?.data["locator"]).toBe("K7Q2XA");
+    const [filas] = await e.pool.query("SELECT locator_enc FROM bookings");
+    const [fila] = filas as Array<{ locator_enc: Buffer }>;
+    expect(fila?.locator_enc.length).toBeGreaterThan(28);
+    expect(fila?.locator_enc.toString("latin1")).not.toContain("K7Q2XA");
+  });
+
+  it("no se cuelga nada de un viaje ajeno ni se enlaza un gasto personal", async () => {
+    const { sergio } = await e.crearPareja();
+    const intrusa = await e.crearOtraFamilia();
+    const t = uuidv7(); const cuenta = uuidv7(); const gasto = uuidv7();
+    await push(sergio, [
+      alta("trips", t, viaje([sergio.userId])),
+      alta("fin_accounts", cuenta, { scope: "personal", name: "Mía", type: "checking", institution: null, openingBalanceCents: 0, isLiability: false, includeInNetWorth: true, archived: false, color: "#244C3D", icon: "building.columns" }),
+      alta("fin_transactions", gasto, { scope: "personal", accountId: cuenta, type: "expense", amountCents: 1000, adjustmentSign: null, date: "2027-01-01", categoryId: null, description: null, notes: null, transferAccountId: null, recurringRuleId: null, familyContributionId: null, isPending: false }),
+    ]);
+    expect((await pull(sergio)).changes.some((c) => c.id === gasto)).toBe(true);
+    expect((await push(intrusa, [alta("packing_items", uuidv7(), { tripId: t, name: "Gorro", assigneeId: null, packed: false })])).statusCode).toBe(403);
+    expect((await push(sergio, [alta("entity_links", uuidv7(), { fromEntity: "fin_transactions", fromId: gasto, toEntity: "trips", toId: t, relation: "expense_of" })])).statusCode).toBe(403);
+  });
+});

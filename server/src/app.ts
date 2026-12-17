@@ -1,3 +1,4 @@
+import { configurarCifrado } from "./lib/cifrado.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import Fastify, { LogController, type FastifyInstance } from "fastify";
 import helmet from "@fastify/helmet";
@@ -85,6 +86,7 @@ export function buildApp({ env, checkDb, db, costeScrypt, limiteAuthPorMinuto = 
 
   registrarHealth(app, { checkDb });
 
+  configurarCifrado(env.FIELD_ENCRYPTION_KEY);
   const auth = crearServicioAuth({ db, jwtSecret: env.JWT_SECRET, ...(costeScrypt ? { costeScrypt } : {}) });
   const sync = crearServicioSync({ db });
   const compra = crearServicioCompra({ db });

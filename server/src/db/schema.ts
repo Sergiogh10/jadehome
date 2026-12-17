@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   char,
+  customType,
   date,
   datetime,
   decimal,
@@ -858,4 +859,89 @@ export const dreamDestinationPrefs = mysqlTable(
   "dream_destination_prefs",
   { ...sincronizable(), scope: ambitoFamiliar(), destinationId: uuid("destination_id").notNull(), interest: mysqlEnum("interest", ["love", "like", "maybe"]).notNull() },
   (t) => [index("dream_prefs_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+// Fase 7 — viajes (docs/DATA_MODEL.md §8). Las horas de reservas e itinerario son la hora local del lugar.
+const cifrado = customType<{ data: Buffer }>({ dataType: () => "varbinary(512)" });
+
+export const trips = mysqlTable(
+  "trips",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    title: varchar("title", { length: 120 }).notNull(),
+    status: mysqlEnum("status", ["idea", "planning", "booked", "ongoing", "done"]).notNull(),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    budgetCents: centimos("budget_cents"),
+    participantIds: json("participant_ids").$type<string[]>().notNull(),
+    countryCodes: json("country_codes").$type<string[]>().notNull(),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [index("trips_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const itineraryItems = mysqlTable(
+  "itinerary_items",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    tripId: uuid("trip_id").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    time: char("time", { length: 5 }),
+    title: varchar("title", { length: 120 }).notNull(),
+    kind: mysqlEnum("kind", ["activity", "transfer", "meal", "free"]).notNull(),
+    locationName: varchar("location_name", { length: 120 }),
+    notes: varchar("notes", { length: 500 }),
+    position: int("position").notNull(),
+  },
+  (t) => [index("itinerary_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const bookings = mysqlTable(
+  "bookings",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    tripId: uuid("trip_id").notNull(),
+    type: mysqlEnum("type", ["flight", "hotel", "car", "train", "ferry", "activity", "insurance", "transfer"]).notNull(),
+    provider: varchar("provider", { length: 120 }).notNull(),
+    locatorEnc: cifrado("locator_enc"),
+    startsAt: char("starts_at", { length: 16 }),
+    endsAt: char("ends_at", { length: 16 }),
+    fromPlace: varchar("from_place", { length: 80 }),
+    toPlace: varchar("to_place", { length: 80 }),
+    costCents: centimos("cost_cents"),
+    paid: boolean("paid").notNull(),
+    confirmed: boolean("confirmed").notNull(),
+    notes: varchar("notes", { length: 500 }),
+  },
+  (t) => [index("bookings_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const packingItems = mysqlTable(
+  "packing_items",
+  { ...sincronizable(), scope: ambitoFamiliar(), tripId: uuid("trip_id").notNull(), name: varchar("name", { length: 120 }).notNull(), assigneeId: uuid("assignee_id"), packed: boolean("packed").notNull() },
+  (t) => [index("packing_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const tripExperiences = mysqlTable(
+  "trip_experiences",
+  { ...sincronizable(), scope: ambitoFamiliar(), tripId: uuid("trip_id").notNull(), title: varchar("title", { length: 120 }).notNull(), achievementKey: varchar("achievement_key", { length: 60 }), done: boolean("done").notNull() },
+  (t) => [index("experiences_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+/** Enlaces entre módulos (docs/DATA_MODEL.md §1). Hoy solo gastos comunes de un viaje. */
+export const entityLinks = mysqlTable(
+  "entity_links",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    fromEntity: varchar("from_entity", { length: 40 }).notNull(),
+    fromId: uuid("from_id").notNull(),
+    toEntity: varchar("to_entity", { length: 40 }).notNull(),
+    toId: uuid("to_id").notNull(),
+    relation: mysqlEnum("relation", ["expense_of", "document_of", "task_of", "product_of", "related"]).notNull(),
+  },
+  (t) => [index("links_family_seq").on(t.familyId, t.serverSeq)],
 );

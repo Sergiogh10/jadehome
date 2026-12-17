@@ -54,6 +54,9 @@ struct PasaporteView: View {
     @Query(filter: #Predicate<DreamDestination> { $0.deletedAt == nil }, sort: \DreamDestination.createdAt) private var destinos: [DreamDestination]
     @Query(filter: #Predicate<DreamPref> { $0.deletedAt == nil }) private var preferencias: [DreamPref]
 
+    @Query(filter: #Predicate<Trip> { $0.deletedAt == nil }, sort: \Trip.createdAt, order: .reverse) private var viajes: [Trip]
+
+    @State private var nuevoViaje = false
     @State private var vista: VistaColeccion = .vitrina
     @State private var buscando = false
     @State private var elegido: Elegido?
@@ -78,6 +81,7 @@ struct PasaporteView: View {
                 if !cargado && visitas.isEmpty && destinos.isEmpty {
                     LoadingState(rows: 3)
                 } else {
+                    seccionViajes
                     continentes
                     HStack(spacing: JadeSpacing.xs) { ForEach(VistaColeccion.allCases, id: \.self) { v in Chip(v.titulo, activo: vista == v) { vista = v } } }
                     switch vista {
@@ -95,6 +99,7 @@ struct PasaporteView: View {
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await model.sincronizar() }
         .task { await model.sincronizar(); cargado = true }
+        .sheet(isPresented: $nuevoViaje) { ViajeSheet() }
         .sheet(isPresented: $buscando) { BuscarPaisSheet { codigo in buscando = false; elegido = Elegido(codigo: codigo) } }
         .sheet(item: $elegido) { e in PaisSheet(codigo: e.codigo) }
         .confirmationDialog(logro.map { Text($0.texto.nombre) } ?? Text("Logro"), isPresented: Binding(get: { logro != nil }, set: { if !$0 { logro = nil } }), titleVisibility: .visible, presenting: logro) { l in
@@ -162,6 +167,42 @@ struct PasaporteView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+        }
+    }
+
+    // MARK: Viajes
+
+    private var seccionViajes: some View {
+        let proximo = Viajes.proximo(viajes)
+        let orden = viajes.sorted { a, b in
+            if (a.status == .done) != (b.status == .done) { return b.status == .done }
+            return (a.startDate ?? "9999") < (b.startDate ?? "9999")
+        }
+        return VStack(alignment: .leading, spacing: JadeSpacing.sm) {
+            Text("Viajes").font(.jade(.title2)).foregroundStyle(JadeColor.text)
+            if viajes.isEmpty { Text("Todavía no hay ningún viaje apuntado.").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary) }
+            ForEach(orden) { v in
+                NavigationLink { ViajeView(viaje: v) } label: {
+                    JadeCard(fill: v.id == proximo?.id ? JadeColor.terracotta : JadeColor.surface) {
+                        HStack(spacing: JadeSpacing.sm) {
+                            if let codigo = v.countries.first {
+                                PatchView(codigo: codigo, nombre: nombre(codigo), size: 56, estado: v.status == .done ? .desbloqueado : .pendiente)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: v.title).font(.jade(.title3))
+                                Text(verbatim: "\(v.status.texto) · \(fechasViaje(v))").font(.jade(.footnote))
+                                if v.id == proximo?.id, let d = Viajes.diasQueFaltan(v), d > 0 { Text(d == 1 ? "Falta 1 día" : "Faltan \(d) días").font(.jade(.bodyStrong)) }
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                        }
+                        .foregroundStyle(v.id == proximo?.id ? JadeColor.ink : JadeColor.text)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+            }
+            JadeButton("Nuevo viaje", variant: .secondary) { nuevoViaje = true }
         }
     }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Parche bordado de un país (lienzo `Patch`). Son bordados: sus colores no cambian en modo oscuro.
 public struct PatchView: View {
-    public enum Estado: Sendable { case desbloqueado, pendiente, deseado }
+    public enum Estado: Sendable { case desbloqueado, pendiente, deseado, proximo }
 
     private let codigo: String
     private let nombre: String
@@ -18,13 +18,21 @@ public struct PatchView: View {
         let arte = Parches.arte(codigo)
         Canvas { ctx, tamano in dibujar(arte, &ctx, escala: tamano.width / 120) }
             .frame(width: size, height: size)
-            .grayscale(estado == .desbloqueado ? 0 : 1)
-            .opacity(estado == .desbloqueado ? 1 : 0.42)
+            .grayscale(apagado ? 1 : 0)
+            .opacity(apagado ? 0.42 : 1)
+            .overlay(alignment: .topTrailing) {
+                if estado == .proximo {
+                    Text(verbatim: "PRÓXIMO").font(.system(size: 9, weight: .heavy)).foregroundStyle(JadeColor.ink).padding(.horizontal, 6).padding(.vertical, 3)
+                        .background(JadeColor.sun, in: Capsule()).overlay { Capsule().strokeBorder(JadeColor.ink, lineWidth: 2) }.fixedSize()
+                }
+            }
             .overlay(alignment: .bottomTrailing) { if fisico && estado == .desbloqueado { marca("checkmark", JadeColor.lime) } }
             .overlay(alignment: .topTrailing) { if estado == .deseado { marca("heart.fill", JadeColor.rose) } }
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: "Parche de \(nombre)"))
     }
+
+    private var apagado: Bool { estado == .pendiente || estado == .deseado }
 
     private func marca(_ simbolo: String, _ fondo: Color) -> some View {
         Image(systemName: simbolo).font(.system(size: 11, weight: .heavy)).foregroundStyle(JadeColor.ink)

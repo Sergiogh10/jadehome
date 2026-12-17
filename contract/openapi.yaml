@@ -1010,6 +1010,72 @@ components:
       properties:
         destinationId: { type: string, format: uuid }
         interest: { type: string, enum: [love, like, maybe] }
+    TripData:
+      type: object
+      required: [title, status, participantIds, countryCodes]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        status: { type: string, enum: [idea, planning, booked, ongoing, done] }
+        startDate: { type: [string, "null"], format: date }
+        endDate: { type: [string, "null"], format: date }
+        budgetCents: { type: [integer, "null"], format: int64, minimum: 0 }
+        participantIds: { type: array, minItems: 1, maxItems: 2, items: { type: string, format: uuid } }
+        countryCodes: { type: array, maxItems: 20, items: { type: string, pattern: "^([A-Z]{2}|GB-SCT)$" } }
+        notes: { type: [string, "null"], maxLength: 1000 }
+    ItineraryItemData:
+      type: object
+      required: [tripId, date, title, kind, position]
+      properties:
+        tripId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        time: { type: [string, "null"], pattern: "^\\d{2}:\\d{2}$" }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        kind: { type: string, enum: [activity, transfer, meal, free] }
+        locationName: { type: [string, "null"], maxLength: 120 }
+        notes: { type: [string, "null"], maxLength: 500 }
+        position: { type: integer, minimum: 0, maximum: 1000 }
+    BookingData:
+      type: object
+      required: [tripId, type, provider, paid, confirmed]
+      properties:
+        tripId: { type: string, format: uuid }
+        type: { type: string, enum: [flight, hotel, car, train, ferry, activity, insurance, transfer] }
+        provider: { type: string, minLength: 1, maxLength: 120 }
+        locator: { type: [string, "null"], maxLength: 60, description: Cifrado en la base de datos. }
+        startsAt: { type: [string, "null"], description: "Hora local del lugar, AAAA-MM-DDTHH:mm." }
+        endsAt: { type: [string, "null"], description: "Hora local del lugar, AAAA-MM-DDTHH:mm." }
+        fromPlace: { type: [string, "null"], maxLength: 80 }
+        toPlace: { type: [string, "null"], maxLength: 80 }
+        costCents: { type: [integer, "null"], format: int64, minimum: 0 }
+        paid: { type: boolean }
+        confirmed: { type: boolean }
+        notes: { type: [string, "null"], maxLength: 500 }
+    PackingItemData:
+      type: object
+      required: [tripId, name, packed]
+      properties:
+        tripId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        assigneeId: { type: [string, "null"], format: uuid, description: Sin valor es de los dos. }
+        packed: { type: boolean }
+    TripExperienceData:
+      type: object
+      required: [tripId, title, done]
+      properties:
+        tripId: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        achievementKey: { type: [string, "null"], pattern: "^[a-z0-9_]{1,60}$" }
+        done: { type: boolean }
+    EntityLinkData:
+      type: object
+      description: Gasto común de un viaje. El movimiento tiene que ser familiar (403).
+      required: [fromEntity, fromId, toEntity, toId, relation]
+      properties:
+        fromEntity: { type: string, enum: [fin_transactions] }
+        fromId: { type: string, format: uuid }
+        toEntity: { type: string, enum: [trips] }
+        toId: { type: string, format: uuid }
+        relation: { type: string, enum: [expense_of] }
     SyncEntity:
       type: string
       maxLength: 40
@@ -1025,7 +1091,9 @@ components:
         `fin_accounts` → `FinAccountData`; `fin_categories` → `FinCategoryData`; `fin_transactions` → `FinTransactionData`;
         `fin_recurring_rules` → `FinRecurringRuleData`; `fin_budgets` → `FinBudgetData`; `fin_goals` → `FinGoalData`; `fin_goal_contributions` → `FinGoalContributionData`;
         `country_visits` → `CountryVisitData`; `patches` → `PatchData`; `achievement_unlocks` → `AchievementUnlockData`;
-        `dream_destinations` → `DreamDestinationData`; `dream_destination_prefs` → `DreamDestinationPrefData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `dream_destinations` → `DreamDestinationData`; `dream_destination_prefs` → `DreamDestinationPrefData`;
+        `trips` → `TripData`; `itinerary_items` → `ItineraryItemData`; `bookings` → `BookingData`; `packing_items` → `PackingItemData`;
+        `trip_experiences` → `TripExperienceData`; `entity_links` → `EntityLinkData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:
