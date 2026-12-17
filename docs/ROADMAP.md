@@ -164,7 +164,7 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
 
 - [x] Lista de deseos de cada uno (productos y experiencias) en cuadrícula, lista y detalle. *(2026-12-17)*
   - *Hecho (fotos y enlaces):* una foto por deseo (subida con sesión a `FILES_DIR`, descarga bajo demanda, funciona sin conexión y sube después) y enlace visible en tarjeta, ficha y formulario.
-  - *Pendiente:* el servidor no borra del disco las fotos quitadas; las copias de seguridad deben incluir `FILES_DIR`; comprobar `FILES_DIR` en el panel al desplegar.
+  - *Pendiente:* el servidor no borra del disco las fotos quitadas; las copias de seguridad deben incluir `FILES_DIR`; probar una subida real en producción.
 - [x] Regalos secretos completos con todos los tests de `docs/PRIVACY.md` §4. *(2026-12-17)*
   - *Pendiente:* apuntar el precio real como gasto desde el regalo (hoy se guarda solo en la reserva, así que no puede acabar en las finanzas comunes).
 - [x] Sección privada «Regalos pendientes de entregar». *(2026-12-17; aparece solo junto a la lista de la otra persona. Aviso local la víspera a las 20:00, con texto que no menciona regalos.)*
@@ -172,7 +172,7 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
   - *Pendiente:* enlazar «Cena fuera» del menú con un plan; enlace web en el formulario del plan.
 - [x] Creación rápida de deseo y plan. *(2026-12-17, desde el «+» de Inicio.)*
 
-**Estado de la fase 6 (2026-12-17):** probado en el simulador contra la API local: ver el deseo de la otra persona, reservarlo en secreto, verlo en pendientes, lista de planes y dado. **No probado a mano:** formularios de deseo y plan (el simulador no escribe texto), seguimiento del regalo, colecciones y entrega de avisos. **No desplegado:** las migraciones `0010_fase6_deseos` y `0011_fase6_fotos` se aplican al arrancar la API; el servidor debe desplegarse antes de instalar la app nueva.
+**Estado de la fase 6 (2026-12-17):** probado en el simulador contra la API local: ver el deseo de la otra persona, reservarlo en secreto, verlo en pendientes, lista de planes y dado. **No probado a mano:** formularios de deseo y plan (el simulador no escribe texto), seguimiento del regalo, colecciones y entrega de avisos. **Desplegado el 2026-12-17** (commit `8cef164`; migraciones hasta `0011_fase6_fotos` aplicadas y `FILES_DIR` presente en el panel). **Pendiente:** instalar la IPA nueva en los dos iPhone y probar allí.
 
 **Revisión de seguridad de la fase 6 (manual, privacidad de regalos):**
 - Correcto: `gift_reservations` tiene ámbito personal fijado por el servidor y sin actividad; el destinatario no la recibe por sync, no puede leerla, editarla ni borrarla (403), y reservar no cambia el deseo (ni su versión). No se puede reservar un deseo propio ni de otra familia. Solo la persona dueña edita su deseo y su favorito. Los enlaces solo admiten `http`/`https`. Los avisos usan texto genérico y se borran al cerrar sesión, junto con los datos locales.
