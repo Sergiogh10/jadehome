@@ -33,13 +33,15 @@ struct DeseosView: View {
     @Query(filter: #Predicate<Wish> { $0.deletedAt == nil }, sort: \Wish.createdAt, order: .reverse) private var deseos: [Wish]
     @Query(filter: #Predicate<GiftReservation> { $0.deletedAt == nil }) private var reservas: [GiftReservation]
     @Query(filter: #Predicate<WishImage> { $0.deletedAt == nil }) private var fotos: [WishImage]
-    @State private var dePareja = true
+    @State private var dePareja: Bool
     @State private var filtro: FiltroDeseos = .todo
     @State private var creando = false
     @AppStorage("deseosEnLista") private var enLista = false
     @State private var editando: Wish?
     @State private var viendo: Wish?
     @State private var regalo: GiftReservation?
+
+    init(mios: Bool = false) { _dePareja = State(initialValue: !mios) }
 
     private var pareja: Miembro? { model.integrantes.first { $0.id.lowercased() != model.yoId?.uuidString.lowercased() } }
     private var viendoPareja: Bool { dePareja && pareja != nil }
