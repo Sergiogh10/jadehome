@@ -28,7 +28,7 @@ export async function exigirEnFamilia(tx: Ejecutor, tabla: TablaSync, viewer: Vi
   if (!fila) throw prohibido(); // no se distingue «no existe» de «es de otra familia»
 }
 
-async function exigirMiembro(tx: Ejecutor, viewer: Viewer, userId: string | null | undefined): Promise<void> {
+export async function exigirMiembro(tx: Ejecutor, viewer: Viewer, userId: string | null | undefined): Promise<void> {
   if (!userId) return;
   const miembros = await auth.miembrosDeFamilia(tx, viewer.familyId);
   if (!miembros.some((m) => m.userId === userId)) throw prohibido();

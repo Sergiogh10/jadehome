@@ -9,6 +9,7 @@ import { estancias, finalizaciones, listasTareas, tareas } from "./tareas.js";
 import { aportacionesObjetivo, categoriasFin, cuentas, movimientosFin, objetivos, presupuestos, reglasRecurrentes, valoraciones, suscripciones, historialPrecios } from "./finanzas.js";
 import { aportacionesComunes, deudasComunes, seguros, suministros } from "./comun.js";
 import { colecciones, deseos, favoritos, fotosDeseo, planes, planesEnColeccion, reservas } from "./deseos.js";
+import { destinos, logros, parches, preferenciasDestino, visitas } from "./viajes.js";
 import { articulosDespensa, compras, movimientos, ubicaciones } from "./despensa.js";
 
 // Registro de entidades que viajan por /sync. Para añadir una entidad nueva: tabla en db/schema.ts,
@@ -30,7 +31,7 @@ const etiquetas = definirEntidad({
   descripcion: (d) => `la etiqueta «${d.name}»`,
 });
 
-export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([etiquetas, tiendas, productos, listas, articulos, ubicaciones, articulosDespensa, movimientos, compras, estancias, listasTareas, tareas, finalizaciones, mascotas, eventosMascota, rutinasMascota, recetas, ingredientes, pasos, momentos, entradasMenu, cuentas, categoriasFin, movimientosFin, reglasRecurrentes, presupuestos, objetivos, aportacionesObjetivo, valoraciones, suscripciones, historialPrecios, aportacionesComunes, deudasComunes, seguros, suministros, deseos, fotosDeseo, reservas, planes, favoritos, colecciones, planesEnColeccion].map((e) => [e.nombre, e] as const));
+export const ENTIDADES: ReadonlyMap<string, EntidadSync> = new Map([etiquetas, tiendas, productos, listas, articulos, ubicaciones, articulosDespensa, movimientos, compras, estancias, listasTareas, tareas, finalizaciones, mascotas, eventosMascota, rutinasMascota, recetas, ingredientes, pasos, momentos, entradasMenu, cuentas, categoriasFin, movimientosFin, reglasRecurrentes, presupuestos, objetivos, aportacionesObjetivo, valoraciones, suscripciones, historialPrecios, aportacionesComunes, deudasComunes, seguros, suministros, deseos, fotosDeseo, reservas, planes, favoritos, colecciones, planesEnColeccion, visitas, parches, logros, destinos, preferenciasDestino].map((e) => [e.nombre, e] as const));
 
 export function entidadPorNombre(nombre: string): EntidadSync | undefined {
   return ENTIDADES.get(nombre);

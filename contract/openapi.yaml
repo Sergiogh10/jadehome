@@ -970,6 +970,46 @@ components:
         amountCents: { type: integer, format: int64, description: Con signo; una retirada es negativa. No puede ser 0. }
         date: { type: string, format: date }
         transactionId: { type: [string, "null"], format: uuid }
+    CountryVisitData:
+      type: object
+      required: [countryCode, userIds, source]
+      properties:
+        countryCode: { type: string, pattern: "^([A-Z]{2}|GB-SCT)$", description: ISO 3166-1 alfa-2; `GB-SCT` es Escocia. }
+        userIds: { type: array, minItems: 1, maxItems: 2, items: { type: string, format: uuid }, description: Quién lo ha visitado; dos ids es juntos. }
+        firstVisitOn: { type: [string, "null"], format: date }
+        source: { type: string, enum: [trip, manual] }
+    PatchData:
+      type: object
+      required: [countryCode, physicalStatus]
+      properties:
+        countryCode: { type: string, pattern: "^([A-Z]{2}|GB-SCT)$" }
+        physicalStatus: { type: string, enum: [have, pending] }
+        obtainedOn: { type: [string, "null"], format: date }
+        notes: { type: [string, "null"], maxLength: 500 }
+    AchievementUnlockData:
+      type: object
+      required: [achievementKey, unlockedOn, confirmedBy]
+      properties:
+        achievementKey: { type: string, pattern: "^[a-z0-9_]{1,60}$" }
+        unlockedOn: { type: string, format: date }
+        confirmedBy: { type: array, minItems: 1, maxItems: 2, items: { type: string, format: uuid } }
+    DreamDestinationData:
+      type: object
+      required: [countryCode, priority, seasons]
+      properties:
+        countryCode: { type: string, pattern: "^([A-Z]{2}|GB-SCT)$" }
+        region: { type: [string, "null"], maxLength: 120 }
+        priority: { type: string, enum: [low, medium, high] }
+        seasons: { type: array, maxItems: 4, items: { type: string, enum: [spring, summer, autumn, winter] } }
+        budgetCents: { type: [integer, "null"], format: int64, minimum: 0 }
+        notes: { type: [string, "null"], maxLength: 1000 }
+    DreamDestinationPrefData:
+      type: object
+      description: De cada persona; la otra la ve pero no puede cambiarla.
+      required: [destinationId, interest]
+      properties:
+        destinationId: { type: string, format: uuid }
+        interest: { type: string, enum: [love, like, maybe] }
     SyncEntity:
       type: string
       maxLength: 40
@@ -983,7 +1023,9 @@ components:
         `recipes` → `RecipeData`; `recipe_ingredients` → `RecipeIngredientData`; `recipe_steps` → `RecipeStepData`;
         `meal_slots` → `MealSlotData`; `meal_plan_entries` → `MealPlanEntryData`;
         `fin_accounts` → `FinAccountData`; `fin_categories` → `FinCategoryData`; `fin_transactions` → `FinTransactionData`;
-        `fin_recurring_rules` → `FinRecurringRuleData`; `fin_budgets` → `FinBudgetData`; `fin_goals` → `FinGoalData`; `fin_goal_contributions` → `FinGoalContributionData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
+        `fin_recurring_rules` → `FinRecurringRuleData`; `fin_budgets` → `FinBudgetData`; `fin_goals` → `FinGoalData`; `fin_goal_contributions` → `FinGoalContributionData`;
+        `country_visits` → `CountryVisitData`; `patches` → `PatchData`; `achievement_unlocks` → `AchievementUnlockData`;
+        `dream_destinations` → `DreamDestinationData`; `dream_destination_prefs` → `DreamDestinationPrefData`. (Las entidades de cada fase se añaden aquí y como esquemas `*Data`.)
         La compra y la despensa son SIEMPRE familiares: el servidor fija `scope = family` y no hay campo `scope` en su `data`.
         Quién añadió un artículo es el `ownerId` del registro.
     SyncData:

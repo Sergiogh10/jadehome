@@ -181,14 +181,16 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
 
 ## Fase 7 — Viajes y pasaporte
 
-- [ ] Datos de países incluidos en la app (ISO, nombre en español, continente) y GeoJSON Natural Earth 1:50M.
+- [~] Datos de países incluidos en la app (ISO, nombre en español, continente) y GeoJSON Natural Earth 1:50M. *(2026-12-17: países y continentes hechos; el GeoJSON está pendiente de descargar.)*
 - [ ] `WorldMapView` con proyección Equal Earth, selección de país y modos (juntos, individual, próximos, deseados).
-- [ ] Parches: SVG de los 8 países del lienzo y plantilla para el resto; estados digitales y físicos; vitrina, vista mochila y ficha de país.
+- [~] Parches: SVG de los 8 países del lienzo y plantilla para el resto; estados digitales y físicos; vitrina, vista mochila y ficha de país. *(2026-12-17, en local. Se dibujan en SwiftUI los 10 parches del lienzo (incluida Escocia, con código propio `GB-SCT`). Falta el estado «próximo», que depende de los viajes.)*
 - [ ] Animación de parche desbloqueado.
-- [ ] Logros automáticos y manuales.
+- [~] Logros automáticos y manuales. *(2026-12-17, en local: 5 automáticos y 7 manuales.)*
 - [ ] Viajes: ficha, itinerario, reservas, equipaje, presupuesto y gastos, experiencias pendientes.
-- [ ] Destinos soñados con preferencias y coincidencias.
-- [ ] Registro de países visitados antes de la app.
+- [~] Destinos soñados con preferencias y coincidencias. *(2026-12-17, en local. La ficha aún no edita región, temporada, presupuesto ni notas.)*
+- [~] Registro de países visitados antes de la app. *(2026-12-17, en local.)*
+
+**Estado de la entrega 1, pasaporte (2026-12-17):** tests del servidor (165) y de `JadeCore` (125) en verde; en el simulador contra la API local, apuntar una visita, coser el parche, soñar un país y ver la sincronización. **No probado a mano:** logros manuales, mochila, lista de soñados, «solo yo / solo la otra persona», fecha de visita y quitar. **Sin desplegar.**
 
 ## Fase 8 — Casa, proyectos, archivo y recordatorios
 

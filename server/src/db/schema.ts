@@ -799,3 +799,63 @@ export const wishImages = mysqlTable(
   { ...sincronizable(), scope: ambitoFamiliar(), wishId: uuid("wish_id").notNull(), attachmentId: uuid("attachment_id").notNull(), position: int("position").notNull() },
   (t) => [index("wish_images_family_seq").on(t.familyId, t.serverSeq)],
 );
+
+// Fase 7 — pasaporte (docs/DATA_MODEL.md §8). Los viajes llegan después.
+export const countryVisits = mysqlTable(
+  "country_visits",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    countryCode: varchar("country_code", { length: 6 }).notNull(),
+    userIds: json("user_ids").$type<string[]>().notNull(),
+    firstVisitOn: date("first_visit_on", { mode: "string" }),
+    source: mysqlEnum("source", ["trip", "manual"]).notNull(),
+  },
+  (t) => [index("country_visits_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const patches = mysqlTable(
+  "patches",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    countryCode: varchar("country_code", { length: 6 }).notNull(),
+    physicalStatus: mysqlEnum("physical_status", ["have", "pending"]).notNull(),
+    obtainedOn: date("obtained_on", { mode: "string" }),
+    notes: varchar("notes", { length: 500 }),
+  },
+  (t) => [index("patches_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const achievementUnlocks = mysqlTable(
+  "achievement_unlocks",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    achievementKey: varchar("achievement_key", { length: 60 }).notNull(),
+    unlockedOn: date("unlocked_on", { mode: "string" }).notNull(),
+    confirmedBy: json("confirmed_by").$type<string[]>().notNull(),
+  },
+  (t) => [index("achievement_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const dreamDestinations = mysqlTable(
+  "dream_destinations",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    countryCode: varchar("country_code", { length: 6 }).notNull(),
+    region: varchar("region", { length: 120 }),
+    priority: mysqlEnum("priority", ["low", "medium", "high"]).notNull(),
+    seasons: json("seasons").$type<string[]>().notNull(),
+    budgetCents: centimos("budget_cents"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [index("dream_dest_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const dreamDestinationPrefs = mysqlTable(
+  "dream_destination_prefs",
+  { ...sincronizable(), scope: ambitoFamiliar(), destinationId: uuid("destination_id").notNull(), interest: mysqlEnum("interest", ["love", "like", "maybe"]).notNull() },
+  (t) => [index("dream_prefs_family_seq").on(t.familyId, t.serverSeq)],
+);

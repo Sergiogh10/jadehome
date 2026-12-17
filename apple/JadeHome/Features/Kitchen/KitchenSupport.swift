@@ -38,7 +38,7 @@ struct Chip: View {
     init(_ titulo: LocalizedStringKey, activo: Bool, accion: @escaping () -> Void) { self.titulo = titulo; self.activo = activo; self.accion = accion }
     var body: some View {
         Button(action: accion) {
-            Text(titulo).font(.jade(.label)).foregroundStyle(JadeColor.ink)
+            Text(titulo).font(.jade(.label)).foregroundStyle(activo ? JadeColor.ink : JadeColor.text)
                 .padding(.horizontal, JadeSpacing.sm).frame(minHeight: JadeMetrics.minTapTarget)
                 .background(activo ? JadeColor.lime : JadeColor.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(JadeColor.outline, lineWidth: JadeMetrics.borderWidth) }

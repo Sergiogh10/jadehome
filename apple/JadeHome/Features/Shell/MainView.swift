@@ -49,7 +49,7 @@ struct MainView: View {
         case .personal: PersonalView()
         case .familia: FamiliaView()
         case .hogar: AreaVaciaView(titulo: "Hogar", simbolo: "wrench.and.screwdriver.fill", mensaje: "Aquí vivirán la casa, el mantenimiento y Jade.", ambito: .family)
-        case .viajes: AreaVaciaView(titulo: "Viajes", simbolo: "airplane", mensaje: "Aquí vivirán vuestros viajes, los parches y el mapa.", ambito: .family)
+        case .viajes: PasaporteView()
         }
     }
 }

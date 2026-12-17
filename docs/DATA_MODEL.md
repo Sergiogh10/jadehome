@@ -193,7 +193,7 @@ La pantalla de Jade muestra la última acción de cada tipo con quién y cuándo
 **`trip_experiences`** — `trip_id`, `title`, `achievement_key NULL`, `done`.
 
 **`country_visits`** — `country_code`, `user_ids JSON` (quién lo visitó; dos ids = juntos), `first_visit_on`, `source` (`trip`, `manual`).
-Permite registrar países visitados antes de usar la app.
+Permite registrar países visitados antes de usar la app. `country_code` es ISO 3166-1 alfa-2, más `GB-SCT` (Escocia tiene parche propio). Si dos iPhone apuntan el mismo país sin conexión, la app funde los registros.
 
 **`patches`** — `country_code`, `physical_status` (`have`, `pending`), `obtained_on NULL`, `photo_attachment_id NULL`, `notes`.
 El estado digital (desbloqueado, pendiente, deseado, próximo destino) se **calcula** a partir de `country_visits`, `trips` y `dream_destinations`; no se guarda.
