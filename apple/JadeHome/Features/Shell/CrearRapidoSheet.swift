@@ -71,8 +71,8 @@ struct CrearRapidoSheet: View {
 
     private func prepararGasto() {
         let repo = model.repoFinanzas()
-        cuentasGasto = (try? repo?.cuentas()) ?? []
-        categoriasGasto = (try? repo?.categorias()) ?? []
+        cuentasGasto = ((try? repo?.cuentas()) ?? []).filter { $0.scope == .personal }
+        categoriasGasto = ((try? repo?.categorias()) ?? []).filter { $0.scope == .personal }
         cuentaGasto = cuentasGasto.first(where: { !$0.type.esDeuda })
         gasto = true
     }

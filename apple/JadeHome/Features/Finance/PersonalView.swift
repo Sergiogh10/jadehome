@@ -8,10 +8,10 @@ import SwiftUI
 /// Todo es personal: solo lo ve su dueño.
 struct PersonalView: View {
     @Environment(AppModel.self) private var model
-    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }, sort: \FinAccount.createdAt) private var todasCuentas: [FinAccount]
-    @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }, sort: \FinCategory.createdAt) private var categorias: [FinCategory]
-    @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }, sort: \FinTransaction.date, order: .reverse) private var movimientos: [FinTransaction]
-    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valoraciones: [FinValuation]
+    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil && $0.scopeRaw == "personal" }, sort: \FinAccount.createdAt) private var todasCuentas: [FinAccount]
+    @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil && $0.scopeRaw == "personal" }, sort: \FinCategory.createdAt) private var categorias: [FinCategory]
+    @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil && $0.scopeRaw == "personal" }, sort: \FinTransaction.date, order: .reverse) private var movimientos: [FinTransaction]
+    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil && $0.scopeRaw == "personal" }) private var valoraciones: [FinValuation]
     @State private var cargado = false
     @State private var nuevaCuenta = false
     @State private var anotando = false
@@ -36,7 +36,7 @@ struct PersonalView: View {
                     mosaicos
                     if !gastos.isEmpty { enQueSeVa }
                     seccionCuentas
-                    PlanSecciones(categorias: categorias, movimientos: movimientos)
+                    PlanSecciones(ambito: .personal, categorias: categorias, movimientos: movimientos)
                     GraficosFinanzas(cuentas: cuentas, movimientos: movimientos, valoraciones: valoraciones)
                     JadeButton("Anotar movimiento") { anotando = true }
                     ultimos
@@ -210,20 +210,21 @@ struct PersonalView: View {
 struct MovimientosView: View {
     @Environment(AppModel.self) private var model
     let cuenta: FinAccount?
+    var ambito: ScopeKind = .personal
     @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var cuentas: [FinAccount]
     @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }) private var categorias: [FinCategory]
     @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }, sort: \FinTransaction.date, order: .reverse) private var todos: [FinTransaction]
     @State private var editando: FinTransaction?
 
     private var lista: [FinTransaction] {
-        guard let cuenta else { return todos }
+        guard let cuenta else { return todos.filter { $0.scopeRaw == ambito.rawValue } }
         return todos.filter { $0.accountId == cuenta.id || $0.transferAccountId == cuenta.id }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                CabeceraModulo(titulo: "Movimientos", ambito: .personal)
+                CabeceraModulo(titulo: "Movimientos", ambito: (cuenta?.scope ?? ambito) == .family ? .family : .personal)
                 if lista.isEmpty {
                     EmptyState(symbol: "list.bullet.rectangle", title: "Sin movimientos", message: "Cuando anotes gastos e ingresos aparecerán aquí.")
                 } else {
@@ -240,7 +241,7 @@ struct MovimientosView: View {
         }
         .background(JadeColor.bg)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $editando) { m in MovimientoSheet(cuentas: cuentas, categorias: categorias, movimiento: m) }
+        .sheet(item: $editando) { m in MovimientoSheet(cuentas: cuentas.filter { $0.scopeRaw == m.scopeRaw }, categorias: categorias.filter { $0.scopeRaw == m.scopeRaw }, movimiento: m) }
     }
 }
 
@@ -252,6 +253,7 @@ struct CuentaView: View {
     @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var cuentas: [FinAccount]
     @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }) private var categorias: [FinCategory]
     @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }, sort: \FinTransaction.date, order: .reverse) private var todos: [FinTransaction]
+    @Query(filter: #Predicate<FamContribution> { $0.deletedAt == nil }) private var ingresosComunes: [FamContribution]
     @State private var editando: FinTransaction?
     @State private var anotando = false
     @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valoraciones: [FinValuation]
@@ -261,13 +263,19 @@ struct CuentaView: View {
     @State private var confirmandoBorrado = false
 
     private var propios: [FinTransaction] { todos.filter { $0.accountId == cuenta.id || $0.transferAccountId == cuenta.id } }
-    private var saldo: Money { Finanzas.valor(de: cuenta, movimientos: todos, valoraciones: valoraciones, hasta: DiaCalendario.texto(.now)) }
+    private var saldo: Money {
+        cuenta.scope == .family
+            ? Finanzas.saldo(de: cuenta, movimientos: todos, aportaciones: ingresosComunes, hasta: DiaCalendario.texto(.now))
+            : Finanzas.valor(de: cuenta, movimientos: todos, valoraciones: valoraciones, hasta: DiaCalendario.texto(.now))
+    }
+    private var mismas: [FinAccount] { cuentas.filter { $0.scopeRaw == cuenta.scopeRaw } }
+    private var suyas: [FinCategory] { categorias.filter { $0.scopeRaw == cuenta.scopeRaw } }
     private var valorable: Bool { [.investment, .fund, .other_asset].contains(cuenta.type) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                CabeceraModulo(titulo: LocalizedStringKey(cuenta.name), ambito: .personal)
+                CabeceraModulo(titulo: LocalizedStringKey(cuenta.name), ambito: cuenta.scope == .family ? .family : .personal)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(cuenta.type.titulo).font(.jade(.label)).foregroundStyle(cuenta.type.textoSobreFondo.opacity(0.8))
                     Text(verbatim: model.dinero(saldo)).font(.custom(JadeFontFamily.bricolage, size: 40, relativeTo: .largeTitle).weight(.heavy)).monospacedDigit().foregroundStyle(cuenta.type.textoSobreFondo)
@@ -298,8 +306,8 @@ struct CuentaView: View {
         }
         .background(JadeColor.bg)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $editando) { m in MovimientoSheet(cuentas: cuentas, categorias: categorias, movimiento: m) }
-        .sheet(isPresented: $anotando) { MovimientoSheet(cuentas: cuentas, categorias: categorias, cuentaInicial: cuenta) }
+        .sheet(item: $editando) { m in MovimientoSheet(cuentas: mismas, categorias: suyas, movimiento: m) }
+        .sheet(isPresented: $anotando) { MovimientoSheet(cuentas: mismas, categorias: suyas, cuentaInicial: cuenta) }
         .sheet(isPresented: $valorando) { ValoracionSheet(cuenta: cuenta, valorActual: saldo) }
         .sheet(isPresented: $ajustando) { AjusteSaldoSheet(cuenta: cuenta, saldoActual: saldo) }
         .sheet(isPresented: $editandoCuenta) { CuentaSheet(cuenta: cuenta) }

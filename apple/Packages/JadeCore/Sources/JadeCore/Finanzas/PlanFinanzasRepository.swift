@@ -33,9 +33,9 @@ public final class PlanFinanzasRepository: SyncWriter {
     // MARK: Objetivos
 
     @discardableResult
-    public func crearObjetivo(nombre: String, meta: Money, fechaMeta: Date? = nil, icono: String = "star", color: String = "#CDEB9B", cuenta: FinAccount? = nil) throws -> FinGoal {
+    public func crearObjetivo(nombre: String, meta: Money, fechaMeta: Date? = nil, icono: String = "star", color: String = "#CDEB9B", cuenta: FinAccount? = nil, ambito: ScopeKind = .personal) throws -> FinGoal {
         guard meta.cents > 0 else { throw ErrorFinanzas.importeNoValido }
-        let g = FinGoal(ownerId: currentUserId, scope: cuenta?.scope ?? .personal, name: nombre.trimmingCharacters(in: .whitespaces), target: meta, now: now())
+        let g = FinGoal(ownerId: currentUserId, scope: cuenta?.scope ?? ambito, name: nombre.trimmingCharacters(in: .whitespaces), target: meta, now: now())
         g.targetDate = fechaMeta.map(DiaCalendario.texto); g.icon = icono; g.color = color; g.linkedAccountId = cuenta?.id
         try insertar(g)
         try context.save()

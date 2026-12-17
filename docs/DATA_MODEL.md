@@ -95,22 +95,18 @@ Las suscripciones pueden ser `personal` o `family`; por eso esta tabla **sí adm
 
 Usan `fin_accounts`, `fin_categories`, `fin_transactions`, `fin_budgets`, `fin_goals` y `fin_recurring_rules` con `scope = family`. Además:
 
-**`fam_split_rules`** — `name`, `type` (`equal`, `percentage`, `fixed`), `shares JSON` (`[{ "user_id": "…", "percent": 60 }]` o importes fijos), `is_default`.
-
-**`fam_expense_splits`** — `transaction_id`, `split_rule_id NULL`, `shares JSON` (reparto concreto si difiere de la regla), `paid_by_user_id`.
-
-**`fam_contributions`** — `user_id`, `amount_cents`, `date`, `to_account_id` (cuenta común), `notes`.
+**`fam_contributions`** — `amount_cents`, `date`, `to_account_id` (cuenta común), `notes`. Quién aporta es el `owner_id`; solo esa persona puede editarla o borrarla.
 Si quien aporta registra también la salida en su cuenta personal, esa transacción personal guarda `family_contribution_id`. **El registro familiar nunca guarda de qué cuenta personal salió el dinero.**
 
-**`fam_settlements`** — `from_user_id`, `to_user_id`, `amount_cents`, `date`, `period_start`, `period_end`, `status` (`pending`, `settled`).
+**No hay reparto de gastos, liquidaciones ni «quién debe a quién»** (decisión de Sergio, 2026-12-17): no existen `fam_split_rules`, `fam_expense_splits` ni `fam_settlements`.
 
 **`fam_liabilities_meta`** — datos extra de hipotecas y préstamos comunes: `account_id`, `principal_cents`, `interest_rate_bp` (puntos básicos), `term_months`, `start_date`, `monthly_payment_cents`, `lender`.
 
-**`fam_insurances`** — `type` (`home`, `life`, `car`, `health`, `pet`, `travel`, `other`), `provider`, `policy_number_enc`, `premium_cents`, `billing_cycle`, `renewal_date`, `coverage_notes`, `document_attachment_id`.
+**`fam_insurances`** — `type` (`home`, `life`, `car`, `health`, `pet`, `travel`, `other`), `provider`, `premium_cents`, `billing_cycle`, `renewal_date`, `coverage_notes`, `document_attachment_id`.
 
-**`fam_utilities`** — `type` (`electricity`, `water`, `gas`, `internet`, `phone`, `community`, `other`), `provider`, `contract_ref_enc`, `avg_amount_cents`, `billing_cycle`.
+**`fam_utilities`** — `type` (`electricity`, `water`, `gas`, `internet`, `phone`, `community`, `other`), `provider`, `avg_amount_cents`, `billing_cycle`.
 
-El saldo y la liquidación entre los dos se calculan a partir de `fam_contributions`, `fam_expense_splits` y `fam_settlements`, **sin leer nunca finanzas personales**.
+El saldo de una cuenta común es su saldo inicial, sus movimientos y las aportaciones recibidas, **sin leer nunca finanzas personales**. El número de póliza y la referencia de contrato se añadirán cuando exista el cifrado de campos.
 
 ---
 

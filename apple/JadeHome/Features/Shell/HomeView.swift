@@ -20,10 +20,10 @@ struct HomeView: View {
     @Query(filter: #Predicate<Recipe> { $0.deletedAt == nil }) private var recetas: [Recipe]
     @Query(filter: #Predicate<RecipeIngredient> { $0.deletedAt == nil }) private var ingredientesReceta: [RecipeIngredient]
 
-    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var cuentasFin: [FinAccount]
-    @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil }) private var movsFin: [FinTransaction]
-    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil }) private var valsFin: [FinValuation]
-    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil }) private var subsFin: [Subscription]
+    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil && $0.scopeRaw == "personal" }) private var cuentasFin: [FinAccount]
+    @Query(filter: #Predicate<FinTransaction> { $0.deletedAt == nil && $0.scopeRaw == "personal" }) private var movsFin: [FinTransaction]
+    @Query(filter: #Predicate<FinValuation> { $0.deletedAt == nil && $0.scopeRaw == "personal" }) private var valsFin: [FinValuation]
+    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil && $0.scopeRaw == "personal" }) private var subsFin: [Subscription]
     @State private var creando = false
     @State private var pendiente: CrearRapidoSheet.Eleccion?
     @State private var nuevaTarea = false

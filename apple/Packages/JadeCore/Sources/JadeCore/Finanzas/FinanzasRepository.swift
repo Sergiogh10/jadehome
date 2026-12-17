@@ -61,7 +61,9 @@ public final class FinanzasRepository: SyncWriter {
     /// Crea las categorías de partida la primera vez (no vuelve a crearlas si ya hay alguna).
     public func prepararCategorias(ambito: ScopeKind = .personal) throws {
         let yo = currentUserId
-        let existentes = try context.fetchCount(FetchDescriptor<FinCategory>(predicate: #Predicate { $0.deletedAt == nil }))
+        // Cada ámbito tiene sus propias categorías.
+        let raw = ambito.rawValue
+        let existentes = try context.fetchCount(FetchDescriptor<FinCategory>(predicate: #Predicate { $0.deletedAt == nil && $0.scopeRaw == raw }))
         guard existentes == 0 else { return }
         for (nombre, tipo, color, icono) in Self.categoriasBase {
             let c = FinCategory(ownerId: yo, scope: ambito, name: nombre, kind: tipo, color: color, icon: icono, isSystem: true, now: now())
@@ -133,7 +135,9 @@ public final class FinanzasRepository: SyncWriter {
     /// Deja la cuenta con el saldo real indicado creando un ajuste por la diferencia. Devuelve `nil` si ya cuadraba.
     @discardableResult
     public func ajustarSaldo(de cuenta: FinAccount, a saldoReal: Money, fecha: Date? = nil) throws -> FinTransaction? {
-        let actual = Finanzas.saldo(de: cuenta, movimientos: try movimientos(de: cuenta))
+        let cid = cuenta.id
+        let aportaciones = try context.fetch(FetchDescriptor<FamContribution>(predicate: #Predicate { $0.toAccountId == cid && $0.deletedAt == nil }))
+        let actual = Finanzas.saldo(de: cuenta, movimientos: try movimientos(de: cuenta), aportaciones: aportaciones)
         let diferencia = saldoReal.cents - actual.cents
         guard diferencia != 0 else { return nil }
         let m = FinTransaction(ownerId: currentUserId, scope: cuenta.scope, accountId: cuenta.id, type: .adjustment, amount: Money(cents: abs(diferencia)), date: fecha ?? now(), now: now())

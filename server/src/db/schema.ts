@@ -642,3 +642,61 @@ export const subscriptionPriceHistory = mysqlTable(
   },
   (t) => [index("sub_price_family_seq").on(t.familyId, t.serverSeq), index("sub_price_owner_scope").on(t.ownerId, t.scope)],
 );
+
+// Fase 5 — dinero común. Todo es familiar. No hay repartos ni deudas entre los integrantes (decisión de Sergio).
+export const famContributions = mysqlTable(
+  "fam_contributions",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    amountCents: centimos("amount_cents").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    toAccountId: uuid("to_account_id").notNull(),
+    notes: varchar("notes", { length: 500 }),
+  },
+  (t) => [index("fam_contrib_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const famLiabilitiesMeta = mysqlTable(
+  "fam_liabilities_meta",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    accountId: uuid("account_id").notNull(),
+    principalCents: centimos("principal_cents").notNull(),
+    interestRateBp: int("interest_rate_bp").notNull(),
+    termMonths: int("term_months").notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    monthlyPaymentCents: centimos("monthly_payment_cents").notNull(),
+    lender: varchar("lender", { length: 80 }),
+  },
+  (t) => [index("fam_liab_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const famInsurances = mysqlTable(
+  "fam_insurances",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    type: mysqlEnum("type", ["home", "life", "car", "health", "pet", "travel", "other"]).notNull(),
+    provider: varchar("provider", { length: 80 }).notNull(),
+    premiumCents: centimos("premium_cents").notNull(),
+    billingCycle: mysqlEnum("billing_cycle", ["monthly", "bimonthly", "quarterly", "yearly"]).notNull(),
+    renewalDate: date("renewal_date", { mode: "string" }),
+    coverageNotes: varchar("coverage_notes", { length: 1000 }),
+  },
+  (t) => [index("fam_insurances_family_seq").on(t.familyId, t.serverSeq)],
+);
+
+export const famUtilities = mysqlTable(
+  "fam_utilities",
+  {
+    ...sincronizable(),
+    scope: ambitoFamiliar(),
+    type: mysqlEnum("type", ["electricity", "water", "gas", "internet", "phone", "community", "other"]).notNull(),
+    provider: varchar("provider", { length: 80 }).notNull(),
+    avgAmountCents: centimos("avg_amount_cents").notNull(),
+    billingCycle: mysqlEnum("billing_cycle", ["monthly", "bimonthly", "quarterly", "yearly"]).notNull(),
+  },
+  (t) => [index("fam_utilities_family_seq").on(t.familyId, t.serverSeq)],
+);

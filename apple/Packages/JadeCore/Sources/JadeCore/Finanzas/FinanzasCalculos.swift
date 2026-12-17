@@ -18,12 +18,16 @@ public enum Finanzas {
         return 0
     }
 
-    /// Saldo = saldo inicial + movimientos. Los pendientes aún no cuentan. Una deuda se guarda en negativo (lo que se debe).
-    public static func saldo(de cuenta: FinAccount, movimientos: [FinTransaction], hasta: String? = nil) -> Money {
+    /// Saldo = saldo inicial + movimientos (+ aportaciones, en una cuenta común). Los pendientes aún no cuentan. Una deuda se guarda en negativo (lo que se debe).
+    public static func saldo(de cuenta: FinAccount, movimientos: [FinTransaction], aportaciones: [FamContribution] = [], hasta: String? = nil) -> Money {
         var total = cuenta.openingBalanceCents
         for m in movimientos where m.deletedAt == nil && !m.isPending {
             if let hasta, m.date > hasta { continue }
             total += efecto(m, en: cuenta.id)
+        }
+        for a in aportaciones where a.deletedAt == nil && a.toAccountId == cuenta.id {
+            if let hasta, a.date > hasta { continue }
+            total += a.amountCents
         }
         return Money(cents: total)
     }

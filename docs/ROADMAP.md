@@ -148,12 +148,17 @@ Decisión previa tomada: **sin cifrado de extremo a extremo**; cifrado de campos
 
 ## Fase 5 — Finanzas familiares
 
-- [ ] Cuentas comunes, gastos compartidos, ingresos familiares.
-- [ ] Reglas de reparto (50/50, 60/40, porcentaje, fijo, por gasto).
-- [ ] Aportaciones y saldo entre los dos, liquidaciones.
-- [ ] Hipoteca y préstamos comunes, seguros, suministros.
-- [ ] Presupuestos y objetivos familiares.
-- [ ] Verificar de nuevo que ningún cálculo familiar lee datos personales.
+Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retiran los repartos, las liquidaciones y el saldo entre los dos.
+
+- [x] Cuentas comunes, gastos e ingresos familiares, con «Dinero común» en el área Familia.
+- [x] Aportaciones (cada persona edita solo las suyas) con lo aportado en el mes; opcionalmente, la salida privada en una cuenta propia.
+- [x] Hipoteca y préstamos comunes, seguros y suministros, con el coste fijo al mes.
+- [x] Presupuestos, objetivos y recurrentes familiares.
+- [x] Ningún cálculo familiar lee datos personales (servidor: cuentas comunes obligatorias; app: cada pantalla filtra por ámbito). Tests en `server/test/comun.test.ts` y `ComunTests.swift`.
+- [ ] Pendiente: número de póliza y referencia de contrato (necesitan el cifrado de campos), suscripciones familiares, editar un préstamo ya creado (hoy se quita y se vuelve a crear).
+- [ ] Pendiente: probar en los dos iPhone.
+
+**Revisión de seguridad (manual):** `fam_*` es siempre familiar; aportar o crear un préstamo sobre una cuenta personal devuelve 403; editar o borrar la aportación del otro devuelve 403; sin actividad ni notificaciones con importes. Desplegar el servidor **antes** de instalar la app nueva (uno antiguo rechaza los tipos `fam_*` y la sincronización se detiene). Las dos personas deben actualizar: una app antigua mezclaría las cuentas comunes en «Mis finanzas».
 
 ## Fase 6 — Deseos, regalos y planes
 

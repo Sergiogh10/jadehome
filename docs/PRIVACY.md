@@ -41,7 +41,7 @@ El color nunca va solo: siempre icono más texto («Personal · privado», «Fam
 3. En escritura, el servidor ignora `owner_id` y `family_id` que vengan del cliente y los toma del token.
 4. Un registro `personal` nunca puede pasar a `family` ni al revés salvo por su dueño. Si cambia de ámbito, el otro usuario lo recibe en `revoked` en el siguiente pull.
 5. `entity_links` solo se devuelve si el usuario ve los dos extremos.
-6. Los cálculos familiares (saldos, liquidaciones, presupuestos) **no leen nunca** tablas con `scope = personal`.
+6. Los cálculos familiares (saldos, aportaciones, presupuestos) **no leen nunca** tablas con `scope = personal`.
 
 ### Tests obligatorios (servidor)
 

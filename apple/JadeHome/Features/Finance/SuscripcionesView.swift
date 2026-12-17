@@ -24,7 +24,7 @@ private let tonos: [Color] = [JadeColor.sun, JadeColor.lime, JadeColor.rose, Jad
 /// Suscripciones personales (lienzo `SubsMobile`): gasto al mes y su reparto, próxima renovación, pestañas por estado y una tarjeta por suscripción.
 struct SuscripcionesView: View {
     @Environment(AppModel.self) private var model
-    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil }, sort: \Subscription.nextRenewal) private var subs: [Subscription]
+    @Query(filter: #Predicate<Subscription> { $0.deletedAt == nil && $0.scopeRaw == "personal" }, sort: \Subscription.nextRenewal) private var subs: [Subscription]
     @Query(filter: #Predicate<SubscriptionPrice> { $0.deletedAt == nil }) private var precios: [SubscriptionPrice]
     @State private var pestana: PestanaSuscripciones = .activas
     @State private var creando = false

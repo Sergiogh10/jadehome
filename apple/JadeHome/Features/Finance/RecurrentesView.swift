@@ -6,18 +6,22 @@ import SwiftUI
 /// Movimientos recurrentes: los que se crean solos y los que avisan.
 struct RecurrentesView: View {
     @Environment(AppModel.self) private var model
-    @Query(filter: #Predicate<FinRecurringRule> { $0.deletedAt == nil }, sort: \FinRecurringRule.nextDate) private var reglas: [FinRecurringRule]
-    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var cuentas: [FinAccount]
-    @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }) private var categorias: [FinCategory]
+    var ambito: ScopeKind = .personal
+    @Query(filter: #Predicate<FinRecurringRule> { $0.deletedAt == nil }, sort: \FinRecurringRule.nextDate) private var todasReglas: [FinRecurringRule]
+    @Query(filter: #Predicate<FinAccount> { $0.deletedAt == nil }) private var todasCuentas: [FinAccount]
+    @Query(filter: #Predicate<FinCategory> { $0.deletedAt == nil }) private var todasCategorias: [FinCategory]
     @State private var creando = false
     @State private var borrando: FinRecurringRule?
 
+    private var reglas: [FinRecurringRule] { todasReglas.filter { $0.scopeRaw == ambito.rawValue } }
+    private var cuentas: [FinAccount] { todasCuentas.filter { $0.scopeRaw == ambito.rawValue } }
+    private var categorias: [FinCategory] { todasCategorias.filter { $0.scopeRaw == ambito.rawValue } }
     private var avisos: [FinRecurringRule] { reglas.filter { !$0.autoCreate && $0.activa && $0.nextDate <= DiaCalendario.texto(.now) } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
-                CabeceraModulo(titulo: "Recurrentes", ambito: .personal)
+                CabeceraModulo(titulo: "Recurrentes", ambito: ambito == .family ? .family : .personal)
                 if reglas.isEmpty {
                     EmptyState(symbol: "repeat", title: "Nada se repite todavía", message: "Añade la nómina, el alquiler o una suscripción y se anotarán solos cada vez.", actionTitle: "Añadir uno") { creando = true }
                 } else {

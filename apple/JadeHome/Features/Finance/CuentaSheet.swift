@@ -7,6 +7,7 @@ struct CuentaSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var cuenta: FinAccount?
+    var ambito: ScopeKind = .personal
     @State private var nombre = ""
     @State private var tipo: AccountType = .checking
     @State private var entidad = ""
@@ -57,7 +58,7 @@ struct CuentaSheet: View {
                 c.openingBalance = tipo.esDeuda ? Money(cents: -abs(importe.cents)) : importe
                 try repo.guardar(c)
             } else {
-                let c = try repo.crearCuenta(nombre: n, tipo: tipo, saldoInicial: importe, entidad: entidad.isEmpty ? nil : entidad)
+                let c = try repo.crearCuenta(nombre: n, tipo: tipo, saldoInicial: importe, entidad: entidad.isEmpty ? nil : entidad, ambito: ambito)
                 if !enPatrimonio { c.includeInNetWorth = false; try repo.guardar(c) }
             }
             model.actualizarPendientes(); model.pedirSync()

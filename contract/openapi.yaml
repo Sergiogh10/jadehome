@@ -788,6 +788,49 @@ components:
         accountId: { type: string, format: uuid }
         date: { type: string, format: date }
         valueCents: { type: integer, format: int64, minimum: 0 }
+    FamContributionData:
+      type: object
+      description: |
+        Siempre familiar. Aportación a una cuenta común; solo la puede editar o borrar quien la creó (403).
+        No hay repartos ni saldo entre los integrantes.
+      required: [amountCents, date, toAccountId]
+      properties:
+        amountCents: { type: integer, format: int64, minimum: 1 }
+        date: { type: string, format: date }
+        toAccountId: { type: string, format: uuid, description: Cuenta común (403 si es personal). }
+        notes: { type: [string, "null"], maxLength: 500 }
+    FamLiabilityData:
+      type: object
+      description: Siempre familiar. Datos de una hipoteca o préstamo común.
+      required: [accountId, principalCents, interestRateBp, termMonths, startDate, monthlyPaymentCents]
+      properties:
+        accountId: { type: string, format: uuid }
+        principalCents: { type: integer, format: int64, minimum: 1 }
+        interestRateBp: { type: integer, minimum: 0, maximum: 10000 }
+        termMonths: { type: integer, minimum: 1, maximum: 720 }
+        startDate: { type: string, format: date }
+        monthlyPaymentCents: { type: integer, format: int64, minimum: 0 }
+        lender: { type: [string, "null"], maxLength: 80 }
+    FamInsuranceData:
+      type: object
+      description: Siempre familiar. Sin número de póliza hasta que exista el cifrado de campos.
+      required: [type, provider, premiumCents, billingCycle]
+      properties:
+        type: { type: string, enum: [home, life, car, health, pet, travel, other] }
+        provider: { type: string, maxLength: 80 }
+        premiumCents: { type: integer, format: int64, minimum: 0 }
+        billingCycle: { type: string, enum: [monthly, bimonthly, quarterly, yearly] }
+        renewalDate: { type: [string, "null"], format: date }
+        coverageNotes: { type: [string, "null"], maxLength: 1000 }
+    FamUtilityData:
+      type: object
+      description: Siempre familiar. Suministro de la casa con su importe medio.
+      required: [type, provider, avgAmountCents, billingCycle]
+      properties:
+        type: { type: string, enum: [electricity, water, gas, internet, phone, community, other] }
+        provider: { type: string, maxLength: 80 }
+        avgAmountCents: { type: integer, format: int64, minimum: 0 }
+        billingCycle: { type: string, enum: [monthly, bimonthly, quarterly, yearly] }
     SubscriptionData:
       type: object
       required: [scope, name, amountCents, billingCycle, nextRenewal, status, remindDaysBefore]

@@ -86,6 +86,7 @@ struct PresupuestoSheet: View {
 struct ObjetivoSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    var ambito: ScopeKind = .personal
     @State private var nombre = ""
     @State private var meta = ""
     @State private var conFecha = false
@@ -126,7 +127,7 @@ struct ObjetivoSheet: View {
         let n = nombre.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty else { aviso = "Ponle un nombre al objetivo."; return }
         guard let m = Money.parse(meta), m.cents > 0 else { aviso = "Escribe una meta mayor que cero."; return }
-        do { try model.repoPlanFinanzas()?.crearObjetivo(nombre: n, meta: m, fechaMeta: conFecha ? fecha : nil, color: color); model.actualizarPendientes(); model.pedirSync(); dismiss() }
+        do { try model.repoPlanFinanzas()?.crearObjetivo(nombre: n, meta: m, fechaMeta: conFecha ? fecha : nil, color: color, ambito: ambito); model.actualizarPendientes(); model.pedirSync(); dismiss() }
         catch { aviso = "No se ha podido crear." }
     }
 }

@@ -10,6 +10,7 @@ struct PlanSecciones: View {
     @Query(filter: #Predicate<FinGoal> { $0.deletedAt == nil }, sort: \FinGoal.createdAt) private var objetivos: [FinGoal]
     @Query(filter: #Predicate<FinGoalContribution> { $0.deletedAt == nil }) private var aportaciones: [FinGoalContribution]
     @Query(filter: #Predicate<FinRecurringRule> { $0.deletedAt == nil }) private var reglas: [FinRecurringRule]
+    let ambito: ScopeKind
     let categorias: [FinCategory]
     let movimientos: [FinTransaction]
     @State private var editandoPresupuesto: FinBudget?
@@ -18,13 +19,15 @@ struct PlanSecciones: View {
     @State private var aportando: FinGoal?
     @State private var celebrando: FinGoal?
 
-    private var visibles: [FinGoal] { objetivos.filter { $0.status != .archived } }
+    private var visibles: [FinGoal] { objetivos.filter { $0.status != .archived && $0.scopeRaw == ambito.rawValue } }
+    private var propios: [FinBudget] { presupuestos.filter { $0.scopeRaw == ambito.rawValue } }
+    private var repetidos: Int { reglas.filter { $0.scopeRaw == ambito.rawValue }.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: JadeSpacing.md) {
             seccionPresupuestos
             seccionObjetivos
-            NavigationLink { SuscripcionesView() } label: {
+            if ambito == .personal { NavigationLink { SuscripcionesView() } label: {
                 JadeCard {
                     HStack {
                         Image(systemName: "arrow.triangle.2.circlepath").font(.jade(.title3)).foregroundStyle(JadeColor.text)
@@ -37,14 +40,14 @@ struct PlanSecciones: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
-            NavigationLink { RecurrentesView() } label: {
+            .buttonStyle(.plain) }
+            NavigationLink { RecurrentesView(ambito: ambito) } label: {
                 JadeCard {
                     HStack {
                         Image(systemName: "repeat").font(.jade(.title3)).foregroundStyle(JadeColor.text)
                         VStack(alignment: .leading, spacing: 0) {
                             Text("Recurrentes").font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text)
-                            Text(reglas.isEmpty ? "Nómina, alquiler, cuotas…" : "\(reglas.count) configurados").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
+                            Text(repetidos == 0 ? "Nómina, alquiler, cuotas…" : "\(repetidos) configurados").font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").foregroundStyle(JadeColor.textSecondary)
@@ -55,7 +58,7 @@ struct PlanSecciones: View {
         }
         .sheet(isPresented: $nuevoPresupuesto) { PresupuestoSheet(categorias: categorias) }
         .sheet(item: $editandoPresupuesto) { p in PresupuestoSheet(categorias: categorias, presupuesto: p) }
-        .sheet(isPresented: $nuevoObjetivo) { ObjetivoSheet() }
+        .sheet(isPresented: $nuevoObjetivo) { ObjetivoSheet(ambito: ambito) }
         .sheet(item: $aportando) { g in
             AportarSheet(objetivo: g, progreso: Objetivos.progreso(g, aportaciones: aportaciones)) { celebrando = g }
         }
@@ -70,12 +73,12 @@ struct PlanSecciones: View {
                 Button { nuevoPresupuesto = true } label: { Image(systemName: "plus").font(.jade(.title3)).foregroundStyle(JadeColor.text).frame(minWidth: JadeMetrics.minTapTarget, minHeight: JadeMetrics.minTapTarget) }
                     .accessibilityLabel("Añadir presupuesto")
             }
-            if presupuestos.isEmpty {
+            if propios.isEmpty {
                 JadeCard { Text("Pon un tope mensual a una categoría y verás cuánto te queda.").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary).frame(maxWidth: .infinity, alignment: .leading) }
             } else {
                 JadeCard {
                     VStack(spacing: JadeSpacing.sm) {
-                        ForEach(presupuestos) { p in
+                        ForEach(propios) { p in
                             Button { editandoPresupuesto = p } label: { filaPresupuesto(p) }.buttonStyle(.plain)
                         }
                     }

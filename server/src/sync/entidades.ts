@@ -69,6 +69,8 @@ export interface EntidadSync {
   validarRelaciones?(tx: Ejecutor, viewer: Viewer, data: Json): Promise<void>;
   /** Solo el servidor escribe estos registros (p. ej. `purchases`): un push del cliente es un 403. */
   soloServidor: boolean;
+  /** Solo quien creó el registro puede editarlo o borrarlo, aunque el otro lo vea. */
+  soloDuenoEdita: boolean;
   /** Reglas de servicio tras guardar un alta o edición (p. ej. la reposición de la despensa). */
   despuesDeGuardar?(tx: Ejecutor, viewer: Viewer, id: string, data: Json): Promise<void>;
 }
@@ -107,6 +109,7 @@ interface Definicion<T extends TablaSync, D extends Json> {
   verboAlta?: string;
   validarRelaciones?(tx: Ejecutor, viewer: Viewer, d: D): Promise<void>;
   soloServidor?: boolean;
+  soloDuenoEdita?: boolean;
   despuesDeGuardar?(tx: Ejecutor, viewer: Viewer, id: string, d: D): Promise<void>;
 }
 
@@ -166,6 +169,7 @@ export function definirEntidad<T extends TablaSync, D extends Json>(c: Definicio
     },
 
     soloServidor: c.soloServidor ?? false,
+    soloDuenoEdita: c.soloDuenoEdita ?? false,
     ...(despues ? { despuesDeGuardar: (tx: Ejecutor, viewer: Viewer, id: string, data: Json) => despues(tx, viewer, id, data as D) } : {}),
     ...(validar ? { validarRelaciones: (tx: Ejecutor, viewer: Viewer, data: Json) => validar(tx, viewer, data as D) } : {}),
   };

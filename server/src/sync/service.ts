@@ -117,7 +117,7 @@ export function crearServicioSync({ db, ahora = () => new Date() }: { db: Db; ah
         }
 
         // Registro personal de otro integrante: prohibido (y no se revela nada más).
-        if (f.scope === "personal" && f.ownerId !== viewer.userId) throw prohibido();
+        if ((f.scope === "personal" || ent.soloDuenoEdita) && f.ownerId !== viewer.userId) throw prohibido();
 
         if (f.deletedAt) {
           if (c.op === "delete") applied.push({ entity: ent.nombre, id: f.id, version: f.version, serverSeq: f.serverSeq });
