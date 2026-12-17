@@ -113,7 +113,7 @@ El saldo de una cuenta común es su saldo inicial, sus movimientos y las aportac
 ## 5. Deseos, regalos y planes
 
 **`wishes`** [siempre familiar] — `owner_id` (de quién es el deseo), `type` (`product`, `experience`), `name`, `url`, `approx_price_cents`, `size`, `color`, `variant`, `category`, `priority` (`low`, `medium`, `high`), `description`, `added_on`.
-**`wish_images`** — `wish_id`, `attachment_id`, `position`.
+**`wish_images`** — `wish_id`, `attachment_id`, `position`. Viaja por sync; `attachments` no (el binario va por `/files`). La app pone una foto por deseo. Miniaturas y medidas, sin implementar.
 
 **`gift_reservations`** [siempre personal del que regala] — `wish_id`, `giver_id` (= `owner_id`), `status` (`reserved`, `bought`, `wrapped`, `delivered`), `real_price_cents`, `bought_on`, `deliver_on DATE`, `private_notes`, `occasion` (`birthday`, `anniversary`, `christmas`, `just_because`, `other`).
 **Reglas especiales en `docs/PRIVACY.md` §4.** El deseo no se modifica nunca al reservarlo.

@@ -49,6 +49,25 @@ struct DeseosTests {
         #expect(a.boughtOn != nil)
     }
 
+    @Test("una foto por deseo, pendiente hasta que se sube")
+    func fotos() async throws {
+        let ent = try entorno(); defer { withExtendedLifetime(ent) {} }
+        let almacen = FotosLocales(raiz: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        defer { almacen.borrarTodo() }
+        let mio = try ent.deseos.crear(nombre: "Botas")
+        try ent.deseos.ponerFoto(Data([1]), en: mio, almacen: almacen)
+        try ent.deseos.ponerFoto(Data([2]), en: mio, almacen: almacen)
+        let vivas = try ent.container.mainContext.fetch(FetchDescriptor<WishImage>(predicate: #Predicate { $0.deletedAt == nil }))
+        let foto = try #require(vivas.first)
+        #expect(vivas.count == 1 && almacen.leer(foto.attachmentId) == Data([2]))
+        await almacen.subirPendientes { _, _ in throw ErrorDeseos.noEsTuyo }
+        #expect(almacen.pendientes.contains(foto.attachmentId))
+        await almacen.subirPendientes { _, _ in }
+        #expect(almacen.pendientes.isEmpty && almacen.leer(foto.attachmentId) == Data([2]))
+        let ajeno = Wish(ownerId: ent.otra, name: "x", type: .product, priority: .low, addedOn: .now)
+        #expect(throws: ErrorDeseos.noEsTuyo) { try ent.deseos.ponerFoto(Data([3]), en: ajeno, almacen: almacen) }
+    }
+
     @Test("solo enlaces web")
     func enlaces() throws {
         #expect(try Regalos.enlace("ejemplo.es/botas") == "https://ejemplo.es/botas")

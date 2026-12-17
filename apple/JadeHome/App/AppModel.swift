@@ -159,6 +159,7 @@ final class AppModel {
     private func olvidarDatosLocales() async {
         await quitarAvisos()
         try? await motor.wipe()
+        FotosLocales().borrarTodo()
         ajustes.resetAccountScoped()
         perfil = nil
         pendientes = 0
@@ -174,6 +175,9 @@ final class AppModel {
         guard fase == .lista, !sincronizando else { return }
         sincronizando = true
         defer { sincronizando = false }
+        // Primero las fotos, para que al llegar su registro a la otra persona ya estén en el servidor.
+        let puerta = api
+        await FotosLocales().subirPendientes { id, datos in try await puerta.subirFoto(id: id, datos: datos) }
         do {
             let informe = try await motor.sync(transport: api)
             sinConexion = false

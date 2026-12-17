@@ -1,5 +1,6 @@
 import JadeCore
 import JadeUI
+import PhotosUI
 import SwiftData
 import SwiftUI
 
@@ -35,6 +36,12 @@ struct DeseoSheet: View {
     @State private var yaLoTengo = false
     @State private var aviso: LocalizedStringKey?
     @State private var confirmandoBorrado = false
+    @Query(filter: #Predicate<WishImage> { $0.deletedAt == nil }) private var fotos: [WishImage]
+    @State private var eleccion: PhotosPickerItem?
+    @State private var fotoNueva: Data?
+    @State private var quitarFoto = false
+
+    private var fotoActual: UUID? { quitarFoto ? nil : fotos.first { $0.wishId == deseo?.id }?.attachmentId }
 
     var body: some View {
         ScrollView {
@@ -48,6 +55,17 @@ struct DeseoSheet: View {
                 FlowLayout(spacing: JadeSpacing.xs) { ForEach(WishPriority.allCases, id: \.self) { p in Chip(LocalizedStringKey(p.texto), activo: prioridad == p) { prioridad = p } } }
                 JadeTextField("Precio aproximado (opcional)", text: $precio, keyboard: .decimalPad)
                 JadeTextField("Enlace (opcional)", text: $enlace, keyboard: .URL)
+                if let u = try? Regalos.enlace(enlace), let url = URL(string: u) { EnlaceDeseo(url: url) }
+                if let d = fotoNueva, let imagen = UIImage(data: d) {
+                    Image(uiImage: imagen).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 220).clipShape(RoundedRectangle(cornerRadius: JadeMetrics.radiusButton))
+                } else if let id = fotoActual {
+                    FotoDeseo(id: id).frame(height: 220)
+                }
+                PhotosPicker(selection: $eleccion, matching: .images) {
+                    Label(fotoNueva == nil && fotoActual == nil ? "Añadir foto" : "Cambiar foto", systemImage: "photo").font(.jade(.bodyStrong)).frame(maxWidth: .infinity, minHeight: JadeMetrics.minTapTarget)
+                }
+                .foregroundStyle(JadeColor.jadeDeep)
+                if fotoNueva != nil || fotoActual != nil { JadeButton("Quitar foto", variant: .secondary) { fotoNueva = nil; eleccion = nil; quitarFoto = true } }
                 JadeTextField("Talla, color, detalles (opcional)", text: $detalle, capitalization: .sentences)
                 if deseo != nil { Toggle("Ya lo tengo", isOn: $yaLoTengo).font(.jade(.body)).tint(JadeColor.jadeDeep).foregroundStyle(JadeColor.text) }
                 if let aviso { Text(aviso).font(.jade(.callout)).foregroundStyle(JadeColor.danger) }
@@ -59,6 +77,13 @@ struct DeseoSheet: View {
         }
         .background(JadeColor.bg)
         .presentationDetents([.large])
+        .onChange(of: eleccion) { _, item in
+            guard let item else { return }
+            Task {
+                if let original = try? await item.loadTransferable(type: Data.self), let lista = Fotografia.preparar(original) { fotoNueva = lista; quitarFoto = false; aviso = nil }
+                else { aviso = "No se ha podido abrir esa foto." }
+            }
+        }
         .confirmationDialog("¿Borrar este deseo?", isPresented: $confirmandoBorrado, titleVisibility: .visible) {
             Button("Borrar", role: .destructive) { if let d = deseo { try? model.repoDeseos()?.eliminar(d); model.guardadoLocal() }; dismiss() }
             Button("Cancelar", role: .cancel) {}
@@ -84,9 +109,20 @@ struct DeseoSheet: View {
             d.name = String(nombre.trimmingCharacters(in: .whitespaces).prefix(120)); d.type = tipo; d.priority = prioridad
             d.approxPriceCents = importe?.cents; d.url = url; d.details = t.isEmpty ? nil : String(t.prefix(1000)); d.obtained = yaLoTengo
             try repo.guardar(d)
+            if fotoNueva != nil || quitarFoto { try repo.ponerFoto(fotoNueva, en: d) }
             model.guardadoLocal(); dismiss()
         } catch ErrorDeseos.enlaceNoValido { aviso = "Ese enlace no parece una web." }
         catch { aviso = "No se ha podido guardar." }
+    }
+}
+
+struct EnlaceDeseo: View {
+    let url: URL
+    var body: some View {
+        Link(destination: url) {
+            Label(url.host() ?? url.absoluteString, systemImage: "link").font(.jade(.bodyStrong)).lineLimit(1).frame(minHeight: JadeMetrics.minTapTarget)
+        }
+        .foregroundStyle(JadeColor.jadeDeep)
     }
 }
 
@@ -97,17 +133,19 @@ struct DeseoDetalle: View {
     let deseo: Wish
     @Query(filter: #Predicate<GiftReservation> { $0.deletedAt == nil }) private var reservas: [GiftReservation]
     @State private var ocasion: GiftOccasion = .birthday
+    @Query(filter: #Predicate<WishImage> { $0.deletedAt == nil }) private var fotos: [WishImage]
 
     private var reserva: GiftReservation? { reservas.first { $0.wishId == deseo.id } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: JadeSpacing.md) {
+                if let f = fotos.first(where: { $0.wishId == deseo.id }) { FotoDeseo(id: f.attachmentId).frame(height: 260) }
                 Text(verbatim: deseo.name).font(.jade(.title1)).foregroundStyle(JadeColor.text)
                 Text(verbatim: [deseo.priority.texto, deseo.price.map { model.dinero($0) }].compactMap { $0 }.joined(separator: " · ")).font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary)
                 if let d = deseo.details { Text(verbatim: d).font(.jade(.body)).foregroundStyle(JadeColor.text) }
                 if let u = deseo.url.flatMap(URL.init(string:)), ["http", "https"].contains(u.scheme?.lowercased()) {
-                    Link(destination: u) { Label(u.host() ?? u.absoluteString, systemImage: "link").font(.jade(.bodyStrong)) }.foregroundStyle(JadeColor.jadeDeep)
+                    EnlaceDeseo(url: u)
                 }
                 if reserva != nil {
                     Text("Lo tienes reservado. Los detalles están en «Mis regalos pendientes».").font(.jade(.callout)).foregroundStyle(JadeColor.textSecondary)

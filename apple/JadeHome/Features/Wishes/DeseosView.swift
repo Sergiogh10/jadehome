@@ -32,6 +32,7 @@ struct DeseosView: View {
     @Environment(AppModel.self) private var model
     @Query(filter: #Predicate<Wish> { $0.deletedAt == nil }, sort: \Wish.createdAt, order: .reverse) private var deseos: [Wish]
     @Query(filter: #Predicate<GiftReservation> { $0.deletedAt == nil }) private var reservas: [GiftReservation]
+    @Query(filter: #Predicate<WishImage> { $0.deletedAt == nil }) private var fotos: [WishImage]
     @State private var dePareja = true
     @State private var filtro: FiltroDeseos = .todo
     @State private var creando = false
@@ -52,6 +53,7 @@ struct DeseosView: View {
             }
         }
     }
+    private func foto(_ d: Wish) -> UUID? { fotos.first { $0.wishId == d.id }?.attachmentId }
     private var pendientes: [GiftReservation] { Regalos.pendientes(reservas) }
     private func reserva(_ d: Wish) -> GiftReservation? { reservas.first { $0.wishId == d.id } }
 
@@ -109,12 +111,14 @@ struct DeseosView: View {
             VStack(alignment: .leading, spacing: 4) {
                 ZStack {
                     RoundedRectangle(cornerRadius: JadeMetrics.radiusButton).fill(d.type == .product ? JadeColor.sand : JadeColor.petrol)
-                    Image(systemName: d.type == .product ? "shippingbox.fill" : "sparkles").font(.system(size: 34, weight: .semibold)).foregroundStyle(JadeColor.ink)
+                    if let f = foto(d) { FotoDeseo(id: f) }
+                    else { Image(systemName: d.type == .product ? "shippingbox.fill" : "sparkles").font(.system(size: 34, weight: .semibold)).foregroundStyle(JadeColor.ink) }
                 }
                 .frame(height: 96)
                 Text(verbatim: d.priority.texto).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
                 Text(verbatim: d.name).font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text).lineLimit(2).multilineTextAlignment(.leading)
                 if let p = d.price { Text(verbatim: model.dinero(p)).font(.jade(.title3)).monospacedDigit().foregroundStyle(JadeColor.text) }
+                if let host = d.url.flatMap(URL.init(string:))?.host() { Label(host, systemImage: "link").font(.jade(.footnote)).foregroundStyle(JadeColor.jadeDeep).lineLimit(1) }
                 if d.obtained { Text("Ya lo tiene").font(.jade(.label)).foregroundStyle(JadeColor.jadeDeep) }
                 if let r { Text(r.status == .reserved ? "Reservado · tuyo" : "Comprado · tuyo").font(.jade(.label)).foregroundStyle(JadeColor.ink).padding(.horizontal, 8).padding(.vertical, 3).background(JadeColor.sun, in: Capsule()) }
                 Spacer(minLength: 0)
@@ -131,7 +135,8 @@ struct DeseosView: View {
         let r = viendoPareja ? reserva(d) : nil
         return JadeCard(action: { if viendoPareja { viendo = d } else { editando = d } }) {
             HStack(spacing: JadeSpacing.sm) {
-                Image(systemName: d.type == .product ? "shippingbox.fill" : "sparkles").font(.system(size: 20, weight: .bold)).foregroundStyle(JadeColor.text)
+                if let f = foto(d) { FotoDeseo(id: f).frame(width: 48, height: 48) }
+                else { Image(systemName: d.type == .product ? "shippingbox.fill" : "sparkles").font(.system(size: 20, weight: .bold)).foregroundStyle(JadeColor.text) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: d.name).font(.jade(.bodyStrong)).foregroundStyle(JadeColor.text).lineLimit(2)
                     Text(verbatim: [d.priority.texto, d.obtained ? String(localized: "Ya lo tiene") : nil, r.map { String(localized: "\($0.status.texto) · tuyo") }].compactMap { $0 }.joined(separator: " · "))

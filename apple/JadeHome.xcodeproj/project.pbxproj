@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02ADE91FBD437B64638BE969 /* FotoDeseo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F8BCBF6B849F5DA4A04D6DF /* FotoDeseo.swift */; };
 		02BE3174095F2751F1A8BD9C /* OFL-BricolageGrotesque.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1DE83AB3E5DEED297D70E218 /* OFL-BricolageGrotesque.txt */; };
 		02DB89ECCE0A72FA6E2DDBED /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44B3E53E7A8DB0DB3808A778 /* Newsreader-Italic.ttf */; };
 		03E4D9F73441F9B4D652C979 /* ComunSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CBA28BB24788A4E8BE9404 /* ComunSheets.swift */; };
@@ -89,6 +90,7 @@
 		2990183237F8C96D5C3AAD69 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		2A2B6890DA88263EEFFA9079 /* AvisosSuscripciones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisosSuscripciones.swift; sourceTree = "<group>"; };
 		2D8AE5C302C05615FC6345B1 /* PantryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryView.swift; sourceTree = "<group>"; };
+		2F8BCBF6B849F5DA4A04D6DF /* FotoDeseo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FotoDeseo.swift; sourceTree = "<group>"; };
 		3579CE4DCE79FECDDB5324A7 /* PlanSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSheet.swift; sourceTree = "<group>"; };
 		3892405ED107419CEEF0CA3E /* DescontarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescontarSheet.swift; sourceTree = "<group>"; };
 		415790F0F172175D49636143 /* SessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionManager.swift; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 			children = (
 				DA39AC4CD8745B565F2CAC06 /* DeseoSheets.swift */,
 				B4786176168BA23C3ADB2F2D /* DeseosView.swift */,
+				2F8BCBF6B849F5DA4A04D6DF /* FotoDeseo.swift */,
 			);
 			path = Wishes;
 			sourceTree = "<group>";
@@ -546,6 +549,7 @@
 				A57158F0DBDA1475CB0B83CD /* FamiliaView.swift in Sources */,
 				1453F4DDB7F1C655F674C3FA /* FinanceSupport.swift in Sources */,
 				7E40A289301D2D23ADD54A61 /* FinanzasExtra.swift in Sources */,
+				02ADE91FBD437B64638BE969 /* FotoDeseo.swift in Sources */,
 				86CFACCBD405BCAC6E50038F /* HealthClient.swift in Sources */,
 				1037397C900ECEA6B8C0B257 /* HolaJadeModel.swift in Sources */,
 				323C1104D55FF050ECD5193A /* HolaJadeView.swift in Sources */,

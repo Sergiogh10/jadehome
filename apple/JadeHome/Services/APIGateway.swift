@@ -1,6 +1,7 @@
 import Foundation
 import JadeAPI
 import JadeCore
+import OpenAPIRuntime
 
 struct Miembro: Identifiable, Equatable, Sendable {
     let id: String
@@ -155,6 +156,29 @@ struct APIGateway: SyncTransport {
         do {
             switch try await client.revokeSession(.init(path: .init(id: id))) {
             case .noContent, .notFound: return
+            case .unauthorized: throw AppError.unauthorized
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    // MARK: Fotos
+
+    func subirFoto(id: UUID, datos: Data) async throws {
+        do {
+            switch try await client.uploadFile(.init(path: .init(id: id.uuidString.lowercased()), body: .jpeg(HTTPBody(datos)))) {
+            case .noContent: return
+            case .unauthorized: throw AppError.unauthorized
+            case .forbidden: throw AppError.forbidden
+            default: throw AppError.server
+            }
+        } catch { throw AppError.from(error) }
+    }
+
+    func descargarFoto(id: UUID) async throws -> Data {
+        do {
+            switch try await client.downloadFile(.init(path: .init(id: id.uuidString.lowercased()))) {
+            case .ok(let ok): return try await Data(collecting: try ok.body.jpeg, upTo: 8 * 1024 * 1024)
             case .unauthorized: throw AppError.unauthorized
             default: throw AppError.server
             }

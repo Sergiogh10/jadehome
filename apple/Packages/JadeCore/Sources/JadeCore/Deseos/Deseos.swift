@@ -88,7 +88,19 @@ public final class DeseosRepository: SyncWriter {
 
     private func exigirPropio(_ d: Wish) throws { guard d.ownerId == currentUserId else { throw ErrorDeseos.noEsTuyo } }
     public func guardar(_ d: Wish) throws { try exigirPropio(d); try tocar(d); try context.save() }
-    public func eliminar(_ d: Wish) throws { try exigirPropio(d); try borrar(d); try context.save() }
+    public func eliminar(_ d: Wish) throws { try exigirPropio(d); try borrarFotos(d.id); try borrar(d); try context.save() }
+
+    private func borrarFotos(_ deseo: UUID) throws {
+        for f in try context.fetch(FetchDescriptor<WishImage>(predicate: #Predicate { $0.wishId == deseo && $0.deletedAt == nil })) { try borrar(f) }
+    }
+
+    /// Una foto por deseo: la nueva sustituye a la anterior. Con `nil` se quita.
+    public func ponerFoto(_ datos: Data?, en d: Wish, almacen: FotosLocales = FotosLocales()) throws {
+        try exigirPropio(d)
+        try borrarFotos(d.id)
+        if let datos { try insertar(WishImage(ownerId: currentUserId, wishId: d.id, attachmentId: try almacen.guardarPendiente(datos), now: now())) }
+        try context.save()
+    }
 
     /// Reserva en secreto un deseo de la otra persona. No toca el deseo.
     @discardableResult

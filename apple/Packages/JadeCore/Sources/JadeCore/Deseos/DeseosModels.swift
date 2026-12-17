@@ -276,3 +276,38 @@ extension PlanCollectionItem: SyncableRecord {
     }
 }
 
+@Model
+public final class WishImage {
+    @Attribute(.unique) public var id: UUID
+    public var ownerId: UUID
+    public var version: Int
+    public var serverSeq: Int64
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var deletedAt: Date?
+    public var pendingSync: Bool
+    public var conflictData: Data?
+    public var wishId: UUID
+    public var attachmentId: UUID
+    public var position: Int
+
+    public init(id: UUID = .v7(), ownerId: UUID, wishId: UUID, attachmentId: UUID, position: Int = 0, now: Date = .now) {
+        self.id = id; self.ownerId = ownerId; self.version = 0; self.serverSeq = 0
+        self.createdAt = now; self.updatedAt = now; self.deletedAt = nil; self.pendingSync = true; self.conflictData = nil
+        self.wishId = wishId; self.attachmentId = attachmentId; self.position = position
+    }
+}
+
+extension WishImage: SyncableRecord {
+    public static var entityName: String { "wish_images" }
+    public static func predicate(id: UUID) -> Predicate<WishImage> { #Predicate<WishImage> { $0.id == id } }
+    public static func blank(id: UUID, ownerId: UUID, createdAt: Date) -> WishImage { WishImage(id: id, ownerId: ownerId, wishId: id, attachmentId: id, now: createdAt) }
+    public func syncPayload() -> JSONObject {
+        ["wishId": jid(wishId), "attachmentId": jid(attachmentId), "position": .number(Double(position))]
+    }
+    public func applyPayload(_ d: JSONObject) {
+        wishId = uid(d["wishId"]) ?? wishId
+        attachmentId = uid(d["attachmentId"]) ?? attachmentId
+        position = ent(d["position"]).map(Int.init) ?? position
+    }
+}

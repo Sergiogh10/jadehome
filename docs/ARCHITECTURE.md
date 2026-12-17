@@ -143,7 +143,7 @@ Un `Viewer` es `{ userId, familyId }`. No existe ninguna función de repositorio
 | GET | `/me` | Perfil, familia, ajustes |
 | POST | `/sync/push` | Envía cambios locales |
 | GET | `/sync/pull?since=&limit=` | Recibe cambios visibles desde el cursor |
-| POST | `/files` | Sube un archivo (multipart) → `attachment_id` |
+| PUT | `/files/:id` | Sube una foto JPEG en binario; el id lo pone el iPhone, así repetir es inocuo |
 | GET | `/files/:id` | Descarga autenticada |
 | GET | `/export` | Exportación completa de los datos del usuario (JSON + archivos) |
 | GET | `/health` | Comprobación sin datos |
@@ -181,6 +181,7 @@ GET /sync/pull?since=1842&limit=500
 
 - Se guardan **fuera** de `public_html` y fuera de la carpeta de despliegue, por ejemplo `/home/<usuario>/jadehome-files/<aaaa>/<mm>/<uuid>`. La ruta exacta se valida en la fase 0.
 - Nombre en disco = UUID, sin extensión del usuario. Tipo MIME comprobado al subir. Límite de 25 MB por archivo.
+- *(2026-12-17)* De momento solo fotos JPEG familiares de hasta 8 MB. El iPhone las reduce a 1600 px y las vuelve a codificar (sin ubicación ni otros metadatos).
 - Documentos marcados como sensibles: el binario se cifra con AES-256-GCM antes de escribirse en disco.
 
 ### 4.6 Seguridad
