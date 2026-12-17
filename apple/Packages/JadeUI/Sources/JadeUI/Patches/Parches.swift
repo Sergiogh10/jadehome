@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// Dibujos de los parches, tal como están en el lienzo. El resto de países usa una plantilla con un paisaje.
@@ -34,7 +35,43 @@ enum Parches {
         let capas: [Capa]
     }
 
-    static func arte(_ codigo: String) -> Arte { delLienzo[codigo] ?? plantilla(codigo) }
+    static func arte(_ codigo: String) -> Arte { delLienzo[codigo] ?? entregados.parches[codigo] ?? plantilla(codigo) }
+
+    static func medalla(_ clave: String) -> Arte? { entregados.medallas[clave] }
+
+    // MARK: Parches y medallas convertidos del lienzo (`Resources/lienzo.json`)
+
+    private struct Forma: Decodable {
+        let d: String?
+        let e: [CGFloat]?
+        var figura: Figura {
+            if let e, e.count == 4 { .elipse(CGRect(x: e[0] - e[2], y: e[1] - e[3], width: e[2] * 2, height: e[3] * 2)) }
+            else { .trazo(d ?? "") }
+        }
+    }
+
+    private struct Entrada: Decodable {
+        struct CapaDatos: Decodable {
+            let d: String?
+            let e: [CGFloat]?
+            let f: UInt32
+            let o: Double?
+        }
+        let forma: Forma
+        let fondo: UInt32
+        let costura: UInt32
+        let capas: [CapaDatos]
+        var arte: Arte {
+            Arte(forma: forma.figura, fondo: fondo, costura: costura, capas: capas.map { Capa(figura: Forma(d: $0.d, e: $0.e).figura, color: $0.f, opacidad: $0.o ?? 1) })
+        }
+    }
+
+    static let entregados: (parches: [String: Arte], medallas: [String: Arte]) = {
+        struct Fichero: Decodable { let parches: [String: Entrada]; let medallas: [String: Entrada] }
+        guard let url = Bundle.module.url(forResource: "lienzo", withExtension: "json"), let datos = try? Data(contentsOf: url),
+              let f = try? JSONDecoder().decode(Fichero.self, from: datos) else { return ([:], [:]) }
+        return (f.parches.mapValues(\.arte), f.medallas.mapValues(\.arte))
+    }()
 
     /// Forma y colores salen del código: cada país tiene siempre el mismo parche.
     private static func plantilla(_ codigo: String) -> Arte {

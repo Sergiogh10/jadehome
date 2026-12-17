@@ -183,7 +183,7 @@ Decisión de Sergio (2026-12-17): **no hay «quién debe a quién»**. Se retira
 
 - [x] Datos de países incluidos en la app (ISO, nombre en español, continente) y GeoJSON Natural Earth 1:50M. *(2026-12-17, en local. Natural Earth 1:50M, dominio público, reducido a `JadeCore/Resources/mundo.json`: solo contornos y código ISO.)*
 - [x] Mapa del mundo (`MapaView`) con proyección Equal Earth, selección de país, zoom y modos juntos, cada uno y soñados (el próximo se marca encima). *(2026-12-17, en local. En modo «cada uno», Escocia cuenta como Reino Unido.)*
-- [~] Parches: SVG de los 8 países del lienzo y plantilla para el resto; estados digitales y físicos; vitrina, vista mochila y ficha de país. *(2026-12-17, en local. Se dibujan en SwiftUI los 10 parches del lienzo (incluida Escocia, con código propio `GB-SCT`). El estado «próximo» se ve en la ficha del viaje.)*
+- [x] Parches y medallas: los 10 parches del lienzo dibujados en SwiftUI, otros 18 y las 12 medallas convertidos del lienzo (`ParchesPaises`, `MedallasLogros`) a `JadeUI/Resources/lienzo.json`, y plantilla para el resto de países; estados digitales y físicos; vitrina, vista mochila y ficha de país. *(2026-12-17, en local.)*
 - [x] Animación de parche desbloqueado. *(2026-12-17, en local: al apuntar un país nuevo o terminar un viaje; respeta «Reducir movimiento».)*
 - [~] Logros automáticos y manuales. *(2026-12-17, en local: 5 automáticos y 7 manuales.)*
 - [~] Viajes: ficha, itinerario, reservas, equipaje, presupuesto y gastos, experiencias pendientes. *(2026-12-17, en local.)*

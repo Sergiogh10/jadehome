@@ -308,11 +308,7 @@ struct PasaporteView: View {
     private func medalla(_ e: EstadoLogro) -> some View {
         Button { if e.logro.esManual { logro = e.logro } } label: {
             VStack(spacing: 6) {
-                Image(systemName: e.logro.texto.simbolo).font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(e.conseguido ? JadeColor.ink : JadeColor.textSecondary)
-                    .frame(width: 84, height: 84)
-                    .background(e.conseguido ? JadeColor.sun : JadeColor.surface, in: Circle())
-                    .overlay { Circle().strokeBorder(JadeColor.outline, style: StrokeStyle(lineWidth: 2, dash: e.conseguido ? [] : [5, 4])) }
+                MedalView(clave: e.logro.rawValue, size: 84, conseguida: e.conseguido).padding(.bottom, 4)
                 Text(e.logro.texto.nombre).font(.jade(.label)).foregroundStyle(JadeColor.text).multilineTextAlignment(.center).lineLimit(2)
                 Text(verbatim: pie(e)).font(.jade(.footnote)).foregroundStyle(JadeColor.textSecondary)
             }

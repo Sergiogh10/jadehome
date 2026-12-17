@@ -48,8 +48,7 @@ struct ParcheDesbloqueadoView: View {
                     Text("Ya vive en vuestra vitrina.").font(.jade(.body)).foregroundStyle(JadeColor.cream)
                     ForEach(desbloqueo.logros, id: \.self) { logro in
                         HStack(spacing: JadeSpacing.sm) {
-                            Image(systemName: logro.texto.simbolo).font(.system(size: 22, weight: .bold))
-                                .frame(width: 48, height: 48).background(JadeColor.cream, in: Circle())
+                            MedalView(clave: logro.rawValue, size: 52)
                             VStack(alignment: .leading) {
                                 Text("LOGRO DESBLOQUEADO").font(.jade(.label))
                                 Text(logro.texto.nombre).font(.jade(.title3))
